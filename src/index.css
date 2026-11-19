@@ -1,0 +1,315 @@
+:root {
+  --bg: #14110f;
+  --bg-panel: #1e1915;
+  --bg-panel-hover: #27201a;
+  --border: #4a3a28;
+  --gold: #c9a45c;
+  --gold-soft: #8c7343;
+  --text: #ece2cc;
+  --text-muted: #a8987c;
+  --ed-2014: #7a2e2e;
+  --ed-2024: #2e5e57;
+  --radius: 10px;
+  --font-title: "Cinzel", Georgia, serif;
+  --font-body: system-ui, "Segoe UI", Roboto, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  background-image: radial-gradient(ellipse at top, #241c15 0%, transparent 60%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+.brand {
+  margin: 0;
+  font-family: var(--font-title);
+  font-weight: 700;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+
+h1 {
+  font-size: 1.6rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- Marco general ---------- */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(20, 17, 15, 0.92);
+}
+
+.brand {
+  font-size: 1.4rem;
+}
+
+.brand::before {
+  content: "✦ ";
+  color: var(--gold-soft);
+}
+
+.main-nav,
+.sheet-tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.main-nav a,
+.sheet-tabs a {
+  padding: 0.5rem 0.9rem;
+  border-radius: var(--radius);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.main-nav a:hover,
+.sheet-tabs a:hover {
+  color: var(--text);
+  background: var(--bg-panel-hover);
+}
+
+.main-nav a.active,
+.sheet-tabs a.active {
+  color: var(--gold);
+  background: var(--bg-panel);
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+
+.app-main {
+  flex: 1;
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 1.25rem;
+}
+
+.app-footer {
+  padding: 1rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+/* ---------- Piezas comunes ---------- */
+
+.panel,
+.card {
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+}
+
+.placeholder {
+  text-align: center;
+  color: var(--text-muted);
+}
+
+.placeholder h2 {
+  margin-bottom: 0.5rem;
+}
+
+.page-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.1rem;
+  border: 1px solid var(--gold-soft);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--gold);
+  font-weight: 600;
+}
+
+.button:hover {
+  border-color: var(--gold);
+  background: var(--bg-panel-hover);
+}
+
+.edition-badge {
+  display: inline-block;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--text);
+}
+
+.edition-2014 {
+  background: var(--ed-2014);
+}
+
+.edition-2024 {
+  background: var(--ed-2024);
+}
+
+/* ---------- Lista de personajes ---------- */
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.character-card {
+  position: relative;
+  display: block;
+  transition: border-color 0.15s, transform 0.15s;
+}
+
+.character-card:hover {
+  border-color: var(--gold-soft);
+  transform: translateY(-2px);
+}
+
+.character-card .edition-badge {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+}
+
+.character-card h2 {
+  margin: 0.5rem 0 0.25rem;
+  padding-right: 3.5rem;
+}
+
+.character-card p {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+/* ---------- Hoja de personaje ---------- */
+
+.sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.sheet-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+}
+
+.sheet-tabs {
+  overflow-x: auto;
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.25rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-row {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.stat-box,
+.ability-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  text-align: center;
+}
+
+.stat-label,
+.ability-name {
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.stat-value,
+.ability-mod {
+  font-family: var(--font-title);
+  font-size: 1.8rem;
+  line-height: 1.2;
+  color: var(--gold);
+}
+
+.ability-score {
+  margin-top: 0.25rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  font-size: 0.9rem;
+}
+
+.ability-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.75rem;
+}
+
+@media (min-width: 700px) {
+  .ability-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .app-main {
+    padding: 1rem;
+  }
+
+  h1 {
+    font-size: 1.35rem;
+  }
+}
