@@ -1,7 +1,12 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { Link } from "react-router";
-import { mockCharacters } from "../../data/mockCharacters";
+import { listCharacters } from "../../db/characterRepository";
+import { characterSubtitle } from "../labels";
 
 export default function CharacterListPage() {
+  // useLiveQuery vuelve a leer automáticamente cuando cambia la base de datos.
+  const characters = useLiveQuery(listCharacters, []);
+
   return (
     <section>
       <div className="page-title">
@@ -11,21 +16,26 @@ export default function CharacterListPage() {
         </Link>
       </div>
 
-      <ul className="card-grid">
-        {mockCharacters.map((character) => (
-          <li key={character.id}>
-            <Link to={`/personaje/${character.id}`} className="card character-card">
-              <span className={`edition-badge edition-${character.edition}`}>
-                {character.edition}
-              </span>
-              <h2>{character.name}</h2>
-              <p>
-                {character.species} · {character.className} · Nivel {character.level}
-              </p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {characters === undefined ? (
+        <p className="muted">Cargando personajes…</p>
+      ) : characters.length === 0 ? (
+        <div className="panel placeholder">
+          <h2>Tu grimorio está vacío</h2>
+          <p>Crea tu primer personaje para empezar.</p>
+        </div>
+      ) : (
+        <ul className="card-grid">
+          {characters.map((character) => (
+            <li key={character.id}>
+              <Link to={`/personaje/${character.id}`} className="card character-card">
+                <span className={`edition-badge edition-${character.edition}`}>{character.edition}</span>
+                <h2>{character.name}</h2>
+                <p>{characterSubtitle(character)}</p>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

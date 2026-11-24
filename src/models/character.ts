@@ -12,7 +12,7 @@ const abilityScore = z.number().int().min(1).max(30);
 export const characterClassSchema = z.object({
   name: z.string().trim().min(1, "La clase necesita un nombre"),
   subclass: z.string().trim().default(""),
-  level: z.number().int().min(1), // sin máximo: permite niveles de reglas de la casa
+  level: z.number().int().min(1, "El nivel debe ser 1 o mayor"), // sin máximo: reglas de la casa
 });
 
 export const characterSchema = z.object({

@@ -1,5 +1,8 @@
-import { Link, NavLink, Outlet, useParams } from "react-router";
-import { findMockCharacter } from "../../data/mockCharacters";
+import { useLiveQuery } from "dexie-react-hooks";
+import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
+import { getCharacter, moveToTrash } from "../../db/characterRepository";
+import type { Character } from "../../models/character";
+import { characterSubtitle } from "../labels";
 
 const tabs = [
   { to: "resumen", label: "Resumen" },
@@ -12,9 +15,28 @@ const tabs = [
 
 export default function CharacterSheetPage() {
   const { id } = useParams();
-  const character = id ? findMockCharacter(id) : undefined;
+  const navigate = useNavigate();
 
-  if (!character) {
+  // undefined = todavía cargando; null = no existe.
+  const character = useLiveQuery(
+    async () => (id ? ((await getCharacter(id)) ?? null) : null),
+    [id],
+  );
+
+  async function handleTrash(target: Character) {
+    const confirmed = window.confirm(
+      `¿Mover a "${target.name}" a la papelera? No se borra para siempre; podrás restaurarlo.`,
+    );
+    if (!confirmed) return;
+    await moveToTrash(target.id);
+    navigate("/");
+  }
+
+  if (character === undefined) {
+    return <p className="muted">Cargando personaje…</p>;
+  }
+
+  if (character === null || character.deletedAt !== null) {
     return (
       <section className="panel placeholder">
         <h2>Personaje no encontrado</h2>
@@ -30,13 +52,14 @@ export default function CharacterSheetPage() {
       <header className="sheet-header">
         <div>
           <h1>{character.name}</h1>
-          <p>
-            {character.species} · {character.className} · Nivel {character.level}
-          </p>
+          <p>{characterSubtitle(character)}</p>
         </div>
-        <span className={`edition-badge edition-${character.edition}`}>
-          Reglas {character.edition}
-        </span>
+        <div className="sheet-actions">
+          <span className={`edition-badge edition-${character.edition}`}>Reglas {character.edition}</span>
+          <button type="button" className="button button-danger" onClick={() => void handleTrash(character)}>
+            Papelera
+          </button>
+        </div>
       </header>
 
       <nav className="sheet-tabs">

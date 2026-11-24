@@ -2,6 +2,7 @@ import { Navigate, Route, Routes } from "react-router";
 import AppLayout from "./ui/AppLayout";
 import CharacterListPage from "./ui/pages/CharacterListPage";
 import CharacterSheetPage from "./ui/pages/CharacterSheetPage";
+import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
 import SummaryTab from "./ui/pages/sheet/SummaryTab";
 
@@ -10,7 +11,7 @@ export default function App() {
     <Routes>
       <Route element={<AppLayout />}>
         <Route index element={<CharacterListPage />} />
-        <Route path="personaje/nuevo" element={<Placeholder title="Nuevo personaje" stage={3} />} />
+        <Route path="personaje/nuevo" element={<NewCharacterPage />} />
 
         <Route path="personaje/:id" element={<CharacterSheetPage />}>
           <Route index element={<Navigate to="resumen" replace />} />

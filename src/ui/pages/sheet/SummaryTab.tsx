@@ -1,7 +1,8 @@
 import { useOutletContext } from "react-router";
-import { abilityLabels, type Ability, type MockCharacter } from "../../../data/mockCharacters";
+import { totalLevel, type Ability, type Character } from "../../../models/character";
 import { abilityModifier } from "../../../rules/core/abilities";
 import { proficiencyBonus } from "../../../rules/core/proficiency";
+import { abilityLabels } from "../../labels";
 
 const abilityOrder: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
 
@@ -10,14 +11,14 @@ function formatModifier(value: number): string {
 }
 
 export default function SummaryTab() {
-  const character = useOutletContext<MockCharacter>();
+  const character = useOutletContext<Character>();
 
   return (
     <div className="summary">
       <div className="stat-row">
         <div className="stat-box">
           <span className="stat-label">Competencia</span>
-          <span className="stat-value">{formatModifier(proficiencyBonus(character.level))}</span>
+          <span className="stat-value">{formatModifier(proficiencyBonus(totalLevel(character)))}</span>
         </div>
       </div>
 
