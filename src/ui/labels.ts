@@ -23,3 +23,7 @@ export function characterSubtitle(character: Pick<Character, "species" | "classe
     .filter(Boolean)
     .join(" · ");
 }
+
+export function formatModifier(value: number): string {
+  return value >= 0 ? `+${value}` : `${value}`;
+}

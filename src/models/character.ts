@@ -7,7 +7,8 @@ export const CURRENT_SCHEMA_VERSION = 1;
 export const editionSchema = z.enum(["2014", "2024"]);
 export const abilitySchema = z.enum(["str", "dex", "con", "int", "wis", "cha"]);
 
-const abilityScore = z.number().int().min(1).max(30);
+const abilityScore = z.number().int("Debe ser un número entero").min(1, "El mínimo es 1").max(30, "El máximo es 30");
+
 
 export const characterClassSchema = z.object({
   name: z.string().trim().min(1, "La clase necesita un nombre"),
@@ -24,7 +25,7 @@ export const characterSchema = z.object({
   species: z.string().trim().default(""),
   background: z.string().trim().default(""),
   alignment: z.string().trim().default(""),
-  xp: z.number().int().min(0).default(0),
+    xp: z.number().int("Debe ser un número entero").min(0, "La experiencia no puede ser negativa").default(0),
   abilityScores: z.object({
     str: abilityScore,
     dex: abilityScore,

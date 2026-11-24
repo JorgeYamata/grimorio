@@ -2,13 +2,9 @@ import { useOutletContext } from "react-router";
 import { totalLevel, type Ability, type Character } from "../../../models/character";
 import { abilityModifier } from "../../../rules/core/abilities";
 import { proficiencyBonus } from "../../../rules/core/proficiency";
-import { abilityLabels } from "../../labels";
+import { abilityLabels, formatModifier } from "../../labels";
 
 const abilityOrder: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
-
-function formatModifier(value: number): string {
-  return value >= 0 ? `+${value}` : `${value}`;
-}
 
 export default function SummaryTab() {
   const character = useOutletContext<Character>();

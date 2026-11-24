@@ -1,11 +1,12 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
-import { getCharacter, moveToTrash } from "../../db/characterRepository";
+import { duplicateCharacter, getCharacter, moveToTrash } from "../../db/characterRepository";
 import type { Character } from "../../models/character";
 import { characterSubtitle } from "../labels";
 
 const tabs = [
   { to: "resumen", label: "Resumen" },
+  { to: "datos", label: "Datos" },
   { to: "atributos", label: "Atributos" },
   { to: "inventario", label: "Inventario" },
   { to: "hechizos", label: "Hechizos" },
@@ -23,9 +24,14 @@ export default function CharacterSheetPage() {
     [id],
   );
 
+  async function handleDuplicate(target: Character) {
+    const copy = await duplicateCharacter(target.id);
+    navigate(`/personaje/${copy.id}`);
+  }
+
   async function handleTrash(target: Character) {
     const confirmed = window.confirm(
-      `¿Mover a "${target.name}" a la papelera? No se borra para siempre; podrás restaurarlo.`,
+      `¿Mover a "${target.name}" a la papelera? No se borra para siempre; podrás restaurarlo desde Ajustes.`,
     );
     if (!confirmed) return;
     await moveToTrash(target.id);
@@ -56,6 +62,9 @@ export default function CharacterSheetPage() {
         </div>
         <div className="sheet-actions">
           <span className={`edition-badge edition-${character.edition}`}>Reglas {character.edition}</span>
+          <button type="button" className="button" onClick={() => void handleDuplicate(character)}>
+            Duplicar
+          </button>
           <button type="button" className="button button-danger" onClick={() => void handleTrash(character)}>
             Papelera
           </button>

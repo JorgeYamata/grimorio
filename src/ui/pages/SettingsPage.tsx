@@ -1,0 +1,75 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { deleteForever, listTrash, restoreFromTrash } from "../../db/characterRepository";
+import type { Character } from "../../models/character";
+import { characterSubtitle } from "../labels";
+
+export default function SettingsPage() {
+  const trash = useLiveQuery(listTrash, []);
+
+  async function handleDeleteForever(character: Character) {
+    const confirmed = window.confirm(
+      `¿Borrar para siempre a "${character.name}"? Esta acción no se puede deshacer.`,
+    );
+    if (!confirmed) return;
+    await deleteForever(character.id);
+  }
+
+  return (
+    <section className="settings">
+      <h1>Ajustes</h1>
+
+      <div className="panel">
+        <h2>Papelera</h2>
+        {trash === undefined ? (
+          <p className="muted">Cargando…</p>
+        ) : trash.length === 0 ? (
+          <p className="muted">La papelera está vacía.</p>
+        ) : (
+          <ul className="trash-list">
+            {trash.map((character) => (
+              <li key={character.id} className="trash-item">
+                <div>
+                  <strong>{character.name}</strong>
+                  <p className="muted">
+                    {characterSubtitle(character)} · Reglas {character.edition}
+                  </p>
+                </div>
+                <div className="sheet-actions">
+                  <button type="button" className="button" onClick={() => void restoreFromTrash(character.id)}>
+                    Restaurar
+                  </button>
+                  <button
+                    type="button"
+                    className="button button-danger"
+                    onClick={() => void handleDeleteForever(character)}
+                  >
+                    Borrar para siempre
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div className="panel">
+        <h2>Copias de seguridad</h2>
+        <p className="muted">Exportar e importar personajes llegará en la Etapa 8.</p>
+      </div>
+
+      <div className="panel">
+        <h2>Créditos y licencias</h2>
+        <p>
+          Grimorio es una herramienta personal, gratuita y no oficial, compatible con quinta edición. No está
+          afiliada ni respaldada por Wizards of the Coast.
+        </p>
+        <p className="muted">
+          This work includes material from the System Reference Document 5.1 ("SRD 5.1") and the System
+          Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
+          https://www.dndbeyond.com/srd. The SRD 5.1 and SRD 5.2.1 are licensed under the Creative Commons
+          Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+        </p>
+      </div>
+    </section>
+  );
+}

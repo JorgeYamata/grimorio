@@ -4,6 +4,10 @@ import CharacterListPage from "./ui/pages/CharacterListPage";
 import CharacterSheetPage from "./ui/pages/CharacterSheetPage";
 import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
+import SettingsPage from "./ui/pages/SettingsPage";
+import AttributesTab from "./ui/pages/sheet/AttributesTab";
+import DetailsTab from "./ui/pages/sheet/DetailsTab";
+import NotesTab from "./ui/pages/sheet/NotesTab";
 import SummaryTab from "./ui/pages/sheet/SummaryTab";
 
 export default function App() {
@@ -16,15 +20,16 @@ export default function App() {
         <Route path="personaje/:id" element={<CharacterSheetPage />}>
           <Route index element={<Navigate to="resumen" replace />} />
           <Route path="resumen" element={<SummaryTab />} />
-          <Route path="atributos" element={<Placeholder title="Atributos y habilidades" stage={4} />} />
+          <Route path="datos" element={<DetailsTab />} />
+          <Route path="atributos" element={<AttributesTab />} />
           <Route path="inventario" element={<Placeholder title="Inventario y equipo" stage={5} />} />
           <Route path="hechizos" element={<Placeholder title="Libro de hechizos" stage={6} />} />
           <Route path="progreso" element={<Placeholder title="Experiencia y progresión" stage={7} />} />
-          <Route path="notas" element={<Placeholder title="Notas y registro de aventuras" stage={3} />} />
+          <Route path="notas" element={<NotesTab />} />
         </Route>
 
         <Route path="catalogo" element={<Placeholder title="Catálogo de hechizos y objetos" stage={6} />} />
-        <Route path="ajustes" element={<Placeholder title="Ajustes y copias de seguridad" stage={8} />} />
+        <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Placeholder title="Página no encontrada" />} />
       </Route>
     </Routes>
