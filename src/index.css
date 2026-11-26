@@ -518,3 +518,87 @@ button.button:disabled {
 .trash-item p {
   margin: 0.15rem 0 0;
 }
+/* ---------- Salvaciones y habilidades ---------- */
+
+.stat-row {
+  flex-wrap: wrap;
+}
+
+.stat-box {
+  min-width: 120px;
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+@media (min-width: 800px) {
+  .columns {
+    grid-template-columns: 1fr 2fr;
+  }
+}
+
+.prof-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.prof-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid rgba(74, 58, 40, 0.5);
+}
+
+.prof-list li:last-child {
+  border-bottom: 0;
+}
+
+.prof-toggle {
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--bg);
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.prof-toggle:hover {
+  border-color: var(--gold-soft);
+}
+
+.prof-toggle.level-proficient,
+.prof-toggle.level-expertise,
+.prof-toggle.level-half {
+  border-color: var(--gold-soft);
+  color: var(--gold);
+}
+
+.prof-toggle.level-expertise {
+  background: var(--bg-panel-hover);
+}
+
+.prof-name {
+  flex: 1;
+}
+
+.prof-bonus {
+  min-width: 2.5rem;
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  text-align: right;
+  color: var(--gold);
+}
+/* Encabezado opaco al hacer scroll */
+.app-header {
+  background: var(--bg);
+}

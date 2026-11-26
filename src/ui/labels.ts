@@ -1,4 +1,4 @@
-import { totalLevel, type Ability, type Character } from "../models/character";
+import { totalLevel, type Ability, type Character, type ProficiencyLevel, type SkillId } from "../models/character";
 
 export const abilityLabels: Record<Ability, { short: string; long: string }> = {
   str: { short: "FUE", long: "Fuerza" },
@@ -7,6 +7,34 @@ export const abilityLabels: Record<Ability, { short: string; long: string }> = {
   int: { short: "INT", long: "Inteligencia" },
   wis: { short: "SAB", long: "Sabiduría" },
   cha: { short: "CAR", long: "Carisma" },
+};
+
+export const skillLabels: Record<SkillId, string> = {
+  acrobatics: "Acrobacias",
+  animalHandling: "Trato con animales",
+  arcana: "Conocimiento arcano",
+  athletics: "Atletismo",
+  deception: "Engaño",
+  history: "Historia",
+  insight: "Perspicacia",
+  intimidation: "Intimidación",
+  investigation: "Investigación",
+  medicine: "Medicina",
+  nature: "Naturaleza",
+  perception: "Percepción",
+  performance: "Interpretación",
+  persuasion: "Persuasión",
+  religion: "Religión",
+  sleightOfHand: "Juego de manos",
+  stealth: "Sigilo",
+  survival: "Supervivencia",
+};
+
+export const proficiencyLevelLabels: Record<ProficiencyLevel, { symbol: string; name: string }> = {
+  none: { symbol: "○", name: "Sin competencia" },
+  proficient: { symbol: "●", name: "Competencia" },
+  expertise: { symbol: "◆", name: "Pericia" },
+  half: { symbol: "◐", name: "Media competencia" },
 };
 
 export function formatClasses(character: Pick<Character, "classes">): string {

@@ -1,34 +1,43 @@
 import { useOutletContext } from "react-router";
-import { totalLevel, type Ability, type Character } from "../../../models/character";
-import { abilityModifier } from "../../../rules/core/abilities";
-import { proficiencyBonus } from "../../../rules/core/proficiency";
+import type { Character } from "../../../models/character";
+import { computeStats } from "../../../rules/characterStats";
+import { ABILITIES } from "../../../rules/core/skills";
 import { abilityLabels, formatModifier } from "../../labels";
-
-const abilityOrder: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
 
 export default function SummaryTab() {
   const character = useOutletContext<Character>();
+  const stats = computeStats(character);
 
   return (
     <div className="summary">
       <div className="stat-row">
         <div className="stat-box">
           <span className="stat-label">Competencia</span>
-          <span className="stat-value">{formatModifier(proficiencyBonus(totalLevel(character)))}</span>
+          <span className="stat-value">{formatModifier(stats.proficiencyBonus)}</span>
+        </div>
+        <div className="stat-box">
+          <span className="stat-label">Iniciativa</span>
+          <span className="stat-value">{formatModifier(stats.initiative)}</span>
+        </div>
+        <div className="stat-box">
+          <span className="stat-label">Percepción pasiva</span>
+          <span className="stat-value">{stats.passivePerception}</span>
+        </div>
+        <div className="stat-box">
+          <span className="stat-label">Velocidad</span>
+          <span className="stat-value">{character.combat.speed}</span>
+          <span className="muted">pies</span>
         </div>
       </div>
 
       <div className="ability-grid">
-        {abilityOrder.map((ability) => {
-          const score = character.abilityScores[ability];
-          return (
-            <div key={ability} className="ability-box" title={abilityLabels[ability].long}>
-              <span className="ability-name">{abilityLabels[ability].short}</span>
-              <span className="ability-mod">{formatModifier(abilityModifier(score))}</span>
-              <span className="ability-score">{score}</span>
-            </div>
-          );
-        })}
+        {ABILITIES.map((ability) => (
+          <div key={ability} className="ability-box" title={abilityLabels[ability].long}>
+            <span className="ability-name">{abilityLabels[ability].short}</span>
+            <span className="ability-mod">{formatModifier(stats.modifiers[ability])}</span>
+            <span className="ability-score">{character.abilityScores[ability]}</span>
+          </div>
+        ))}
       </div>
     </div>
   );

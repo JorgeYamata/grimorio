@@ -1,41 +1,98 @@
 import { useOutletContext } from "react-router";
 import { updateCharacter } from "../../../db/characterRepository";
-import type { Ability, Character } from "../../../models/character";
-import { abilityModifier } from "../../../rules/core/abilities";
+import type { Character } from "../../../models/character";
+import { nextSkillLevel, setSkillLevel, toggleSaveProficiency } from "../../../models/proficiencies";
+import { computeStats } from "../../../rules/characterStats";
+import { ABILITIES } from "../../../rules/core/skills";
 import EditableField from "../../components/EditableField";
-import { abilityLabels, formatModifier } from "../../labels";
-
-const abilityOrder: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
+import { abilityLabels, formatModifier, proficiencyLevelLabels, skillLabels } from "../../labels";
 
 export default function AttributesTab() {
   const character = useOutletContext<Character>();
+  const stats = computeStats(character);
+
+  const saveProficiencies = (proficiencies: Character["proficiencies"]) =>
+    updateCharacter(character.id, { proficiencies });
+
+  const sortedSkills = [...stats.skills].sort((a, b) =>
+    skillLabels[a.skill].localeCompare(skillLabels[b.skill], "es"),
+  );
 
   return (
     <div className="form">
-      <p className="hint">Los cambios se guardan solos al salir de cada campo.</p>
+      <p className="hint">
+        Las puntuaciones se guardan al salir de cada campo. Las competencias se guardan al tocarlas.
+      </p>
 
       <div className="edit-grid">
-        {abilityOrder.map((ability) => {
-          const score = character.abilityScores[ability];
-          return (
-            <EditableField
-              key={ability}
-              label={`${abilityLabels[ability].long} (${formatModifier(abilityModifier(score))})`}
-              kind="number"
-              min={1}
-              max={30}
-              value={score}
-              onSave={(v) =>
-                updateCharacter(character.id, {
-                  abilityScores: { ...character.abilityScores, [ability]: Number(v) },
-                })
-              }
-            />
-          );
-        })}
+        {ABILITIES.map((ability) => (
+          <EditableField
+            key={ability}
+            label={`${abilityLabels[ability].long} (${formatModifier(stats.modifiers[ability])})`}
+            kind="number"
+            min={1}
+            max={30}
+            value={character.abilityScores[ability]}
+            onSave={(v) =>
+              updateCharacter(character.id, {
+                abilityScores: { ...character.abilityScores, [ability]: Number(v) },
+              })
+            }
+          />
+        ))}
       </div>
 
-      <p className="muted">Las salvaciones, habilidades y competencias llegan en la Etapa 4.</p>
+      <div className="columns">
+        <section className="panel">
+          <h2>Tiradas de salvación</h2>
+          <ul className="prof-list">
+            {stats.saves.map((save) => (
+              <li key={save.ability}>
+                <button
+                  type="button"
+                  className={`prof-toggle level-${save.proficient ? "proficient" : "none"}`}
+                  aria-pressed={save.proficient}
+                  title={save.proficient ? "Con competencia" : "Sin competencia"}
+                  onClick={() =>
+                    void saveProficiencies(toggleSaveProficiency(character.proficiencies, save.ability))
+                  }
+                >
+                  {save.proficient ? "●" : "○"}
+                </button>
+                <span className="prof-name">{abilityLabels[save.ability].long}</span>
+                <span className="prof-bonus">{formatModifier(save.bonus)}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section className="panel">
+          <h2>Habilidades</h2>
+          <ul className="prof-list">
+            {sortedSkills.map((skill) => (
+              <li key={skill.skill}>
+                <button
+                  type="button"
+                  className={`prof-toggle level-${skill.level}`}
+                  title={`${proficiencyLevelLabels[skill.level].name}. Toca para cambiar.`}
+                  onClick={() =>
+                    void saveProficiencies(
+                      setSkillLevel(character.proficiencies, skill.skill, nextSkillLevel(skill.level)),
+                    )
+                  }
+                >
+                  {proficiencyLevelLabels[skill.level].symbol}
+                </button>
+                <span className="prof-name">
+                  {skillLabels[skill.skill]} <small className="muted">({abilityLabels[skill.ability].short})</small>
+                </span>
+                <span className="prof-bonus">{formatModifier(skill.bonus)}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="hint">○ sin competencia · ● competencia · ◆ pericia · ◐ media competencia</p>
+        </section>
+      </div>
     </div>
   );
 }
