@@ -6,6 +6,7 @@ import { characterSubtitle } from "../labels";
 
 const tabs = [
   { to: "resumen", label: "Resumen" },
+  { to: "combate", label: "Combate" },
   { to: "datos", label: "Datos" },
   { to: "atributos", label: "Atributos" },
   { to: "inventario", label: "Inventario" },

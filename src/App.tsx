@@ -6,6 +6,7 @@ import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
 import SettingsPage from "./ui/pages/SettingsPage";
 import AttributesTab from "./ui/pages/sheet/AttributesTab";
+import CombatTab from "./ui/pages/sheet/CombatTab";
 import DetailsTab from "./ui/pages/sheet/DetailsTab";
 import NotesTab from "./ui/pages/sheet/NotesTab";
 import SummaryTab from "./ui/pages/sheet/SummaryTab";
@@ -20,6 +21,7 @@ export default function App() {
         <Route path="personaje/:id" element={<CharacterSheetPage />}>
           <Route index element={<Navigate to="resumen" replace />} />
           <Route path="resumen" element={<SummaryTab />} />
+          <Route path="combate" element={<CombatTab />} />
           <Route path="datos" element={<DetailsTab />} />
           <Route path="atributos" element={<AttributesTab />} />
           <Route path="inventario" element={<Placeholder title="Inventario y equipo" stage={5} />} />

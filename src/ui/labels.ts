@@ -1,4 +1,5 @@
 import { totalLevel, type Ability, type Character, type ProficiencyLevel, type SkillId } from "../models/character";
+import type { ConditionId } from "../rules/core/conditions";
 
 export const abilityLabels: Record<Ability, { short: string; long: string }> = {
   str: { short: "FUE", long: "Fuerza" },
@@ -35,6 +36,23 @@ export const proficiencyLevelLabels: Record<ProficiencyLevel, { symbol: string; 
   proficient: { symbol: "●", name: "Competencia" },
   expertise: { symbol: "◆", name: "Pericia" },
   half: { symbol: "◐", name: "Media competencia" },
+};
+
+export const conditionLabels: Record<ConditionId, string> = {
+  blinded: "Cegado",
+  charmed: "Hechizado",
+  deafened: "Ensordecido",
+  frightened: "Asustado",
+  grappled: "Agarrado",
+  incapacitated: "Incapacitado",
+  invisible: "Invisible",
+  paralyzed: "Paralizado",
+  petrified: "Petrificado",
+  poisoned: "Envenenado",
+  prone: "Derribado",
+  restrained: "Apresado",
+  stunned: "Aturdido",
+  unconscious: "Inconsciente",
 };
 
 export function formatClasses(character: Pick<Character, "classes">): string {
