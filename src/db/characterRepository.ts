@@ -2,6 +2,8 @@ import { db } from "./database";
 import {
   CURRENT_SCHEMA_VERSION,
   characterSchema,
+  defaultCombat,
+  defaultProficiencies,
   newCharacterInputSchema,
   type Character,
   type NewCharacterInput,
@@ -31,6 +33,8 @@ export async function createCharacter(input: NewCharacterInput): Promise<Charact
     schemaVersion: CURRENT_SCHEMA_VERSION,
     xp: 0,
     abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    proficiencies: defaultProficiencies(),
+    combat: defaultCombat(),
     notes: {},
     createdAt: timestamp,
     updatedAt: timestamp,

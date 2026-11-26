@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { defaultCombat, type Character } from "../models/character";
+import { computeStats } from "./characterStats";
+
+function makeCharacter(overrides: Partial<Character> = {}): Character {
+  return {
+    id: "test",
+    schemaVersion: 2,
+    edition: "2024",
+    name: "Prueba",
+    classes: [{ name: "Pícara", subclass: "", level: 5 }],
+    species: "",
+    background: "",
+    alignment: "",
+    xp: 0,
+    abilityScores: { str: 8, dex: 14, con: 12, int: 13, wis: 16, cha: 10 },
+    proficiencies: {
+      saves: ["dex", "int"],
+      skills: [
+        { id: "perception", level: "proficient" },
+        { id: "stealth", level: "expertise" },
+        { id: "history", level: "half" },
+      ],
+    },
+    combat: defaultCombat(),
+    notes: { appearance: "", backstory: "", personal: "" },
+    createdAt: "",
+    updatedAt: "",
+    deletedAt: null,
+    ...overrides,
+  };
+}
+
+function skillBonus(character: Character, skill: string): number | undefined {
+  return computeStats(character).skills.find((stat) => stat.skill === skill)?.bonus;
+}
+
+describe("computeStats", () => {
+  it("calcula el bonificador por competencia con el nivel total", () => {
+    expect(computeStats(makeCharacter()).proficiencyBonus).toBe(3);
+  });
+
+  it("suma competencia solo a las salvaciones con competencia", () => {
+    const saves = computeStats(makeCharacter()).saves;
+    expect(saves.find((save) => save.ability === "dex")?.bonus).toBe(5); // +2 DES +3 comp.
+    expect(saves.find((save) => save.ability === "int")?.bonus).toBe(4); // +1 INT +3 comp.
+    expect(saves.find((save) => save.ability === "str")?.bonus).toBe(-1); // −1 FUE, sin comp.
+  });
+
+  it("aplica competencia, pericia y media competencia a las habilidades", () => {
+    const character = makeCharacter();
+    expect(skillBonus(character, "perception")).toBe(6); // +3 SAB +3 comp.
+    expect(skillBonus(character, "stealth")).toBe(8); // +2 DES +6 pericia
+    expect(skillBonus(character, "history")).toBe(2); // +1 INT +1 media comp.
+    expect(skillBonus(character, "athletics")).toBe(-1); // −1 FUE, sin comp.
+  });
+
+  it("la iniciativa usa el modificador de Destreza", () => {
+    expect(computeStats(makeCharacter()).initiative).toBe(2);
+  });
+
+  it("la percepción pasiva es 10 + el bonificador de Percepción", () => {
+    expect(computeStats(makeCharacter()).passivePerception).toBe(16);
+
+    const withoutProficiency = makeCharacter({ proficiencies: { saves: [], skills: [] } });
+    expect(computeStats(withoutProficiency).passivePerception).toBe(13);
+  });
+});
