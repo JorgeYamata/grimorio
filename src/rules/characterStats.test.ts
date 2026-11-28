@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { defaultCombat, type Character } from "../models/character";
+import { CURRENT_SCHEMA_VERSION, defaultCharacterData, type Character } from "../models/character";
 import { computeStats } from "./characterStats";
 
 function makeCharacter(overrides: Partial<Character> = {}): Character {
   return {
+    ...defaultCharacterData(),
     id: "test",
-    schemaVersion: 2,
+    schemaVersion: CURRENT_SCHEMA_VERSION,
     edition: "2024",
     name: "Prueba",
     classes: [{ name: "Pícara", subclass: "", level: 5 }],
     species: "",
     background: "",
     alignment: "",
-    xp: 0,
     abilityScores: { str: 8, dex: 14, con: 12, int: 13, wis: 16, cha: 10 },
     proficiencies: {
       saves: ["dex", "int"],
@@ -22,8 +22,6 @@ function makeCharacter(overrides: Partial<Character> = {}): Character {
         { id: "history", level: "half" },
       ],
     },
-    combat: defaultCombat(),
-    notes: { appearance: "", backstory: "", personal: "" },
     createdAt: "",
     updatedAt: "",
     deletedAt: null,
@@ -64,5 +62,9 @@ describe("computeStats", () => {
 
     const withoutProficiency = makeCharacter({ proficiencies: { saves: [], skills: [] } });
     expect(computeStats(withoutProficiency).passivePerception).toBe(13);
+  });
+
+  it("sin armadura la CA es 10 + DES", () => {
+    expect(computeStats(makeCharacter()).armorClass.value).toBe(12);
   });
 });

@@ -1,6 +1,13 @@
 import { totalLevel, type Ability, type Character, type ProficiencyLevel, type SkillId } from "../models/character";
 import { abilityModifier } from "./core/abilities";
 import { proficiencyContribution } from "./core/checks";
+import {
+  computeArmorClass,
+  encumbrance,
+  totalWeight,
+  type ArmorClassResult,
+  type LoadResult,
+} from "./core/equipment";
 import { proficiencyBonus } from "./core/proficiency";
 import { ABILITIES, SKILLS } from "./core/skills";
 
@@ -24,6 +31,9 @@ export interface CharacterStats {
   skills: SkillStat[];
   initiative: number;
   passivePerception: number;
+  armorClass: ArmorClassResult;
+  totalWeight: number;
+  load: LoadResult;
 }
 
 export function skillLevel(character: Pick<Character, "proficiencies">, skill: SkillId): ProficiencyLevel {
@@ -50,6 +60,7 @@ export function computeStats(character: Character): CharacterStats {
   });
 
   const perception = skills.find((stat) => stat.skill === "perception");
+  const weight = totalWeight(character.inventory, character.currency);
 
   return {
     proficiencyBonus: bonus,
@@ -58,5 +69,8 @@ export function computeStats(character: Character): CharacterStats {
     skills,
     initiative: modifiers.dex,
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
+    armorClass: computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc),
+    totalWeight: weight,
+    load: encumbrance(character.houseRules.encumbrance, character.abilityScores.str, weight),
   };
 }

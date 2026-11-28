@@ -19,6 +19,21 @@ const v1Character = {
   deletedAt: null,
 };
 
+const v2Character = {
+  ...v1Character,
+  schemaVersion: 2,
+  proficiencies: { saves: ["wis", "cha"], skills: [{ id: "insight", level: "proficient" }] },
+  combat: {
+    hpMax: 70,
+    hpCurrent: 70,
+    hpTemp: 0,
+    speed: 30,
+    deathSaves: { successes: 0, failures: 0 },
+    conditions: ["poisoned"],
+    exhaustion: 0,
+  },
+};
+
 describe("migraciones", () => {
   it("convierte un personaje de la versión 1 a la actual sin perder datos", () => {
     const migrated = migrateCharacter(v1Character);
@@ -29,6 +44,19 @@ describe("migraciones", () => {
     expect(migrated.notes.backstory).toBe("Historia");
     expect(migrated.proficiencies).toEqual({ saves: [], skills: [] });
     expect(migrated.combat.hpMax).toBe(1);
+  });
+
+  it("convierte un personaje de la versión 2 conservando competencias y combate", () => {
+    const migrated = migrateCharacter(v2Character);
+
+    expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(migrated.proficiencies.saves).toEqual(["wis", "cha"]);
+    expect(migrated.combat.hpMax).toBe(70);
+    expect(migrated.combat.conditions).toEqual(["poisoned"]);
+    expect(migrated.combat.acMisc).toBe(0);
+    expect(migrated.inventory).toEqual([]);
+    expect(migrated.currency.gp).toBe(0);
+    expect(migrated.houseRules.encumbrance).toBe("off");
   });
 
   it("no cambia un personaje que ya está en la versión actual", () => {

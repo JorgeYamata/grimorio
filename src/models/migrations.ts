@@ -1,15 +1,32 @@
-import { characterSchema, defaultCombat, defaultProficiencies, type Character } from "./character";
+import {
+  characterSchema,
+  defaultCombat,
+  defaultCurrency,
+  defaultHouseRules,
+  defaultProficiencies,
+  type Character,
+} from "./character";
 
 // Agrega los campos que le faltan a un personaje guardado con un formato viejo.
 // Nunca lanza errores: solo completa datos, para que la base de datos siempre pueda abrirse.
+// Las migraciones se aplican en orden: un personaje v1 pasa a v2 y luego a v3.
 export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, unknown> {
   const data = { ...raw };
 
-  // Versión 1 → 2: se agregan competencias y datos de combate.
+  // Versión 1 → 2: competencias y datos de combate.
   if (data.schemaVersion === undefined || data.schemaVersion === 1) {
     data.proficiencies ??= defaultProficiencies();
     data.combat ??= defaultCombat();
     data.schemaVersion = 2;
+  }
+
+  // Versión 2 → 3: inventario, monedas, reglas de carga y bonificador extra de CA.
+  if (data.schemaVersion === 2) {
+    data.inventory ??= [];
+    data.currency ??= defaultCurrency();
+    data.houseRules ??= defaultHouseRules();
+    data.combat = { acMisc: 0, ...(data.combat as Record<string, unknown>) };
+    data.schemaVersion = 3;
   }
 
   return data;

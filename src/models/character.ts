@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Versión del formato de datos. Al cambiar la forma del personaje se sube este número
 // y se agrega una migración en migrations.ts para convertir los personajes guardados.
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
 export const editionSchema = z.enum(["2014", "2024"]);
 export const abilitySchema = z.enum(["str", "dex", "con", "int", "wis", "cha"]);
@@ -32,7 +32,25 @@ export const skillIdSchema = z.enum([
 // proficient = competencia · expertise = pericia (doble bonificador)
 export const proficiencyLevelSchema = z.enum(["none", "half", "proficient", "expertise"]);
 
+export const itemCategorySchema = z.enum([
+  "weapon",
+  "armor",
+  "shield",
+  "gear",
+  "consumable",
+  "magic",
+  "treasure",
+  "other",
+]);
+
+export const armorTypeSchema = z.enum(["light", "medium", "heavy"]);
+
+// off = sin regla de carga · capacity = capacidad máxima (FUE × 15)
+// variant = regla opcional de estorbo por niveles (FUE × 5 y FUE × 10)
+export const encumbranceRuleSchema = z.enum(["off", "capacity", "variant"]);
+
 const abilityScore = z.number().int("Debe ser un número entero").min(1, "El mínimo es 1").max(30, "El máximo es 30");
+const coins = z.number().int("Debe ser un número entero").min(0, "No puede ser negativo");
 
 export const characterClassSchema = z.object({
   name: z.string().trim().min(1, "La clase necesita un nombre"),
@@ -63,11 +81,43 @@ const combatSchema = z
     }),
     conditions: z.array(z.string()),
     exhaustion: z.number().int().min(0).max(6),
+    // Bonificador extra a la CA por rasgos o reglas de la casa (p. ej. estilo de combate Defensa).
+    acMisc: z.number().int("Debe ser un número entero"),
   })
   .refine((combat) => combat.hpCurrent <= combat.hpMax, {
     message: "Los PG actuales no pueden superar los máximos",
     path: ["hpCurrent"],
   });
+
+export const inventoryItemSchema = z.object({
+  id: z.string().min(1),
+  name: z.string().trim().min(1, "El objeto necesita un nombre").max(80),
+  category: itemCategorySchema,
+  description: z.string().default(""),
+  quantity: z.number().int("Debe ser un número entero").min(0, "La cantidad no puede ser negativa"),
+  weight: z.number().min(0, "El peso no puede ser negativo"), // libras por unidad
+  value: z.number().min(0, "El valor no puede ser negativo"), // piezas de oro por unidad
+  properties: z.string().default(""),
+  equipped: z.boolean(),
+  attuned: z.boolean(),
+  // Usos o cargas (pociones, varitas). null = el objeto no tiene usos.
+  charges: z
+    .object({
+      current: z.number().int().min(0),
+      max: z.number().int().min(1, "El máximo de usos debe ser al menos 1"),
+    })
+    .nullable(),
+  // Solo para armaduras. null = no es armadura.
+  armor: z
+    .object({
+      type: armorTypeSchema,
+      baseAc: z.number().int().min(0),
+      stealthDisadvantage: z.boolean(),
+    })
+    .nullable(),
+  // Suma a la CA si está equipado: escudos (+2), armaduras mágicas (+1), anillos de protección…
+  acBonus: z.number().int("Debe ser un número entero"),
+});
 
 export const characterSchema = z.object({
   id: z.string().min(1),
@@ -89,6 +139,9 @@ export const characterSchema = z.object({
   }),
   proficiencies: proficienciesSchema,
   combat: combatSchema,
+  inventory: z.array(inventoryItemSchema),
+  currency: z.object({ cp: coins, sp: coins, ep: coins, gp: coins, pp: coins }),
+  houseRules: z.object({ encumbrance: encumbranceRuleSchema }),
   notes: z.object({
     appearance: z.string().default(""),
     backstory: z.string().default(""),
@@ -103,8 +156,13 @@ export type Edition = z.infer<typeof editionSchema>;
 export type Ability = z.infer<typeof abilitySchema>;
 export type SkillId = z.infer<typeof skillIdSchema>;
 export type ProficiencyLevel = z.infer<typeof proficiencyLevelSchema>;
+export type ItemCategory = z.infer<typeof itemCategorySchema>;
+export type ArmorType = z.infer<typeof armorTypeSchema>;
+export type EncumbranceRule = z.infer<typeof encumbranceRuleSchema>;
+export type InventoryItem = z.infer<typeof inventoryItemSchema>;
 export type CharacterClass = z.infer<typeof characterClassSchema>;
 export type Character = z.infer<typeof characterSchema>;
+export type Currency = Character["currency"];
 
 // Lo mínimo que se pide al crear un personaje nuevo.
 export const newCharacterInputSchema = characterSchema.pick({
@@ -130,6 +188,33 @@ export function defaultCombat(): Character["combat"] {
     deathSaves: { successes: 0, failures: 0 },
     conditions: [],
     exhaustion: 0,
+    acMisc: 0,
+  };
+}
+
+export function defaultCurrency(): Currency {
+  return { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
+}
+
+export function defaultHouseRules(): Character["houseRules"] {
+  return { encumbrance: "off" };
+}
+
+// Valores iniciales de todo lo que no se pide al crear el personaje.
+// Si en el futuro se agregan campos, solo se cambia esta función.
+export function defaultCharacterData(): Pick<
+  Character,
+  "xp" | "abilityScores" | "proficiencies" | "combat" | "inventory" | "currency" | "houseRules" | "notes"
+> {
+  return {
+    xp: 0,
+    abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    proficiencies: defaultProficiencies(),
+    combat: defaultCombat(),
+    inventory: [],
+    currency: defaultCurrency(),
+    houseRules: defaultHouseRules(),
+    notes: { appearance: "", backstory: "", personal: "" },
   };
 }
 
