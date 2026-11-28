@@ -11,6 +11,7 @@ interface EditableFieldProps {
   placeholder?: string;
   min?: number;
   max?: number;
+  step?: number; // para números con decimales, p. ej. 0.1
 }
 
 function errorMessage(error: unknown): string {
@@ -28,7 +29,7 @@ export default function EditableField(props: EditableFieldProps) {
   return <EditableFieldInner key={String(props.value)} {...props} />;
 }
 
-function EditableFieldInner({ label, value, onSave, kind = "text", placeholder, min, max }: EditableFieldProps) {
+function EditableFieldInner({ label, value, onSave, kind = "text", placeholder, min, max, step }: EditableFieldProps) {
   const [draft, setDraft] = useState(String(value));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -70,6 +71,7 @@ function EditableFieldInner({ label, value, onSave, kind = "text", placeholder, 
           placeholder={placeholder}
           min={min}
           max={max}
+          step={step}
           onChange={(event) => setDraft(event.target.value)}
           onBlur={() => void commit()}
           onKeyDown={(event) => {

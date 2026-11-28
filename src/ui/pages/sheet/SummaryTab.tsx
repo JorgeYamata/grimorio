@@ -12,6 +12,18 @@ export default function SummaryTab() {
     <div className="summary">
       <div className="stat-row">
         <div className="stat-box">
+          <span className="stat-label">Clase de armadura</span>
+          <span className="stat-value">{stats.armorClass.value}</span>
+        </div>
+        <div className="stat-box">
+          <span className="stat-label">PG</span>
+          <span className="stat-value">{character.combat.hpCurrent}</span>
+          <span className="muted">
+            de {character.combat.hpMax}
+            {character.combat.hpTemp > 0 && ` · +${character.combat.hpTemp} temp.`}
+          </span>
+        </div>
+        <div className="stat-box">
           <span className="stat-label">Competencia</span>
           <span className="stat-value">{formatModifier(stats.proficiencyBonus)}</span>
         </div>
