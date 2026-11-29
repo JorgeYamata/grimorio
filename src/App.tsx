@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from "react-router";
 import AppLayout from "./ui/AppLayout";
+import CatalogPage from "./ui/pages/CatalogPage";
 import CharacterListPage from "./ui/pages/CharacterListPage";
 import CharacterSheetPage from "./ui/pages/CharacterSheetPage";
 import NewCharacterPage from "./ui/pages/NewCharacterPage";
@@ -31,7 +32,7 @@ export default function App() {
           <Route path="notas" element={<NotesTab />} />
         </Route>
 
-        <Route path="catalogo" element={<Placeholder title="Catálogo de hechizos y objetos" stage={6} />} />
+        <Route path="catalogo" element={<CatalogPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Placeholder title="Página no encontrada" />} />
       </Route>
