@@ -1,7 +1,16 @@
 import { useOutletContext } from "react-router";
 import { updateCharacter } from "../../../db/characterRepository";
-import type { Character, CharacterClass } from "../../../models/character";
+import {
+  casterTypeSchema,
+  type Ability,
+  type CasterType,
+  type Character,
+  type CharacterClass,
+} from "../../../models/character";
+import { ABILITIES } from "../../../rules/core/skills";
 import EditableField from "../../components/EditableField";
+import { abilityLabels } from "../../labels";
+import { casterTypeLabels } from "../../spellLabels";
 
 export default function DetailsTab() {
   const character = useOutletContext<Character>();
@@ -11,6 +20,13 @@ export default function DetailsTab() {
 
   const saveMainClass = (changes: Partial<CharacterClass>) =>
     save({ classes: [{ ...mainClass, ...changes }, ...character.classes.slice(1)] });
+
+  // Si el máximo baja, la inspiración actual se ajusta para no pasarlo.
+  const saveMaxInspiration = (max: number) =>
+    save({
+      houseRules: { ...character.houseRules, maxInspiration: max },
+      inspiration: Math.min(character.inspiration, max),
+    });
 
   return (
     <div className="form">
@@ -30,6 +46,44 @@ export default function DetailsTab() {
         />
       </div>
 
+      <div className="edit-grid">
+        <label className="field">
+          <span>Tipo de lanzador de conjuros</span>
+          <select
+            value={mainClass.casterType}
+            onChange={(event) => void saveMainClass({ casterType: event.target.value as CasterType })}
+          >
+            {casterTypeSchema.options.map((casterType) => (
+              <option key={casterType} value={casterType}>
+                {casterTypeLabels[casterType]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Característica para conjuros</span>
+          <select
+            value={mainClass.spellAbility ?? ""}
+            onChange={(event) =>
+              void saveMainClass({
+                spellAbility: event.target.value === "" ? null : (event.target.value as Ability),
+              })
+            }
+          >
+            <option value="">Ninguna</option>
+            {ABILITIES.map((ability) => (
+              <option key={ability} value={ability}>
+                {abilityLabels[ability].long}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
+
+      <p className="hint">
+        Por ahora el tipo de lanzador se elige a mano. En la Etapa 7 se llenará solo al elegir la clase de una lista.
+      </p>
+
       {character.classes.length > 1 && (
         <p className="hint">Aquí se edita la primera clase. La multiclase completa llega en la Etapa 7.</p>
       )}
@@ -47,6 +101,14 @@ export default function DetailsTab() {
         min={0}
         value={character.xp}
         onSave={(v) => save({ xp: Number(v) })}
+      />
+
+      <EditableField
+        label="Máximo de inspiración (por reglas es 1; súbelo si tu mesa lo permite)"
+        kind="number"
+        min={1}
+        value={character.houseRules.maxInspiration}
+        onSave={(v) => saveMaxInspiration(Number(v))}
       />
 
       <p className="muted">

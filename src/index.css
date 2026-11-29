@@ -1011,3 +1011,14 @@ button.button:disabled {
 .spell-stats dd {
   margin: 0;
 }
+/* ---------- Inspiración ---------- */
+
+.inspiration-value {
+  letter-spacing: 0.1em;
+}
+
+.inspiration-buttons {
+  display: flex;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}

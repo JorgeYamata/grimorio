@@ -1,3 +1,4 @@
+import type { CasterType } from "../models/character";
 import type { Spell, SpellClass, SpellSchool } from "../models/spell";
 
 export const schoolLabels: Record<SpellSchool, string> = {
@@ -20,6 +21,14 @@ export const spellClassLabels: Record<SpellClass, string> = {
   sorcerer: "Hechicero",
   warlock: "Brujo",
   wizard: "Mago",
+};
+
+export const casterTypeLabels: Record<CasterType, string> = {
+  none: "No lanza conjuros",
+  full: "Completo",
+  half: "Medio",
+  third: "Un tercio",
+  pact: "Pacto (brujo)",
 };
 
 export function spellLevelLabel(level: number): string {
