@@ -81,7 +81,8 @@ export default function DetailsTab() {
       </div>
 
       <p className="hint">
-        Por ahora el tipo de lanzador se elige a mano. En la Etapa 7 se llenará solo al elegir la clase de una lista.
+        Completo: bardo, clérigo, druida, hechicero, mago. Medio: paladín, explorador. Un tercio: caballero
+        arcano, embaucador arcano. Pacto: brujo. En la Etapa 7 se llenará solo al elegir la clase de una lista.
       </p>
 
       {character.classes.length > 1 && (
