@@ -4,12 +4,13 @@ import {
   defaultCurrency,
   defaultHouseRules,
   defaultProficiencies,
+  defaultSpellcasting,
   type Character,
 } from "./character";
 
 // Agrega los campos que le faltan a un personaje guardado con un formato viejo.
 // Nunca lanza errores: solo completa datos, para que la base de datos siempre pueda abrirse.
-// Las migraciones se aplican en orden: un personaje v1 pasa a v2 y luego a v3.
+// Las migraciones se aplican en orden: v1 → v2 → v3 → v4.
 export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, unknown> {
   const data = { ...raw };
 
@@ -29,10 +30,20 @@ export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, u
     data.schemaVersion = 3;
   }
 
+  // Versión 3 → 4: lanzamiento de conjuros e inspiración.
+  if (data.schemaVersion === 3) {
+    const classes = (data.classes as Record<string, unknown>[] | undefined) ?? [];
+    data.classes = classes.map((characterClass) => ({ casterType: "none", spellAbility: null, ...characterClass }));
+    data.spellcasting ??= defaultSpellcasting();
+    data.inspiration ??= 0;
+    data.houseRules = { maxInspiration: 1, ...(data.houseRules as Record<string, unknown>) };
+    data.schemaVersion = 4;
+  }
+
   return data;
 }
 
-// Convierte y valida. Se usará también al importar personajes desde archivos (Etapa 8).
+// Convierte y valida. Se usará también al importar personajes desde archivos (Etapa 9).
 export function migrateCharacter(raw: unknown): Character {
   if (typeof raw !== "object" || raw === null) {
     throw new Error("Los datos no son un personaje válido.");

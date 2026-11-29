@@ -9,7 +9,7 @@ function makeCharacter(overrides: Partial<Character> = {}): Character {
     schemaVersion: CURRENT_SCHEMA_VERSION,
     edition: "2024",
     name: "Prueba",
-    classes: [{ name: "Pícara", subclass: "", level: 5 }],
+    classes: [{ name: "Pícara", subclass: "", level: 5, casterType: "none", spellAbility: null }],
     species: "",
     background: "",
     alignment: "",
@@ -66,5 +66,16 @@ describe("computeStats", () => {
 
   it("sin armadura la CA es 10 + DES", () => {
     expect(computeStats(makeCharacter()).armorClass.value).toBe(12);
+  });
+
+  it("calcula CD, ataque y espacios de conjuro de una clériga de nivel 5", () => {
+    const cleric = makeCharacter({
+      classes: [{ name: "Clériga", subclass: "", level: 5, casterType: "full", spellAbility: "wis" }],
+    });
+    const spellcasting = computeStats(cleric).spellcasting;
+
+    expect(spellcasting.classes[0]).toMatchObject({ ability: "wis", saveDc: 14, attackBonus: 6 }); // 8 +3 +3 · +3 +3
+    expect(spellcasting.slots).toEqual([4, 3, 2, 0, 0, 0, 0, 0, 0]);
+    expect(spellcasting.pact).toEqual({ count: 0, level: 0 });
   });
 });

@@ -10,6 +10,7 @@ import {
 } from "./core/equipment";
 import { proficiencyBonus } from "./core/proficiency";
 import { ABILITIES, SKILLS } from "./core/skills";
+import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./core/spellcasting";
 
 export interface SaveStat {
   ability: Ability;
@@ -24,6 +25,20 @@ export interface SkillStat {
   bonus: number;
 }
 
+export interface SpellcastingClassStat {
+  classIndex: number;
+  className: string;
+  ability: Ability;
+  saveDc: number;
+  attackBonus: number;
+}
+
+export interface SpellcastingStats {
+  classes: SpellcastingClassStat[];
+  slots: number[]; // espacios totales por nivel de conjuro (posición 0 = nivel 1)
+  pact: { count: number; level: number };
+}
+
 export interface CharacterStats {
   proficiencyBonus: number;
   modifiers: Record<Ability, number>;
@@ -34,6 +49,7 @@ export interface CharacterStats {
   armorClass: ArmorClassResult;
   totalWeight: number;
   load: LoadResult;
+  spellcasting: SpellcastingStats;
 }
 
 export function skillLevel(character: Pick<Character, "proficiencies">, skill: SkillId): ProficiencyLevel {
@@ -62,6 +78,21 @@ export function computeStats(character: Character): CharacterStats {
   const perception = skills.find((stat) => stat.skill === "perception");
   const weight = totalWeight(character.inventory, character.currency);
 
+  // CD y ataque de conjuros por cada clase que tenga característica para lanzar.
+  const spellcastingClasses = character.classes.flatMap((characterClass, index) =>
+    characterClass.spellAbility
+      ? [
+          {
+            classIndex: index,
+            className: characterClass.name,
+            ability: characterClass.spellAbility,
+            saveDc: spellSaveDc(modifiers[characterClass.spellAbility], bonus),
+            attackBonus: spellAttackBonus(modifiers[characterClass.spellAbility], bonus),
+          },
+        ]
+      : [],
+  );
+
   return {
     proficiencyBonus: bonus,
     modifiers,
@@ -72,5 +103,10 @@ export function computeStats(character: Character): CharacterStats {
     armorClass: computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc),
     totalWeight: weight,
     load: encumbrance(character.houseRules.encumbrance, character.abilityScores.str, weight),
+    spellcasting: {
+      classes: spellcastingClasses,
+      slots: spellSlots(character.classes, character.edition),
+      pact: pactSlots(character.classes),
+    },
   };
 }

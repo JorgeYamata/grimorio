@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Versión del formato de datos. Al cambiar la forma del personaje se sube este número
 // y se agrega una migración en migrations.ts para convertir los personajes guardados.
-export const CURRENT_SCHEMA_VERSION = 3;
+export const CURRENT_SCHEMA_VERSION = 4;
 
 export const editionSchema = z.enum(["2014", "2024"]);
 export const abilitySchema = z.enum(["str", "dex", "con", "int", "wis", "cha"]);
@@ -49,6 +49,14 @@ export const armorTypeSchema = z.enum(["light", "medium", "heavy"]);
 // variant = regla opcional de estorbo por niveles (FUE × 5 y FUE × 10)
 export const encumbranceRuleSchema = z.enum(["off", "capacity", "variant"]);
 
+// Tipo de lanzador de conjuros de una clase:
+// full = completo · half = medio (paladín, explorador) · third = un tercio (caballero arcano, embaucador arcano)
+// pact = magia de pacto (brujo) · none = no lanza conjuros
+export const casterTypeSchema = z.enum(["none", "full", "half", "third", "pact"]);
+
+// known = conocido · prepared = preparado · always = siempre preparado (p. ej. conjuros de dominio)
+export const spellStatusSchema = z.enum(["known", "prepared", "always"]);
+
 const abilityScore = z.number().int("Debe ser un número entero").min(1, "El mínimo es 1").max(30, "El máximo es 30");
 const coins = z.number().int("Debe ser un número entero").min(0, "No puede ser negativo");
 
@@ -56,6 +64,8 @@ export const characterClassSchema = z.object({
   name: z.string().trim().min(1, "La clase necesita un nombre"),
   subclass: z.string().trim().default(""),
   level: z.number().int().min(1, "El nivel debe ser 1 o mayor"), // sin máximo: reglas de la casa
+  casterType: casterTypeSchema.default("none"),
+  spellAbility: abilitySchema.nullable().default(null), // característica para lanzar conjuros
 });
 
 const proficienciesSchema = z.object({
@@ -119,6 +129,20 @@ export const inventoryItemSchema = z.object({
   acBonus: z.number().int("Debe ser un número entero"),
 });
 
+const spellcastingSchema = z.object({
+  // Hechizos del personaje. Solo se guarda el id; los datos del hechizo viven en el catálogo.
+  spells: z.array(
+    z.object({
+      spellId: z.string().min(1),
+      status: spellStatusSchema,
+    }),
+  ),
+  // Espacios gastados por nivel de conjuro: posición 0 = nivel 1 … posición 8 = nivel 9.
+  slotsUsed: z.array(z.number().int().min(0)).length(9),
+  pactSlotsUsed: z.number().int().min(0),
+  concentration: z.string().nullable(), // id del hechizo en el que se concentra, o null
+});
+
 export const characterSchema = z.object({
   id: z.string().min(1),
   schemaVersion: z.literal(CURRENT_SCHEMA_VERSION),
@@ -141,7 +165,12 @@ export const characterSchema = z.object({
   combat: combatSchema,
   inventory: z.array(inventoryItemSchema),
   currency: z.object({ cp: coins, sp: coins, ep: coins, gp: coins, pp: coins }),
-  houseRules: z.object({ encumbrance: encumbranceRuleSchema }),
+  spellcasting: spellcastingSchema,
+  inspiration: z.number().int().min(0, "La inspiración no puede ser negativa"),
+  houseRules: z.object({
+    encumbrance: encumbranceRuleSchema,
+    maxInspiration: z.number().int().min(1, "El máximo de inspiración debe ser al menos 1"),
+  }),
   notes: z.object({
     appearance: z.string().default(""),
     backstory: z.string().default(""),
@@ -159,6 +188,8 @@ export type ProficiencyLevel = z.infer<typeof proficiencyLevelSchema>;
 export type ItemCategory = z.infer<typeof itemCategorySchema>;
 export type ArmorType = z.infer<typeof armorTypeSchema>;
 export type EncumbranceRule = z.infer<typeof encumbranceRuleSchema>;
+export type CasterType = z.infer<typeof casterTypeSchema>;
+export type SpellStatus = z.infer<typeof spellStatusSchema>;
 export type InventoryItem = z.infer<typeof inventoryItemSchema>;
 export type CharacterClass = z.infer<typeof characterClassSchema>;
 export type Character = z.infer<typeof characterSchema>;
@@ -196,15 +227,33 @@ export function defaultCurrency(): Currency {
   return { cp: 0, sp: 0, ep: 0, gp: 0, pp: 0 };
 }
 
+export function defaultSpellcasting(): Character["spellcasting"] {
+  return {
+    spells: [],
+    slotsUsed: [0, 0, 0, 0, 0, 0, 0, 0, 0],
+    pactSlotsUsed: 0,
+    concentration: null,
+  };
+}
+
 export function defaultHouseRules(): Character["houseRules"] {
-  return { encumbrance: "off" };
+  return { encumbrance: "off", maxInspiration: 1 };
 }
 
 // Valores iniciales de todo lo que no se pide al crear el personaje.
 // Si en el futuro se agregan campos, solo se cambia esta función.
 export function defaultCharacterData(): Pick<
   Character,
-  "xp" | "abilityScores" | "proficiencies" | "combat" | "inventory" | "currency" | "houseRules" | "notes"
+  | "xp"
+  | "abilityScores"
+  | "proficiencies"
+  | "combat"
+  | "inventory"
+  | "currency"
+  | "spellcasting"
+  | "inspiration"
+  | "houseRules"
+  | "notes"
 > {
   return {
     xp: 0,
@@ -213,12 +262,14 @@ export function defaultCharacterData(): Pick<
     combat: defaultCombat(),
     inventory: [],
     currency: defaultCurrency(),
+    spellcasting: defaultSpellcasting(),
+    inspiration: 0,
     houseRules: defaultHouseRules(),
     notes: { appearance: "", backstory: "", personal: "" },
   };
 }
 
 // Nivel total del personaje: la suma de todas sus clases.
-export function totalLevel(character: Pick<Character, "classes">): number {
+export function totalLevel(character: { classes: Pick<CharacterClass, "level">[] }): number {
   return character.classes.reduce((sum, characterClass) => sum + characterClass.level, 0);
 }

@@ -34,6 +34,15 @@ const v2Character = {
   },
 };
 
+const v3Character = {
+  ...v2Character,
+  schemaVersion: 3,
+  combat: { ...v2Character.combat, acMisc: 1 },
+  inventory: [],
+  currency: { cp: 0, sp: 30, ep: 0, gp: 150, pp: 0 },
+  houseRules: { encumbrance: "variant" },
+};
+
 describe("migraciones", () => {
   it("convierte un personaje de la versión 1 a la actual sin perder datos", () => {
     const migrated = migrateCharacter(v1Character);
@@ -57,6 +66,18 @@ describe("migraciones", () => {
     expect(migrated.inventory).toEqual([]);
     expect(migrated.currency.gp).toBe(0);
     expect(migrated.houseRules.encumbrance).toBe("off");
+  });
+
+  it("convierte un personaje de la versión 3 conservando inventario, monedas y reglas", () => {
+    const migrated = migrateCharacter(v3Character);
+
+    expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(migrated.combat.acMisc).toBe(1);
+    expect(migrated.currency.gp).toBe(150);
+    expect(migrated.houseRules).toEqual({ encumbrance: "variant", maxInspiration: 1 });
+    expect(migrated.classes[0]).toMatchObject({ name: "Clérigo", casterType: "none", spellAbility: null });
+    expect(migrated.spellcasting.slotsUsed).toHaveLength(9);
+    expect(migrated.inspiration).toBe(0);
   });
 
   it("no cambia un personaje que ya está en la versión actual", () => {

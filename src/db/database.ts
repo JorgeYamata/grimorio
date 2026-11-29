@@ -23,3 +23,4 @@ function migrateAll(transaction: Transaction) {
 db.version(1).stores({ characters: "id, updatedAt" });
 db.version(2).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 db.version(3).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
+db.version(4).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
