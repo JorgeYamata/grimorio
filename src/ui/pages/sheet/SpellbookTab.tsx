@@ -1,0 +1,414 @@
+import { useState } from "react";
+import { useOutletContext } from "react-router";
+import { catalogForEdition, findSpell } from "../../../content/spellCatalog";
+import { emptySpellFilters, filterSpells } from "../../../content/spellFilters";
+import { updateCharacter } from "../../../db/characterRepository";
+import { spellStatusSchema, type Character, type SpellStatus } from "../../../models/character";
+import { spellClassSchema, type Spell, type SpellClass } from "../../../models/spell";
+import {
+  addSpell,
+  castSpell,
+  removeSpell,
+  restorePactSlot,
+  restoreSlot,
+  setConcentration,
+  setSpellStatus,
+  spendPactSlot,
+  spendSlot,
+  type SlotChoice,
+  type SlotTotals,
+} from "../../../models/spellbook";
+import { computeStats } from "../../../rules/characterStats";
+import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
+import SpellCard from "../../components/SpellCard";
+import { abilityLabels, formatModifier } from "../../labels";
+import { spellClassLabels } from "../../spellLabels";
+
+type Spellcasting = Character["spellcasting"];
+
+const statusLabels: Record<SpellStatus, string> = {
+  known: "Conocido",
+  prepared: "Preparado",
+  always: "Siempre preparado",
+};
+
+// Opciones de espacio para lanzar un hechizo: niveles iguales o mayores con espacios libres, y el pacto.
+function slotOptions(spell: Spell, totals: SlotTotals, slotsUsed: number[], pactSlotsUsed: number) {
+  const options: { value: string; label: string }[] = [];
+  if (spell.level === 0) return options;
+
+  for (let level = spell.level; level <= 9; level++) {
+    const remaining = (totals.slots[level - 1] ?? 0) - (slotsUsed[level - 1] ?? 0);
+    if (remaining > 0) options.push({ value: String(level), label: `Nivel ${level} (quedan ${remaining})` });
+  }
+
+  const pactRemaining = totals.pact.count - pactSlotsUsed;
+  if (totals.pact.count > 0 && totals.pact.level >= spell.level && pactRemaining > 0) {
+    options.push({ value: "pact", label: `Pacto, nivel ${totals.pact.level} (quedan ${pactRemaining})` });
+  }
+
+  return options;
+}
+
+interface SpellActionsProps {
+  spell: Spell;
+  status: SpellStatus;
+  options: { value: string; label: string }[];
+  onCast: (choice: SlotChoice | null) => void;
+  onStatus: (status: SpellStatus) => void;
+  onRemove: () => void;
+}
+
+function SpellActions({ spell, status, options, onCast, onStatus, onRemove }: SpellActionsProps) {
+  const [choice, setChoice] = useState("");
+  const selected = options.some((option) => option.value === choice) ? choice : (options[0]?.value ?? "");
+  const canCast = spell.level === 0 || selected !== "";
+
+  function cast() {
+    if (spell.level === 0) onCast(null);
+    else onCast(selected === "pact" ? "pact" : Number(selected));
+  }
+
+  return (
+    <div className="spell-actions">
+      <select
+        value={status}
+        aria-label="Estado del hechizo"
+        onChange={(event) => onStatus(event.target.value as SpellStatus)}
+      >
+        {spellStatusSchema.options.map((option) => (
+          <option key={option} value={option}>
+            {statusLabels[option]}
+          </option>
+        ))}
+      </select>
+
+      {spell.level > 0 && (
+        <select
+          value={selected}
+          aria-label="Espacio para lanzar"
+          disabled={options.length === 0}
+          onChange={(event) => setChoice(event.target.value)}
+        >
+          {options.length === 0 ? (
+            <option value="">Sin espacios disponibles</option>
+          ) : (
+            options.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))
+          )}
+        </select>
+      )}
+
+      <button type="button" className="button small button-primary" disabled={!canCast} onClick={cast}>
+        Lanzar
+      </button>
+      <button type="button" className="button small button-danger" onClick={onRemove}>
+        Quitar
+      </button>
+    </div>
+  );
+}
+
+export default function SpellbookTab() {
+  const character = useOutletContext<Character>();
+  const stats = computeStats(character);
+  const { spellcasting } = character;
+  const totals: SlotTotals = { slots: stats.spellcasting.slots, pact: stats.spellcasting.pact };
+
+  const [message, setMessage] = useState("");
+  const [onlyPrepared, setOnlyPrepared] = useState(false);
+  const [search, setSearch] = useState("");
+  const [classFilter, setClassFilter] = useState<SpellClass | "all">("all");
+
+  const saveSpellcasting = (next: Spellcasting) => updateCharacter(character.id, { spellcasting: next });
+
+  // Aplica un cambio; si las reglas lo impiden (p. ej. sin espacios), muestra el motivo.
+  function tryUpdate(change: () => Spellcasting) {
+    try {
+      const next = change();
+      setMessage("");
+      void saveSpellcasting(next);
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo hacer el cambio.");
+    }
+  }
+
+  function handleCast(spell: Spell, choice: SlotChoice | null) {
+    const current = spellcasting.concentration;
+    if (spell.concentration && current && current !== spell.id) {
+      const currentName = findSpell(current)?.name ?? "otro hechizo";
+      const confirmed = window.confirm(
+        `Ya te concentras en ${currentName}. Si lanzas ${spell.name}, esa concentración termina. ¿Continuar?`,
+      );
+      if (!confirmed) return;
+    }
+    tryUpdate(() => castSpell(spellcasting, spell, choice, totals));
+  }
+
+  function handleLongRest() {
+    const confirmed = window.confirm(
+      "¿Descanso largo? Recuperas tus PG y todos los espacios de conjuro, y termina la concentración.",
+    );
+    if (confirmed) void updateCharacter(character.id, longRestChanges(character));
+  }
+
+  function handleShortRest() {
+    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto.")) {
+      void updateCharacter(character.id, shortRestChanges(character));
+    }
+  }
+
+  const myEntries = spellcasting.spells
+    .map((entry) => ({ entry, spell: findSpell(entry.spellId) }))
+    .filter(({ entry, spell }) => !onlyPrepared || entry.status !== "known" || spell?.level === 0)
+    .sort(
+      (a, b) =>
+        (a.spell?.level ?? 99) - (b.spell?.level ?? 99) ||
+        (a.spell?.name ?? "").localeCompare(b.spell?.name ?? "", "es"),
+    );
+
+  const ownedIds = new Set(spellcasting.spells.map((entry) => entry.spellId));
+  const searching = search.trim() !== "" || classFilter !== "all";
+  const searchResults = searching
+    ? filterSpells(catalogForEdition(character.edition), {
+        ...emptySpellFilters,
+        text: search,
+        spellClass: classFilter,
+      })
+        .filter((spell) => !ownedIds.has(spell.id))
+        .slice(0, 20)
+    : [];
+
+  const concentrationSpell = spellcasting.concentration ? findSpell(spellcasting.concentration) : undefined;
+  const hasSlots = totals.slots.some((total) => total > 0) || totals.pact.count > 0;
+  const pactRemaining = totals.pact.count - spellcasting.pactSlotsUsed;
+
+  return (
+    <div className="spellbook">
+      <section className="panel">
+        <h2>Lanzamiento de conjuros</h2>
+        {stats.spellcasting.classes.length === 0 ? (
+          <p className="hint">
+            Elige el tipo de lanzador y la característica para conjuros en la pestaña Datos.
+          </p>
+        ) : (
+          stats.spellcasting.classes.map((casterClass) => (
+            <div key={casterClass.classIndex} className="caster-info">
+              <span className="muted">
+                {casterClass.className} · {abilityLabels[casterClass.ability].long}
+              </span>
+              <div className="stat-row">
+                <div className="stat-box">
+                  <span className="stat-label">CD de conjuros</span>
+                  <span className="stat-value">{casterClass.saveDc}</span>
+                </div>
+                <div className="stat-box">
+                  <span className="stat-label">Ataque de conjuro</span>
+                  <span className="stat-value">{formatModifier(casterClass.attackBonus)}</span>
+                </div>
+              </div>
+            </div>
+          ))
+        )}
+      </section>
+
+      {spellcasting.concentration && (
+        <div className="panel concentration-banner">
+          <span>
+            Concentración: <strong>{concentrationSpell?.name ?? spellcasting.concentration}</strong>
+          </span>
+          <button
+            type="button"
+            className="button small"
+            onClick={() => tryUpdate(() => setConcentration(spellcasting, null))}
+          >
+            Terminar concentración
+          </button>
+        </div>
+      )}
+
+      {message && <p className="field-error">{message}</p>}
+
+      {hasSlots && (
+        <section className="panel">
+          <h2>Espacios de conjuro</h2>
+          <p className="hint">◆ disponible · ◇ gastado. Toca un espacio para gastarlo o recuperarlo.</p>
+
+          {totals.slots.map((total, index) => {
+            if (total === 0) return null;
+            const level = index + 1;
+            const remaining = Math.max(0, total - spellcasting.slotsUsed[index]);
+            return (
+              <div key={level} className="slot-row">
+                <span>Nivel {level}</span>
+                <div className="slot-boxes">
+                  {Array.from({ length: total }, (_, box) => {
+                    const available = box < remaining;
+                    return (
+                      <button
+                        key={box}
+                        type="button"
+                        className={`slot-box ${available ? "available" : ""}`}
+                        aria-label={`${available ? "Gastar" : "Recuperar"} espacio de nivel ${level}`}
+                        onClick={() =>
+                          tryUpdate(() =>
+                            available ? spendSlot(spellcasting, level, total) : restoreSlot(spellcasting, level),
+                          )
+                        }
+                      />
+                    );
+                  })}
+                </div>
+                <span className="muted">
+                  {remaining} / {total}
+                </span>
+              </div>
+            );
+          })}
+
+          {totals.pact.count > 0 && (
+            <div className="slot-row">
+              <span>Pacto (nivel {totals.pact.level})</span>
+              <div className="slot-boxes">
+                {Array.from({ length: totals.pact.count }, (_, box) => {
+                  const available = box < pactRemaining;
+                  return (
+                    <button
+                      key={box}
+                      type="button"
+                      className={`slot-box ${available ? "available" : ""}`}
+                      aria-label={`${available ? "Gastar" : "Recuperar"} espacio de pacto`}
+                      onClick={() =>
+                        tryUpdate(() =>
+                          available
+                            ? spendPactSlot(spellcasting, totals.pact.count)
+                            : restorePactSlot(spellcasting),
+                        )
+                      }
+                    />
+                  );
+                })}
+              </div>
+              <span className="muted">
+                {Math.max(0, pactRemaining)} / {totals.pact.count}
+              </span>
+            </div>
+          )}
+
+          <div className="rest-buttons">
+            <button type="button" className="button small" onClick={handleShortRest}>
+              Descanso corto
+            </button>
+            <button type="button" className="button small" onClick={handleLongRest}>
+              Descanso largo
+            </button>
+          </div>
+        </section>
+      )}
+
+      <section className="panel">
+        <div className="section-header">
+          <h2>Mis hechizos</h2>
+          <label className="checkbox">
+            <input
+              type="checkbox"
+              checked={onlyPrepared}
+              onChange={(event) => setOnlyPrepared(event.target.checked)}
+            />
+            Solo preparados y trucos
+          </label>
+        </div>
+
+        {myEntries.length === 0 ? (
+          <p className="muted">Todavía no tienes hechizos. Agrégalos desde el buscador de abajo.</p>
+        ) : (
+          <div className="spell-list">
+            {myEntries.map(({ entry, spell }) =>
+              spell ? (
+                <SpellCard
+                  key={entry.spellId}
+                  spell={spell}
+                  aside={<span className="item-tag">{statusLabels[entry.status]}</span>}
+                  actions={
+                    <SpellActions
+                      spell={spell}
+                      status={entry.status}
+                      options={slotOptions(spell, totals, spellcasting.slotsUsed, spellcasting.pactSlotsUsed)}
+                      onCast={(choice) => handleCast(spell, choice)}
+                      onStatus={(status) => tryUpdate(() => setSpellStatus(spellcasting, spell.id, status))}
+                      onRemove={() => tryUpdate(() => removeSpell(spellcasting, spell.id))}
+                    />
+                  }
+                />
+              ) : (
+                <div key={entry.spellId} className="spell-card missing">
+                  <span className="muted">Hechizo no encontrado en el catálogo ({entry.spellId})</span>
+                  <button
+                    type="button"
+                    className="button small button-danger"
+                    onClick={() => tryUpdate(() => removeSpell(spellcasting, entry.spellId))}
+                  >
+                    Quitar
+                  </button>
+                </div>
+              ),
+            )}
+          </div>
+        )}
+      </section>
+
+      <section className="panel">
+        <h2>Agregar hechizos</h2>
+        <p className="hint">Solo se muestran hechizos de las reglas {character.edition}.</p>
+
+        <div className="spell-search">
+          <input
+            value={search}
+            placeholder="Buscar por nombre"
+            aria-label="Buscar hechizos para agregar"
+            onChange={(event) => setSearch(event.target.value)}
+          />
+          <select
+            value={classFilter}
+            aria-label="Lista de conjuros de la clase"
+            onChange={(event) => setClassFilter(event.target.value as SpellClass | "all")}
+          >
+            <option value="all">Todas las clases</option>
+            {spellClassSchema.options.map((spellClass) => (
+              <option key={spellClass} value={spellClass}>
+                {spellClassLabels[spellClass]}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        {!searching ? (
+          <p className="muted">Escribe un nombre o elige una clase para ver hechizos.</p>
+        ) : searchResults.length === 0 ? (
+          <p className="muted">No hay hechizos nuevos que coincidan.</p>
+        ) : (
+          <div className="spell-list">
+            {searchResults.map((spell) => (
+              <SpellCard
+                key={spell.id}
+                spell={spell}
+                aside={
+                  <button
+                    type="button"
+                    className="button small"
+                    onClick={() => tryUpdate(() => addSpell(spellcasting, spell.id))}
+                  >
+                    + Agregar
+                  </button>
+                }
+              />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}

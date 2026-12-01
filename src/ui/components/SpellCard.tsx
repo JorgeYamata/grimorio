@@ -4,33 +4,37 @@ import { componentsLabel, schoolLabels, spellClassLabels, spellLevelLabel } from
 
 interface SpellCardProps {
   spell: Spell;
-  actions?: ReactNode; // botones extra, p. ej. "Agregar a mi libro" (Etapa 6.3)
+  actions?: ReactNode; // controles dentro de la tarjeta abierta (lanzar, quitar…)
+  aside?: ReactNode; // algo visible junto al título aunque la tarjeta esté cerrada
 }
 
-export default function SpellCard({ spell, actions }: SpellCardProps) {
+export default function SpellCard({ spell, actions, aside }: SpellCardProps) {
   const [open, setOpen] = useState(false);
 
   return (
     <article className="spell-card">
-      <button type="button" className="spell-header" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <span className="spell-name">{spell.name}</span>
-        <span className="spell-tags">
-          <span className="muted">
-            {spellLevelLabel(spell.level)} · {schoolLabels[spell.school]}
+      <div className="spell-top">
+        <button type="button" className="spell-header" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <span className="spell-name">{spell.name}</span>
+          <span className="spell-tags">
+            <span className="muted">
+              {spellLevelLabel(spell.level)} · {schoolLabels[spell.school]}
+            </span>
+            {spell.concentration && (
+              <span className="item-tag" title="Concentración">
+                C
+              </span>
+            )}
+            {spell.ritual && (
+              <span className="item-tag" title="Ritual">
+                R
+              </span>
+            )}
+            <span className={`edition-badge edition-${spell.edition}`}>{spell.edition}</span>
           </span>
-          {spell.concentration && (
-            <span className="item-tag" title="Concentración">
-              C
-            </span>
-          )}
-          {spell.ritual && (
-            <span className="item-tag" title="Ritual">
-              R
-            </span>
-          )}
-          <span className={`edition-badge edition-${spell.edition}`}>{spell.edition}</span>
-        </span>
-      </button>
+        </button>
+        {aside && <div className="spell-aside">{aside}</div>}
+      </div>
 
       {open && (
         <div className="spell-body">

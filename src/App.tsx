@@ -11,6 +11,7 @@ import CombatTab from "./ui/pages/sheet/CombatTab";
 import DetailsTab from "./ui/pages/sheet/DetailsTab";
 import InventoryTab from "./ui/pages/sheet/InventoryTab";
 import NotesTab from "./ui/pages/sheet/NotesTab";
+import SpellbookTab from "./ui/pages/sheet/SpellbookTab";
 import SummaryTab from "./ui/pages/sheet/SummaryTab";
 
 export default function App() {
@@ -27,7 +28,7 @@ export default function App() {
           <Route path="datos" element={<DetailsTab />} />
           <Route path="atributos" element={<AttributesTab />} />
           <Route path="inventario" element={<InventoryTab />} />
-          <Route path="hechizos" element={<Placeholder title="Libro de hechizos" stage={6} />} />
+          <Route path="hechizos" element={<SpellbookTab />} />
           <Route path="progreso" element={<Placeholder title="Experiencia y progresión" stage={7} />} />
           <Route path="notas" element={<NotesTab />} />
         </Route>

@@ -4,7 +4,8 @@ import { updateCharacter } from "../../../db/characterRepository";
 import type { Character } from "../../../models/character";
 import { CONDITIONS, toggleCondition } from "../../../rules/core/conditions";
 import { exhaustionEffects } from "../../../rules/core/exhaustion";
-import { applyDamage, applyHealing, longRest, setHpMax } from "../../../rules/core/hitPoints";
+import { applyDamage, applyHealing, setHpMax } from "../../../rules/core/hitPoints";
+import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import EditableField from "../../components/EditableField";
 import { conditionLabels } from "../../labels";
 
@@ -36,9 +37,15 @@ export default function CombatTab() {
 
   function handleLongRest() {
     const confirmed = window.confirm(
-      "¿Hacer un descanso largo? Se recuperan todos los PG, se quitan los temporales y baja un nivel de agotamiento.",
+      "¿Descanso largo? Recuperas todos los PG y espacios de conjuro, se quitan los temporales, termina la concentración y baja un nivel de agotamiento.",
     );
-    if (confirmed) void saveCombat(longRest(combat));
+    if (confirmed) void updateCharacter(character.id, longRestChanges(character));
+  }
+
+  function handleShortRest() {
+    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto.")) {
+      void updateCharacter(character.id, shortRestChanges(character));
+    }
   }
 
   const hpPercent = Math.round((combat.hpCurrent / combat.hpMax) * 100);
@@ -106,9 +113,14 @@ export default function CombatTab() {
           />
         </div>
 
-        <button type="button" className="button" onClick={handleLongRest}>
-          Descanso largo
-        </button>
+        <div className="rest-buttons">
+          <button type="button" className="button" onClick={handleShortRest}>
+            Descanso corto
+          </button>
+          <button type="button" className="button" onClick={handleLongRest}>
+            Descanso largo
+          </button>
+        </div>
       </section>
 
       <section className={`panel ${combat.hpCurrent === 0 ? "panel-alert" : ""}`}>
