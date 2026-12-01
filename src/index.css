@@ -1157,3 +1157,17 @@ button.button:disabled {
   gap: 0.5rem;
   padding: 0.75rem 1rem;
 }
+/* ---------- Hechizos personalizados ---------- */
+
+.custom-spell-form {
+  margin-bottom: 1rem;
+}
+
+.custom-spell-form h2 {
+  margin-bottom: 0;
+}
+
+.spell-aside-buttons {
+  display: flex;
+  gap: 0.4rem;
+}

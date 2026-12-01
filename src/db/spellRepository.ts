@@ -1,0 +1,40 @@
+import { db } from "./database";
+import { customSpellInputSchema, spellSchema, type CustomSpellInput, type Spell } from "../models/spell";
+
+export async function listCustomSpells(): Promise<Spell[]> {
+  return db.spells.toArray();
+}
+
+// Valida antes de guardar. El id empieza con "custom:" para no chocar nunca con los del SRD.
+export async function createCustomSpell(input: CustomSpellInput): Promise<Spell> {
+  const data = customSpellInputSchema.parse(input);
+  const spell = spellSchema.parse({
+    ...data,
+    id: `custom:${crypto.randomUUID()}`,
+    source: data.source || "Personalizado",
+  });
+  await db.spells.add(spell);
+  return spell;
+}
+
+export async function updateCustomSpell(id: string, input: CustomSpellInput): Promise<Spell> {
+  const current = await db.spells.get(id);
+  if (!current) throw new Error("No existe ese hechizo personalizado.");
+
+  const data = customSpellInputSchema.parse(input);
+  const spell = spellSchema.parse({ ...data, id, source: data.source || "Personalizado" });
+  await db.spells.put(spell);
+  return spell;
+}
+
+export async function deleteCustomSpell(id: string): Promise<void> {
+  await db.spells.delete(id);
+}
+
+// Cuántos personajes tienen este hechizo en su libro (para avisar antes de borrarlo).
+export async function countCharactersUsingSpell(spellId: string): Promise<number> {
+  const characters = await db.characters.toArray();
+  return characters.filter((character) =>
+    character.spellcasting.spells.some((entry) => entry.spellId === spellId),
+  ).length;
+}

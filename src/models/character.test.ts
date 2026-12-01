@@ -3,18 +3,11 @@ import { editionSchema, totalLevel } from "./character";
 
 describe("totalLevel", () => {
   it("usa el nivel de la única clase", () => {
-    expect(totalLevel({ classes: [{ name: "Maga", subclass: "", level: 5 }] })).toBe(5);
+    expect(totalLevel({ classes: [{ level: 5 }] })).toBe(5);
   });
 
   it("suma los niveles en multiclase", () => {
-    expect(
-      totalLevel({
-        classes: [
-          { name: "Guerrero", subclass: "", level: 3 },
-          { name: "Pícaro", subclass: "", level: 2 },
-        ],
-      }),
-    ).toBe(5);
+    expect(totalLevel({ classes: [{ level: 3 }, { level: 2 }] })).toBe(5);
   });
 });
 

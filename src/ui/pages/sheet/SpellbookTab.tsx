@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { useOutletContext } from "react-router";
-import { catalogForEdition, findSpell } from "../../../content/spellCatalog";
 import { emptySpellFilters, filterSpells } from "../../../content/spellFilters";
 import { updateCharacter } from "../../../db/characterRepository";
 import { spellStatusSchema, type Character, type SpellStatus } from "../../../models/character";
@@ -21,6 +20,7 @@ import {
 import { computeStats } from "../../../rules/characterStats";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import SpellCard from "../../components/SpellCard";
+import { useSpellCatalog } from "../../hooks/useSpellCatalog";
 import { abilityLabels, formatModifier } from "../../labels";
 import { spellClassLabels } from "../../spellLabels";
 
@@ -114,6 +114,7 @@ function SpellActions({ spell, status, options, onCast, onStatus, onRemove }: Sp
 
 export default function SpellbookTab() {
   const character = useOutletContext<Character>();
+  const catalog = useSpellCatalog();
   const stats = computeStats(character);
   const { spellcasting } = character;
   const totals: SlotTotals = { slots: stats.spellcasting.slots, pact: stats.spellcasting.pact };
@@ -139,7 +140,7 @@ export default function SpellbookTab() {
   function handleCast(spell: Spell, choice: SlotChoice | null) {
     const current = spellcasting.concentration;
     if (spell.concentration && current && current !== spell.id) {
-      const currentName = findSpell(current)?.name ?? "otro hechizo";
+      const currentName = catalog.find(current)?.name ?? "otro hechizo";
       const confirmed = window.confirm(
         `Ya te concentras en ${currentName}. Si lanzas ${spell.name}, esa concentración termina. ¿Continuar?`,
       );
@@ -162,7 +163,7 @@ export default function SpellbookTab() {
   }
 
   const myEntries = spellcasting.spells
-    .map((entry) => ({ entry, spell: findSpell(entry.spellId) }))
+    .map((entry) => ({ entry, spell: catalog.find(entry.spellId) }))
     .filter(({ entry, spell }) => !onlyPrepared || entry.status !== "known" || spell?.level === 0)
     .sort(
       (a, b) =>
@@ -173,7 +174,7 @@ export default function SpellbookTab() {
   const ownedIds = new Set(spellcasting.spells.map((entry) => entry.spellId));
   const searching = search.trim() !== "" || classFilter !== "all";
   const searchResults = searching
-    ? filterSpells(catalogForEdition(character.edition), {
+    ? filterSpells(catalog.forEdition(character.edition), {
         ...emptySpellFilters,
         text: search,
         spellClass: classFilter,
@@ -182,7 +183,7 @@ export default function SpellbookTab() {
         .slice(0, 20)
     : [];
 
-  const concentrationSpell = spellcasting.concentration ? findSpell(spellcasting.concentration) : undefined;
+  const concentrationSpell = spellcasting.concentration ? catalog.find(spellcasting.concentration) : undefined;
   const hasSlots = totals.slots.some((total) => total > 0) || totals.pact.count > 0;
   const pactRemaining = totals.pact.count - spellcasting.pactSlotsUsed;
 
@@ -362,7 +363,9 @@ export default function SpellbookTab() {
 
       <section className="panel">
         <h2>Agregar hechizos</h2>
-        <p className="hint">Solo se muestran hechizos de las reglas {character.edition}.</p>
+        <p className="hint">
+          Solo se muestran hechizos de las reglas {character.edition}, incluidos tus hechizos personalizados.
+        </p>
 
         <div className="spell-search">
           <input

@@ -2,14 +2,25 @@ import type { Edition } from "../models/character";
 import type { Spell } from "../models/spell";
 import { SRD_SPELLS } from "./srd/spells";
 
-// Catálogo de hechizos disponible. En la Etapa 6.4 se sumarán los hechizos personalizados.
-const spellsById = new Map(SRD_SPELLS.map((spell) => [spell.id, spell]));
-
-export function findSpell(id: string): Spell | undefined {
-  return spellsById.get(id);
+export interface SpellCatalog {
+  all: Spell[];
+  find: (id: string) => Spell | undefined;
+  forEdition: (edition: Edition) => Spell[];
 }
 
-// Un personaje solo ve hechizos de su edición, para no mezclar reglas.
-export function catalogForEdition(edition: Edition): Spell[] {
-  return SRD_SPELLS.filter((spell) => spell.edition === edition);
+export function isCustomSpell(spell: Spell): boolean {
+  return spell.id.startsWith("custom:");
+}
+
+// Une los hechizos del SRD (incluidos en la app) con los personalizados del usuario.
+export function buildCatalog(customSpells: Spell[]): SpellCatalog {
+  const all = [...SRD_SPELLS, ...customSpells];
+  const byId = new Map(all.map((spell) => [spell.id, spell]));
+
+  return {
+    all,
+    find: (id) => byId.get(id),
+    // Un personaje solo ve hechizos de su edición, para no mezclar reglas.
+    forEdition: (edition) => all.filter((spell) => spell.edition === edition),
+  };
 }
