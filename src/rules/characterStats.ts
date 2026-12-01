@@ -1,6 +1,8 @@
+import { findClass } from "../content/characterOptions";
 import { totalLevel, type Ability, type Character, type ProficiencyLevel, type SkillId } from "../models/character";
 import { abilityModifier } from "./core/abilities";
 import { proficiencyContribution } from "./core/checks";
+import { effectiveScores, effectTotals, unarmoredDefenseBonus } from "./core/effects";
 import {
   computeArmorClass,
   encumbrance,
@@ -8,6 +10,8 @@ import {
   type ArmorClassResult,
   type LoadResult,
 } from "./core/equipment";
+import { xpProgress, type XpProgress } from "./core/experience";
+import { hitDiceTotals, remainingHitDice, type HitDiceCount } from "./core/hitDice";
 import { proficiencyBonus } from "./core/proficiency";
 import { ABILITIES, SKILLS } from "./core/skills";
 import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./core/spellcasting";
@@ -40,16 +44,21 @@ export interface SpellcastingStats {
 }
 
 export interface CharacterStats {
+  level: number; // nivel total
   proficiencyBonus: number;
+  abilityScores: Record<Ability, number>; // puntuación final (base + aumentos)
   modifiers: Record<Ability, number>;
   saves: SaveStat[];
   skills: SkillStat[];
   initiative: number;
   passivePerception: number;
+  speed: number;
   armorClass: ArmorClassResult;
   totalWeight: number;
   load: LoadResult;
   spellcasting: SpellcastingStats;
+  hitDice: { totals: HitDiceCount; remaining: HitDiceCount };
+  experience: XpProgress & { canLevelUp: boolean };
 }
 
 export function skillLevel(character: Pick<Character, "proficiencies">, skill: SkillId): ProficiencyLevel {
@@ -59,10 +68,12 @@ export function skillLevel(character: Pick<Character, "proficiencies">, skill: S
 // Calcula todos los valores derivados del personaje en un solo lugar.
 // Las pantallas solo muestran lo que devuelve esta función; nunca calculan por su cuenta.
 export function computeStats(character: Character): CharacterStats {
-  const bonus = proficiencyBonus(totalLevel(character));
+  const level = totalLevel(character);
+  const bonus = proficiencyBonus(level);
+  const scores = effectiveScores(character.abilityScores, character.abilityBonuses);
 
   const modifiers = Object.fromEntries(
-    ABILITIES.map((ability) => [ability, abilityModifier(character.abilityScores[ability])]),
+    ABILITIES.map((ability) => [ability, abilityModifier(scores[ability])]),
   ) as Record<Ability, number>;
 
   const saves = ABILITIES.map((ability) => {
@@ -71,12 +82,25 @@ export function computeStats(character: Character): CharacterStats {
   });
 
   const skills = SKILLS.map(({ id, ability }) => {
-    const level = skillLevel(character, id);
-    return { skill: id, ability, level, bonus: modifiers[ability] + proficiencyContribution(level, bonus) };
+    const skill = skillLevel(character, id);
+    return { skill: id, ability, level: skill, bonus: modifiers[ability] + proficiencyContribution(skill, bonus) };
   });
 
   const perception = skills.find((stat) => stat.skill === "perception");
   const weight = totalWeight(character.inventory, character.currency);
+
+  // CA: armadura y objetos, más efectos de dotes (p. ej. Defensa) y Defensa sin armadura de la clase.
+  const baseArmorClass = computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc);
+  const effects = effectTotals(character.feats, bonus, baseArmorClass.armored);
+  const classDefinitions = character.classes.map((characterClass) =>
+    findClass(character.edition, characterClass.classId),
+  );
+  const unarmored = unarmoredDefenseBonus(
+    classDefinitions.map((definition) => definition?.unarmoredDefense ?? null),
+    modifiers,
+    baseArmorClass.armored,
+    baseArmorClass.shield,
+  );
 
   // CD y ataque de conjuros por cada clase que tenga característica para lanzar.
   const spellcastingClasses = character.classes.flatMap((characterClass, index) =>
@@ -93,20 +117,31 @@ export function computeStats(character: Character): CharacterStats {
       : [],
   );
 
+  const hitDice = hitDiceTotals(character.classes);
+  const experience = xpProgress(character.xp);
+
   return {
+    level,
     proficiencyBonus: bonus,
+    abilityScores: scores,
     modifiers,
     saves,
     skills,
-    initiative: modifiers.dex,
+    initiative: modifiers.dex + effects.initiative,
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
-    armorClass: computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc),
+    speed: character.combat.speed + effects.speed,
+    armorClass: { ...baseArmorClass, value: baseArmorClass.value + effects.ac + unarmored },
     totalWeight: weight,
-    load: encumbrance(character.houseRules.encumbrance, character.abilityScores.str, weight),
+    load: encumbrance(character.houseRules.encumbrance, scores.str, weight),
     spellcasting: {
       classes: spellcastingClasses,
       slots: spellSlots(character.classes, character.edition),
       pact: pactSlots(character.classes),
+    },
+    hitDice: { totals: hitDice, remaining: remainingHitDice(hitDice, character.combat.hitDiceUsed) },
+    experience: {
+      ...experience,
+      canLevelUp: character.levelMode === "xp" && experience.levelFromXp > level && level < 20,
     },
   };
 }

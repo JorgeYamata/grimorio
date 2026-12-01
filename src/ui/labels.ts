@@ -1,3 +1,4 @@
+import type { CreatureSize } from "../content/srd/species";
 import {
   totalLevel,
   type Ability,
@@ -5,7 +6,10 @@ import {
   type Character,
   type Currency,
   type EncumbranceRule,
+  type FeatCategory,
+  type FeatEffect,
   type ItemCategory,
+  type LevelMode,
   type ProficiencyLevel,
   type SkillId,
 } from "../models/character";
@@ -127,4 +131,41 @@ export function formatModifier(value: number): string {
 // Redondea a 2 decimales para mostrar pesos sin errores como 0.30000000000000004.
 export function formatNumber(value: number): string {
   return String(Math.round(value * 100) / 100);
+}
+export const featCategoryLabels: Record<FeatCategory, string> = {
+  origin: "Dote de origen",
+  general: "Dote general",
+  fightingStyle: "Estilo de combate",
+  epic: "Don épico",
+  other: "Otra",
+};
+
+export const effectTargetLabels: Record<FeatEffect["target"], string> = {
+  ac: "CA",
+  initiative: "Iniciativa",
+  speed: "Velocidad",
+};
+
+export const sizeLabels: Record<CreatureSize, string> = {
+  medium: "Mediano",
+  small: "Pequeño",
+  mediumOrSmall: "Mediano o Pequeño",
+};
+
+export const levelModeLabels: Record<LevelMode, string> = {
+  xp: "Por experiencia",
+  milestone: "Por hitos (el DM decide cuándo subes)",
+};
+
+// "Iniciativa +competencia", "CA +1 (con armadura)", "Velocidad +10 pies"
+export function describeEffect(effect: FeatEffect): string {
+  const amount = [
+    effect.value !== 0 ? formatModifier(effect.value) : "",
+    effect.addProficiency ? "+competencia" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const unit = effect.target === "speed" ? " pies" : "";
+  const condition = effect.condition === "armored" ? " (con armadura)" : "";
+  return `${effectTargetLabels[effect.target]} ${amount || "+0"}${unit}${condition}`;
 }

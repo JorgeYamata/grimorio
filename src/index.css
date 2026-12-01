@@ -1171,3 +1171,113 @@ button.button:disabled {
   display: flex;
   gap: 0.4rem;
 }
+/* ===== Etapa 7: progresión, dotes y aumentos ===== */
+.starting-preview ul {
+  margin: 0;
+  padding-left: 1.2rem;
+}
+
+.class-editor {
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.class-editor:last-of-type {
+  border-bottom: none;
+}
+
+.score-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.small-input {
+  width: 5rem;
+  flex: 0 0 auto;
+}
+
+.bonus-list,
+.feat-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+}
+
+.bonus-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+
+.bonus-list li .muted {
+  flex: 1;
+}
+
+.feat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.feat-item p {
+  margin: 0.25rem 0 0;
+}
+
+.background-picker {
+  margin-bottom: 0.75rem;
+}
+
+.xp-bar {
+  height: 0.6rem;
+  border-radius: 999px;
+  background: var(--bg-panel-hover);
+  overflow: hidden;
+  margin: 0.75rem 0 0.4rem;
+}
+
+.xp-bar-fill {
+  height: 100%;
+  background: var(--gold);
+  transition: width 0.3s ease;
+}
+
+.level-up-banner {
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--gold) 20%, transparent);
+  border: 1px solid var(--gold);
+  font-weight: 600;
+}
+
+.level-up .wizard-step {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.level-up .wizard-step h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.wizard-step > select,
+.wizard-step > input,
+.checkbox-row .small-input {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.wizard-step > select,
+.wizard-step > input {
+  width: 100%;
+  max-width: 28rem;
+}

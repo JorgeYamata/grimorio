@@ -4,10 +4,12 @@ import { updateCharacter } from "../../../db/characterRepository";
 import type { Character } from "../../../models/character";
 import { CONDITIONS, toggleCondition } from "../../../rules/core/conditions";
 import { exhaustionEffects } from "../../../rules/core/exhaustion";
+import { computeStats } from "../../../rules/characterStats";
 import { applyDamage, applyHealing, setHpMax } from "../../../rules/core/hitPoints";
+import { averageHitDieRoll, DIE_KEYS, spendHitDie, type DieKey } from "../../../rules/core/hitDice";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import EditableField from "../../components/EditableField";
-import { conditionLabels } from "../../labels";
+import { conditionLabels, formatModifier } from "../../labels";
 
 type Combat = Character["combat"];
 type DeathSaveKind = "successes" | "failures";
@@ -16,6 +18,11 @@ export default function CombatTab() {
   const character = useOutletContext<Character>();
   const { combat } = character;
   const [amount, setAmount] = useState("");
+  const stats = computeStats(character);
+  const availableDice = DIE_KEYS.filter((key) => stats.hitDice.totals[key] > 0);
+  const [die, setDie] = useState<DieKey>(availableDice[0] ?? "d8");
+  const [dieRoll, setDieRoll] = useState("");
+  const [dieError, setDieError] = useState("");
 
   const parsedAmount = Number(amount);
   const validAmount = amount.trim() !== "" && Number.isInteger(parsedAmount) && parsedAmount > 0;
@@ -35,9 +42,26 @@ export default function CombatTab() {
     void saveCombat({ ...combat, deathSaves: { ...combat.deathSaves, [kind]: value } });
   }
 
+  // Gastar un dado de golpe (descanso corto): cura tirada + modificador de Constitución.
+  function handleSpendDie(useAverage: boolean) {
+    const size = Number(die.slice(1));
+    const roll = useAverage ? averageHitDieRoll(size as 6 | 8 | 10 | 12) : Number(dieRoll);
+    if (!useAverage && (!Number.isInteger(roll) || roll < 1 || roll > size)) {
+      setDieError(`Escribe el resultado del ${die} (entre 1 y ${size}).`);
+      return;
+    }
+    try {
+      void saveCombat(spendHitDie(combat, die, roll, stats.modifiers.con, stats.hitDice.totals));
+      setDieError("");
+      setDieRoll("");
+    } catch (error) {
+      setDieError(error instanceof Error ? error.message : "No se pudo gastar el dado.");
+    }
+  }
+
   function handleLongRest() {
     const confirmed = window.confirm(
-      "¿Descanso largo? Recuperas todos los PG y espacios de conjuro, se quitan los temporales, termina la concentración y baja un nivel de agotamiento.",
+      "¿Descanso largo? Recuperas todos los PG, espacios de conjuro y dados de golpe (la mitad en 2014), se quitan los temporales, termina la concentración y baja un nivel de agotamiento.",
     );
     if (confirmed) void updateCharacter(character.id, longRestChanges(character));
   }
@@ -105,13 +129,17 @@ export default function CombatTab() {
             onSave={(v) => saveCombat({ ...combat, hpTemp: Number(v) })}
           />
           <EditableField
-            label="Velocidad (pies)"
+            label="Velocidad base (pies)"
             kind="number"
             min={0}
             value={combat.speed}
             onSave={(v) => saveCombat({ ...combat, speed: Number(v) })}
           />
         </div>
+
+        {stats.speed !== combat.speed && (
+          <p className="hint">Velocidad final con dotes: {stats.speed} pies.</p>
+        )}
 
         <div className="rest-buttons">
           <button type="button" className="button" onClick={handleShortRest}>
@@ -121,6 +149,45 @@ export default function CombatTab() {
             Descanso largo
           </button>
         </div>
+      </section>
+
+      <section className="panel">
+        <h2>Dados de golpe</h2>
+        {availableDice.map((key) => (
+          <p key={key}>
+            <strong>{key}</strong>: {stats.hitDice.remaining[key]} de {stats.hitDice.totals[key]}
+          </p>
+        ))}
+        <div className="hp-actions">
+          {availableDice.length > 1 && (
+            <select value={die} aria-label="Dado a gastar" onChange={(e) => setDie(e.target.value as DieKey)}>
+              {availableDice.map((key) => (
+                <option key={key} value={key}>
+                  {key}
+                </option>
+              ))}
+            </select>
+          )}
+          <input
+            type="number"
+            min={1}
+            inputMode="numeric"
+            placeholder={`Tirada del ${die}`}
+            aria-label={`Tirada del ${die}`}
+            value={dieRoll}
+            onChange={(e) => setDieRoll(e.target.value)}
+          />
+          <button type="button" className="button" onClick={() => handleSpendDie(false)}>
+            Gastar
+          </button>
+          <button type="button" className="button" onClick={() => handleSpendDie(true)}>
+            Usar promedio
+          </button>
+        </div>
+        {dieError && <p className="field-error">{dieError}</p>}
+        <p className="hint">
+          Curas el resultado {formatModifier(stats.modifiers.con)} de Constitución. Se usan en el descanso corto.
+        </p>
       </section>
 
       <section className={`panel ${combat.hpCurrent === 0 ? "panel-alert" : ""}`}>

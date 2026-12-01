@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Versión del formato de datos. Al cambiar la forma del personaje se sube este número
 // y se agrega una migración en migrations.ts para convertir los personajes guardados.
-export const CURRENT_SCHEMA_VERSION = 4;
+export const CURRENT_SCHEMA_VERSION = 5;
 
 export const editionSchema = z.enum(["2014", "2024"]);
 export const abilitySchema = z.enum(["str", "dex", "con", "int", "wis", "cha"]);
@@ -57,6 +57,43 @@ export const casterTypeSchema = z.enum(["none", "full", "half", "third", "pact"]
 // known = conocido · prepared = preparado · always = siempre preparado (p. ej. conjuros de dominio)
 export const spellStatusSchema = z.enum(["known", "prepared", "always"]);
 
+// Dados de golpe posibles según la clase.
+export const hitDieSchema = z.union([z.literal(6), z.literal(8), z.literal(10), z.literal(12)]);
+
+// xp = se sube de nivel al alcanzar la experiencia · milestone = el DM decide (hitos)
+export const levelModeSchema = z.enum(["xp", "milestone"]);
+
+// Tipo de dote: origen (2024), general, estilo de combate, don épico (2024) u otra.
+export const featCategorySchema = z.enum(["origin", "general", "fightingStyle", "epic", "other"]);
+
+// Efecto automático de una dote o rasgo sobre un valor calculado.
+// value se suma; si addProficiency es true, también se suma el bonificador por competencia.
+// condition "armored" = solo cuenta si llevas una armadura equipada (p. ej. estilo Defensa).
+export const featEffectSchema = z.object({
+  target: z.enum(["ac", "initiative", "speed"]),
+  value: z.number().int("Debe ser un número entero"),
+  addProficiency: z.boolean(),
+  condition: z.enum(["always", "armored"]),
+});
+
+export const featInstanceSchema = z.object({
+  id: z.string().min(1), // id de esta dote en el personaje
+  featId: z.string().nullable(), // id en el catálogo, o null si es personalizada
+  name: z.string().trim().min(1, "La dote necesita un nombre").max(80),
+  category: featCategorySchema,
+  source: z.string().trim().default(""), // de dónde vino: "Trasfondo: Criminal", "Nivel 4 (Guerrero)"…
+  description: z.string().default(""),
+  effects: z.array(featEffectSchema),
+});
+
+// Un aumento a una característica: de la raza (2014), del trasfondo (2024), de un nivel, de un objeto…
+export const abilityBonusSchema = z.object({
+  id: z.string().min(1),
+  ability: abilitySchema,
+  value: z.number().int("Debe ser un número entero").min(-10).max(10),
+  source: z.string().trim().min(1, "Indica de dónde viene el aumento"),
+});
+
 const abilityScore = z.number().int("Debe ser un número entero").min(1, "El mínimo es 1").max(30, "El máximo es 30");
 const coins = z.number().int("Debe ser un número entero").min(0, "No puede ser negativo");
 
@@ -66,6 +103,8 @@ export const characterClassSchema = z.object({
   level: z.number().int().min(1, "El nivel debe ser 1 o mayor"), // sin máximo: reglas de la casa
   casterType: casterTypeSchema.default("none"),
   spellAbility: abilitySchema.nullable().default(null), // característica para lanzar conjuros
+  classId: z.string().nullable().default(null), // id en el catálogo ("cleric"…), o null si es personalizada
+  hitDie: hitDieSchema.default(8),
 });
 
 const proficienciesSchema = z.object({
@@ -93,6 +132,13 @@ const combatSchema = z
     exhaustion: z.number().int().min(0).max(6),
     // Bonificador extra a la CA por rasgos o reglas de la casa (p. ej. estilo de combate Defensa).
     acMisc: z.number().int("Debe ser un número entero"),
+    // Dados de golpe gastados, por tamaño de dado.
+    hitDiceUsed: z.object({
+      d6: z.number().int().min(0),
+      d8: z.number().int().min(0),
+      d10: z.number().int().min(0),
+      d12: z.number().int().min(0),
+    }),
   })
   .refine((combat) => combat.hpCurrent <= combat.hpMax, {
     message: "Los PG actuales no pueden superar los máximos",
@@ -150,9 +196,12 @@ export const characterSchema = z.object({
   name: z.string().trim().min(1, "El personaje necesita un nombre").max(80),
   classes: z.array(characterClassSchema).min(1), // lista: permite multiclase
   species: z.string().trim().default(""),
+  speciesId: z.string().nullable().default(null), // id en el catálogo, o null si se escribió a mano
   background: z.string().trim().default(""),
+  backgroundId: z.string().nullable().default(null),
   alignment: z.string().trim().default(""),
   xp: z.number().int("Debe ser un número entero").min(0, "La experiencia no puede ser negativa").default(0),
+  levelMode: levelModeSchema.default("xp"),
   abilityScores: z.object({
     str: abilityScore,
     dex: abilityScore,
@@ -161,6 +210,9 @@ export const characterSchema = z.object({
     wis: abilityScore,
     cha: abilityScore,
   }),
+  // Las puntuaciones de arriba son la base; estos aumentos se suman para obtener la puntuación final.
+  abilityBonuses: z.array(abilityBonusSchema),
+  feats: z.array(featInstanceSchema),
   proficiencies: proficienciesSchema,
   combat: combatSchema,
   inventory: z.array(inventoryItemSchema),
@@ -189,6 +241,12 @@ export type ItemCategory = z.infer<typeof itemCategorySchema>;
 export type ArmorType = z.infer<typeof armorTypeSchema>;
 export type EncumbranceRule = z.infer<typeof encumbranceRuleSchema>;
 export type CasterType = z.infer<typeof casterTypeSchema>;
+export type HitDie = z.infer<typeof hitDieSchema>;
+export type LevelMode = z.infer<typeof levelModeSchema>;
+export type FeatCategory = z.infer<typeof featCategorySchema>;
+export type FeatEffect = z.infer<typeof featEffectSchema>;
+export type FeatInstance = z.infer<typeof featInstanceSchema>;
+export type AbilityBonus = z.infer<typeof abilityBonusSchema>;
 export type SpellStatus = z.infer<typeof spellStatusSchema>;
 export type InventoryItem = z.infer<typeof inventoryItemSchema>;
 export type CharacterClass = z.infer<typeof characterClassSchema>;
@@ -220,6 +278,7 @@ export function defaultCombat(): Character["combat"] {
     conditions: [],
     exhaustion: 0,
     acMisc: 0,
+    hitDiceUsed: { d6: 0, d8: 0, d10: 0, d12: 0 },
   };
 }
 
@@ -245,6 +304,11 @@ export function defaultHouseRules(): Character["houseRules"] {
 export function defaultCharacterData(): Pick<
   Character,
   | "xp"
+  | "levelMode"
+  | "speciesId"
+  | "backgroundId"
+  | "abilityBonuses"
+  | "feats"
   | "abilityScores"
   | "proficiencies"
   | "combat"
@@ -257,6 +321,11 @@ export function defaultCharacterData(): Pick<
 > {
   return {
     xp: 0,
+    levelMode: "xp",
+    speciesId: null,
+    backgroundId: null,
+    abilityBonuses: [],
+    feats: [],
     abilityScores: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
     proficiencies: defaultProficiencies(),
     combat: defaultCombat(),

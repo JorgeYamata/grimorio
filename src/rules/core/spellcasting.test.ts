@@ -3,7 +3,7 @@ import type { CharacterClass } from "../../models/character";
 import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./spellcasting";
 
 function casterClass(casterType: CharacterClass["casterType"], level: number): CharacterClass {
-  return { name: "Clase", subclass: "", level, casterType, spellAbility: null };
+  return { name: "Clase", subclass: "", level, casterType, spellAbility: null, classId: null, hitDie: 8 };
 }
 
 // Arma la lista de 9 niveles: slots(4, 3, 2) = [4, 3, 2, 0, 0, 0, 0, 0, 0]

@@ -1,4 +1,4 @@
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 import { updateCharacter } from "../../../db/characterRepository";
 import type { Character } from "../../../models/character";
 import { computeStats } from "../../../rules/characterStats";
@@ -22,6 +22,11 @@ export default function SummaryTab() {
 
   return (
     <div className="summary">
+      {stats.experience.canLevelUp && (
+        <p className="level-up-banner">
+          ¡Ya puedes subir a nivel {stats.experience.levelFromXp}! <Link to="../progreso">Ir a Progreso</Link>
+        </p>
+      )}
       <div className="stat-row">
         <div className="stat-box">
           <span className="stat-label">Clase de armadura</span>
@@ -73,7 +78,7 @@ export default function SummaryTab() {
         </div>
         <div className="stat-box">
           <span className="stat-label">Velocidad</span>
-          <span className="stat-value">{character.combat.speed}</span>
+          <span className="stat-value">{stats.speed}</span>
           <span className="muted">pies</span>
         </div>
       </div>
@@ -83,7 +88,7 @@ export default function SummaryTab() {
           <div key={ability} className="ability-box" title={abilityLabels[ability].long}>
             <span className="ability-name">{abilityLabels[ability].short}</span>
             <span className="ability-mod">{formatModifier(stats.modifiers[ability])}</span>
-            <span className="ability-score">{character.abilityScores[ability]}</span>
+            <span className="ability-score">{stats.abilityScores[ability]}</span>
           </div>
         ))}
       </div>

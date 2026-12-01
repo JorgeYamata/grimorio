@@ -27,4 +27,5 @@ db.version(2).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 db.version(3).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 db.version(4).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 // Versión 5: nueva tabla para hechizos personalizados. Los personajes no cambian.
-db.version(5).stores({ characters: "id, updatedAt", spells: "id, edition" });
+db.version(5).stores({ characters: "id, updatedAt", spells: "id, edition" });// Versión 6: personajes al formato 5 (catálogo de clases, aumentos, dotes, dados de golpe).
+db.version(6).stores({ characters: "id, updatedAt", spells: "id, edition" }).upgrade(migrateAll);

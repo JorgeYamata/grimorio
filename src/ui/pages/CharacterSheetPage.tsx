@@ -9,6 +9,7 @@ const tabs = [
   { to: "combate", label: "Combate" },
   { to: "datos", label: "Datos" },
   { to: "atributos", label: "Atributos" },
+  { to: "dotes", label: "Dotes" },
   { to: "inventario", label: "Inventario" },
   { to: "hechizos", label: "Hechizos" },
   { to: "progreso", label: "Progreso" },

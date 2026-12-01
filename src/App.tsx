@@ -9,8 +9,10 @@ import SettingsPage from "./ui/pages/SettingsPage";
 import AttributesTab from "./ui/pages/sheet/AttributesTab";
 import CombatTab from "./ui/pages/sheet/CombatTab";
 import DetailsTab from "./ui/pages/sheet/DetailsTab";
+import FeatsTab from "./ui/pages/sheet/FeatsTab";
 import InventoryTab from "./ui/pages/sheet/InventoryTab";
 import NotesTab from "./ui/pages/sheet/NotesTab";
+import ProgressTab from "./ui/pages/sheet/ProgressTab";
 import SpellbookTab from "./ui/pages/sheet/SpellbookTab";
 import SummaryTab from "./ui/pages/sheet/SummaryTab";
 
@@ -27,9 +29,10 @@ export default function App() {
           <Route path="combate" element={<CombatTab />} />
           <Route path="datos" element={<DetailsTab />} />
           <Route path="atributos" element={<AttributesTab />} />
+          <Route path="dotes" element={<FeatsTab />} />
           <Route path="inventario" element={<InventoryTab />} />
           <Route path="hechizos" element={<SpellbookTab />} />
-          <Route path="progreso" element={<Placeholder title="Experiencia y progresión" stage={7} />} />
+          <Route path="progreso" element={<ProgressTab />} />
           <Route path="notas" element={<NotesTab />} />
         </Route>
 

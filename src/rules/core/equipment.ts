@@ -4,6 +4,8 @@ export interface ArmorClassResult {
   value: number;
   warnings: string[];
   stealthDisadvantage: boolean;
+  armored: boolean; // lleva una armadura equipada
+  shield: boolean; // lleva un escudo equipado
 }
 
 export type EncumbranceStatus = "ok" | "encumbered" | "heavilyEncumbered" | "overCapacity";
@@ -49,6 +51,8 @@ export function computeArmorClass(inventory: InventoryItem[], dexModifier: numbe
     value: base + bonuses + miscBonus,
     warnings,
     stealthDisadvantage: armor?.stealthDisadvantage ?? false,
+    armored: armor !== null,
+    shield: shields.length > 0,
   };
 }
 

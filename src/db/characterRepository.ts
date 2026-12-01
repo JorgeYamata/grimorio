@@ -22,13 +22,15 @@ async function requireCharacter(id: string): Promise<Character> {
   return character;
 }
 
-export async function createCharacter(input: NewCharacterInput): Promise<Character> {
+// "extras" permite empezar con datos del catálogo (salvaciones, PG, velocidad, aumentos, dote de origen…).
+export async function createCharacter(input: NewCharacterInput, extras: EditableFields = {}): Promise<Character> {
   const data = newCharacterInputSchema.parse(input);
   const timestamp = now();
 
   const character = characterSchema.parse({
     ...defaultCharacterData(),
     ...data,
+    ...extras,
     id: crypto.randomUUID(),
     schemaVersion: CURRENT_SCHEMA_VERSION,
     createdAt: timestamp,

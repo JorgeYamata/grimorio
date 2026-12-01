@@ -4,6 +4,7 @@ import type { Character } from "../../../models/character";
 import { nextSkillLevel, setSkillLevel, toggleSaveProficiency } from "../../../models/proficiencies";
 import { computeStats } from "../../../rules/characterStats";
 import { ABILITIES } from "../../../rules/core/skills";
+import AbilityBonusesPanel from "../../components/AbilityBonusesPanel";
 import EditableField from "../../components/EditableField";
 import { abilityLabels, formatModifier, proficiencyLevelLabels, skillLabels } from "../../labels";
 
@@ -25,21 +26,29 @@ export default function AttributesTab() {
       </p>
 
       <div className="edit-grid">
-        {ABILITIES.map((ability) => (
-          <EditableField
-            key={ability}
-            label={`${abilityLabels[ability].long} (${formatModifier(stats.modifiers[ability])})`}
-            kind="number"
-            min={1}
-            max={30}
-            value={character.abilityScores[ability]}
-            onSave={(v) =>
-              updateCharacter(character.id, {
-                abilityScores: { ...character.abilityScores, [ability]: Number(v) },
-              })
-            }
-          />
-        ))}
+        {ABILITIES.map((ability) => {
+          const bonusTotal = stats.abilityScores[ability] - character.abilityScores[ability];
+          return (
+            <div key={ability} className="score-field">
+              <EditableField
+                label={`${abilityLabels[ability].long} (base)`}
+                kind="number"
+                min={1}
+                max={30}
+                value={character.abilityScores[ability]}
+                onSave={(v) =>
+                  updateCharacter(character.id, {
+                    abilityScores: { ...character.abilityScores, [ability]: Number(v) },
+                  })
+                }
+              />
+              <small className="muted">
+                Final {stats.abilityScores[ability]} ({formatModifier(stats.modifiers[ability])})
+                {bonusTotal !== 0 && ` · aumentos ${formatModifier(bonusTotal)}`}
+              </small>
+            </div>
+          );
+        })}
       </div>
 
       <div className="columns">
@@ -93,6 +102,8 @@ export default function AttributesTab() {
           <p className="hint">○ sin competencia · ● competencia · ◆ pericia · ◐ media competencia</p>
         </section>
       </div>
+
+      <AbilityBonusesPanel character={character} />
     </div>
   );
 }

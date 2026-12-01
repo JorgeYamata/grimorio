@@ -1,3 +1,4 @@
+import { findClass, matchClassId } from "../content/characterOptions";
 import {
   characterSchema,
   defaultCombat,
@@ -10,7 +11,7 @@ import {
 
 // Agrega los campos que le faltan a un personaje guardado con un formato viejo.
 // Nunca lanza errores: solo completa datos, para que la base de datos siempre pueda abrirse.
-// Las migraciones se aplican en orden: v1 → v2 → v3 → v4.
+// Las migraciones se aplican en orden: v1 → v2 → v3 → v4 → v5.
 export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, unknown> {
   const data = { ...raw };
 
@@ -38,6 +39,28 @@ export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, u
     data.inspiration ??= 0;
     data.houseRules = { maxInspiration: 1, ...(data.houseRules as Record<string, unknown>) };
     data.schemaVersion = 4;
+  }
+
+  // Versión 4 → 5: catálogo de clases, especies y trasfondos, aumentos de característica,
+  // dotes, dados de golpe y modo de progresión. Las clases escritas a mano se enlazan al catálogo.
+  if (data.schemaVersion === 4) {
+    const edition = data.edition === "2014" ? "2014" : "2024";
+    const classes = (data.classes as Record<string, unknown>[] | undefined) ?? [];
+    data.classes = classes.map((characterClass) => {
+      const classId = typeof characterClass.name === "string" ? matchClassId(characterClass.name) : null;
+      const definition = findClass(edition, classId);
+      return { classId, hitDie: definition?.hitDie ?? 8, ...characterClass };
+    });
+    data.speciesId ??= null;
+    data.backgroundId ??= null;
+    data.abilityBonuses ??= [];
+    data.feats ??= [];
+    data.levelMode ??= "xp";
+    data.combat = {
+      hitDiceUsed: { d6: 0, d8: 0, d10: 0, d12: 0 },
+      ...(data.combat as Record<string, unknown>),
+    };
+    data.schemaVersion = 5;
   }
 
   return data;

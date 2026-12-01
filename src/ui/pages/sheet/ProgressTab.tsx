@@ -1,0 +1,160 @@
+import { useState } from "react";
+import { useOutletContext } from "react-router";
+import { updateCharacter } from "../../../db/characterRepository";
+import { levelModeSchema, type Character, type LevelMode } from "../../../models/character";
+import { computeStats } from "../../../rules/characterStats";
+import { XP_THRESHOLDS } from "../../../rules/core/experience";
+import { DIE_KEYS } from "../../../rules/core/hitDice";
+import EditableField from "../../components/EditableField";
+import LevelUpWizard from "../../components/LevelUpWizard";
+import { levelModeLabels } from "../../labels";
+
+const formatXp = (value: number) => value.toLocaleString("es-MX");
+
+export default function ProgressTab() {
+  const character = useOutletContext<Character>();
+  const stats = computeStats(character);
+  const { experience } = stats;
+  const [gain, setGain] = useState("");
+  const [wizardOpen, setWizardOpen] = useState(false);
+
+  // XP mínima para el nivel actual; si tienes menos, el nivel se subió a mano o la XP no se ha anotado.
+  const minimumXp = XP_THRESHOLDS[Math.min(stats.level, 20) - 1];
+  const xpBehind = character.levelMode === "xp" && character.xp < minimumXp;
+
+  const gainValue = Number(gain);
+  const validGain = gain.trim() !== "" && Number.isInteger(gainValue) && gainValue > 0;
+
+  function addXp() {
+    if (!validGain) return;
+    void updateCharacter(character.id, { xp: character.xp + gainValue });
+    setGain("");
+  }
+
+  return (
+    <div className="progress">
+      <section className="panel">
+        <div className="section-header">
+          <h2>Nivel {stats.level}</h2>
+          <span className="muted">
+            {character.classes.map((characterClass) => `${characterClass.name} ${characterClass.level}`).join(" / ")}
+          </span>
+        </div>
+
+        <label className="field">
+          <span>Forma de subir de nivel</span>
+          <select
+            value={character.levelMode}
+            onChange={(e) => void updateCharacter(character.id, { levelMode: e.target.value as LevelMode })}
+          >
+            {levelModeSchema.options.map((mode) => (
+              <option key={mode} value={mode}>
+                {levelModeLabels[mode]}
+              </option>
+            ))}
+          </select>
+        </label>
+
+        {xpBehind && (
+          <div className="level-up-banner">
+            <p>
+              Tienes {formatXp(character.xp)} XP, pero nivel {stats.level} empieza en {formatXp(minimumXp)} XP.
+            </p>
+            <div className="hp-actions">
+              <button
+                type="button"
+                className="button"
+                onClick={() => void updateCharacter(character.id, { xp: minimumXp })}
+              >
+                Poner {formatXp(minimumXp)} XP
+              </button>
+              <button
+                type="button"
+                className="button"
+                onClick={() => void updateCharacter(character.id, { levelMode: "milestone" })}
+              >
+                Mejor uso hitos
+              </button>
+            </div>
+          </div>
+        )}
+
+        {character.levelMode === "xp" && !xpBehind && (
+          <>
+            <div className="xp-bar" aria-label="Progreso de experiencia">
+              <div className="xp-bar-fill" style={{ width: `${Math.round(experience.progress * 100)}%` }} />
+            </div>
+            <p className="hint">
+              {formatXp(character.xp)} XP
+              {experience.nextThreshold !== null
+                ? ` · nivel ${experience.levelFromXp + 1} a los ${formatXp(experience.nextThreshold)} XP (faltan ${formatXp(experience.xpToNext ?? 0)})`
+                : " · nivel máximo por experiencia"}
+            </p>
+
+            <div className="hp-actions">
+              <input
+                type="number"
+                min={1}
+                inputMode="numeric"
+                placeholder="XP ganada en la sesión"
+                aria-label="XP ganada"
+                value={gain}
+                onChange={(e) => setGain(e.target.value)}
+              />
+              <button type="button" className="button button-primary" disabled={!validGain} onClick={addXp}>
+                Sumar XP
+              </button>
+            </div>
+
+            <EditableField
+              label="Experiencia total"
+              kind="number"
+              min={0}
+              value={character.xp}
+              onSave={(v) => updateCharacter(character.id, { xp: Number(v) })}
+            />
+          </>
+        )}
+
+        {experience.canLevelUp && (
+          <p className="level-up-banner">
+            ¡Tu experiencia ya alcanza para nivel {experience.levelFromXp}! Usa "Subir de nivel".
+          </p>
+        )}
+      </section>
+
+      <section className="panel">
+        <div className="section-header">
+          <h2>Subir de nivel</h2>
+          {!wizardOpen && (
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={stats.level >= 20}
+              onClick={() => setWizardOpen(true)}
+            >
+              Subir de nivel
+            </button>
+          )}
+        </div>
+        {stats.level >= 20 && (
+          <p className="hint">Nivel 20 es el máximo de las reglas. Si tu mesa usa más, ajústalo en Datos.</p>
+        )}
+        {wizardOpen && <LevelUpWizard character={character} stats={stats} onDone={() => setWizardOpen(false)} />}
+      </section>
+
+      <section className="panel">
+        <h2>Dados de golpe</h2>
+        {DIE_KEYS.filter((key) => stats.hitDice.totals[key] > 0).map((key) => (
+          <p key={key}>
+            <strong>{key}</strong>: {stats.hitDice.remaining[key]} de {stats.hitDice.totals[key]} disponibles
+          </p>
+        ))}
+        <p className="hint">
+          Se gastan en el descanso corto desde la pestaña Combate. El descanso largo los recupera: la mitad en 2014,
+          todos en 2024.
+        </p>
+      </section>
+    </div>
+  );
+}

@@ -1,0 +1,75 @@
+import { findFeat } from "../../content/characterOptions";
+import type { BackgroundDefinition } from "../../content/srd/backgrounds";
+import type { ClassDefinition } from "../../content/srd/classes";
+import type { SpeciesDefinition } from "../../content/srd/species";
+import { defaultCombat, type Character } from "../../models/character";
+import { featFromDefinition } from "../../models/traits";
+import { abilityModifier } from "./abilities";
+
+export interface StartingChoices {
+  className: string; // nombre escrito a mano si no se eligió del catálogo
+  classDefinition?: ClassDefinition;
+  speciesName: string;
+  species?: SpeciesDefinition;
+  backgroundName: string;
+  background?: BackgroundDefinition;
+}
+
+export type StartingData = Pick<
+  Character,
+  | "classes"
+  | "species"
+  | "speciesId"
+  | "background"
+  | "backgroundId"
+  | "proficiencies"
+  | "combat"
+  | "abilityBonuses"
+  | "feats"
+>;
+
+// Prepara los datos de nivel 1 de un personaje nuevo a partir de lo elegido en el catálogo:
+// salvaciones y dado de golpe de la clase, velocidad y aumentos de la raza (2014),
+// habilidades y dote de origen del trasfondo (2024). Los PG iniciales son el dado máximo + CON.
+export function startingData(choices: StartingChoices, newId: () => string = () => crypto.randomUUID()): StartingData {
+  const { classDefinition, species, background } = choices;
+
+  const abilityBonuses = (species?.abilityBonuses ?? []).map((bonus) => ({
+    id: newId(),
+    ability: bonus.ability,
+    value: bonus.value,
+    source: `Raza: ${species?.name}`,
+  }));
+
+  // Las puntuaciones base empiezan en 10; la CON final incluye los aumentos de la raza.
+  const conBonus = abilityBonuses.filter((bonus) => bonus.ability === "con").reduce((sum, bonus) => sum + bonus.value, 0);
+  const hitDie = classDefinition?.hitDie ?? 8;
+  const hpMax = Math.max(1, hitDie + abilityModifier(10 + conBonus));
+
+  const originFeat = findFeat(background?.originFeatId);
+
+  return {
+    classes: [
+      {
+        name: classDefinition?.name ?? choices.className,
+        subclass: "",
+        level: 1,
+        casterType: classDefinition?.casterType ?? "none",
+        spellAbility: classDefinition?.spellAbility ?? null,
+        classId: classDefinition?.id ?? null,
+        hitDie,
+      },
+    ],
+    species: species?.name ?? choices.speciesName,
+    speciesId: species?.id ?? null,
+    background: background?.name ?? choices.backgroundName,
+    backgroundId: background?.id ?? null,
+    proficiencies: {
+      saves: classDefinition ? [...classDefinition.savingThrows] : [],
+      skills: (background?.skills ?? []).map((id) => ({ id, level: "proficient" as const })),
+    },
+    combat: { ...defaultCombat(), hpMax, hpCurrent: hpMax, speed: species?.speed ?? 30 },
+    abilityBonuses,
+    feats: originFeat && background ? [featFromDefinition(originFeat, `Trasfondo: ${background.name}`, newId())] : [],
+  };
+}

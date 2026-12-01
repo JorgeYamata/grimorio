@@ -1,30 +1,65 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router";
+import {
+  backgroundsFor,
+  classesFor,
+  findBackground,
+  findClass,
+  findSpecies,
+  speciesFor,
+} from "../../content/characterOptions";
 import { createCharacter } from "../../db/characterRepository";
 import { newCharacterInputSchema, type Edition } from "../../models/character";
+import { startingData } from "../../rules/core/startingCharacter";
+import { abilityLabels, formatModifier, skillLabels } from "../labels";
 
+const CUSTOM = "__custom"; // opción "Otra (escribir)"
 const editions: Edition[] = ["2014", "2024"];
 
 export default function NewCharacterPage() {
   const navigate = useNavigate();
   const [edition, setEdition] = useState<Edition>("2024");
   const [name, setName] = useState("");
-  const [className, setClassName] = useState("");
-  const [subclass, setSubclass] = useState("");
-  const [level, setLevel] = useState(1);
-  const [species, setSpecies] = useState("");
-  const [background, setBackground] = useState("");
+  const [classChoice, setClassChoice] = useState("");
+  const [customClass, setCustomClass] = useState("");
+  const [speciesChoice, setSpeciesChoice] = useState("");
+  const [customSpecies, setCustomSpecies] = useState("");
+  const [backgroundChoice, setBackgroundChoice] = useState("");
+  const [customBackground, setCustomBackground] = useState("");
   const [alignment, setAlignment] = useState("");
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
+  // Al cambiar de edición se borran las elecciones, porque el catálogo es distinto.
+  function changeEdition(next: Edition) {
+    setEdition(next);
+    setClassChoice("");
+    setSpeciesChoice("");
+    setBackgroundChoice("");
+  }
+
+  const classDefinition = classChoice !== CUSTOM ? findClass(edition, classChoice) : undefined;
+  const species = speciesChoice !== CUSTOM ? findSpecies(speciesChoice) : undefined;
+  const background = backgroundChoice !== CUSTOM ? findBackground(backgroundChoice) : undefined;
+
+  const choices = {
+    className: classChoice === CUSTOM ? customClass : "",
+    classDefinition,
+    speciesName: speciesChoice === CUSTOM ? customSpecies : "",
+    species,
+    backgroundName: backgroundChoice === CUSTOM ? customBackground : "",
+    background,
+  };
+  const preview = startingData(choices);
+
   async function handleSubmit() {
+    const extras = startingData(choices);
     const input = {
       edition,
       name,
-      classes: [{ name: className, subclass, level }],
-      species,
-      background,
+      classes: extras.classes,
+      species: extras.species,
+      background: extras.background,
       alignment,
     };
 
@@ -36,7 +71,7 @@ export default function NewCharacterPage() {
 
     setSaving(true);
     try {
-      const character = await createCharacter(input);
+      const character = await createCharacter(input, extras);
       navigate(`/personaje/${character.id}`);
     } catch (error) {
       setErrors([error instanceof Error ? error.message : "No se pudo guardar el personaje."]);
@@ -66,7 +101,7 @@ export default function NewCharacterPage() {
                   name="edition"
                   value={option}
                   checked={edition === option}
-                  onChange={() => setEdition(option)}
+                  onChange={() => changeEdition(option)}
                 />
                 Reglas {option}
               </label>
@@ -79,35 +114,102 @@ export default function NewCharacterPage() {
           <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej. Elara Vientoalto" autoFocus />
         </label>
 
-        <div className="field-row">
+        <label className="field">
+          <span>Clase *</span>
+          <select value={classChoice} onChange={(e) => setClassChoice(e.target.value)}>
+            <option value="">Elige una clase…</option>
+            {classesFor(edition).map((definition) => (
+              <option key={definition.id} value={definition.id}>
+                {definition.name}
+              </option>
+            ))}
+            <option value={CUSTOM}>Otra (escribir)</option>
+          </select>
+        </label>
+        {classChoice === CUSTOM && (
           <label className="field">
-            <span>Clase *</span>
-            <input value={className} onChange={(e) => setClassName(e.target.value)} placeholder="Ej. Mago" />
+            <span>Nombre de la clase</span>
+            <input value={customClass} onChange={(e) => setCustomClass(e.target.value)} placeholder="Ej. Artífice" />
           </label>
-          <label className="field">
-            <span>Subclase</span>
-            <input value={subclass} onChange={(e) => setSubclass(e.target.value)} placeholder="Opcional" />
-          </label>
-          <label className="field">
-            <span>Nivel</span>
-            <input type="number" min={1} value={level} onChange={(e) => setLevel(Number(e.target.value))} />
-          </label>
-        </div>
+        )}
 
         <label className="field">
           <span>{edition === "2014" ? "Raza" : "Especie"}</span>
-          <input value={species} onChange={(e) => setSpecies(e.target.value)} placeholder="Ej. Elfo" />
+          <select value={speciesChoice} onChange={(e) => setSpeciesChoice(e.target.value)}>
+            <option value="">Sin elegir</option>
+            {speciesFor(edition).map((definition) => (
+              <option key={definition.id} value={definition.id}>
+                {definition.name}
+              </option>
+            ))}
+            <option value={CUSTOM}>Otra (escribir)</option>
+          </select>
         </label>
+        {speciesChoice === CUSTOM && (
+          <label className="field">
+            <span>Nombre</span>
+            <input value={customSpecies} onChange={(e) => setCustomSpecies(e.target.value)} />
+          </label>
+        )}
 
         <label className="field">
           <span>Trasfondo</span>
-          <input value={background} onChange={(e) => setBackground(e.target.value)} placeholder="Ej. Sabio" />
+          <select value={backgroundChoice} onChange={(e) => setBackgroundChoice(e.target.value)}>
+            <option value="">Sin elegir</option>
+            {backgroundsFor(edition).map((definition) => (
+              <option key={definition.id} value={definition.id}>
+                {definition.name}
+              </option>
+            ))}
+            <option value={CUSTOM}>Otro (escribir)</option>
+          </select>
         </label>
+        {backgroundChoice === CUSTOM && (
+          <label className="field">
+            <span>Nombre del trasfondo</span>
+            <input value={customBackground} onChange={(e) => setCustomBackground(e.target.value)} />
+          </label>
+        )}
 
         <label className="field">
           <span>Alineamiento</span>
           <input value={alignment} onChange={(e) => setAlignment(e.target.value)} placeholder="Ej. Neutral bueno" />
         </label>
+
+        {(classDefinition || species || background) && (
+          <div className="panel starting-preview">
+            <h2>Se aplicará automáticamente</h2>
+            <ul>
+              {classDefinition && (
+                <li>
+                  Dado de golpe d{classDefinition.hitDie} · PG iniciales {preview.combat.hpMax} · Salvaciones:{" "}
+                  {classDefinition.savingThrows.map((ability) => abilityLabels[ability].short).join(", ")}
+                </li>
+              )}
+              {species && <li>Velocidad {species.speed} pies</li>}
+              {preview.abilityBonuses.length > 0 && (
+                <li>
+                  Aumentos:{" "}
+                  {preview.abilityBonuses
+                    .map((bonus) => `${abilityLabels[bonus.ability].short} ${formatModifier(bonus.value)}`)
+                    .join(", ")}
+                </li>
+              )}
+              {species?.note && <li>{species.note}</li>}
+              {preview.proficiencies.skills.length > 0 && (
+                <li>Habilidades: {preview.proficiencies.skills.map((skill) => skillLabels[skill.id]).join(", ")}</li>
+              )}
+              {preview.feats.length > 0 && <li>Dote de origen: {preview.feats[0].name}</li>}
+              {background && background.abilityOptions.length > 0 && (
+                <li>
+                  Reparte los aumentos del trasfondo (
+                  {background.abilityOptions.map((ability) => abilityLabels[ability].short).join(", ")}) en la pestaña
+                  Atributos.
+                </li>
+              )}
+            </ul>
+          </div>
+        )}
 
         {errors.length > 0 && (
           <ul className="form-errors">

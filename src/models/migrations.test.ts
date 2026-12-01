@@ -80,6 +80,25 @@ describe("migraciones", () => {
     expect(migrated.inspiration).toBe(0);
   });
 
+  it("convierte un personaje de la versión 4 enlazando su clase al catálogo", () => {
+    const v4Character = {
+      ...v3Character,
+      schemaVersion: 4,
+      classes: [{ name: "Clérigo", subclass: "", level: 10, casterType: "full", spellAbility: "wis" }],
+      spellcasting: { spells: [], slotsUsed: [1, 0, 0, 0, 0, 0, 0, 0, 0], pactSlotsUsed: 0, concentration: null },
+      inspiration: 1,
+      houseRules: { encumbrance: "variant", maxInspiration: 1 },
+    };
+    const migrated = migrateCharacter(v4Character);
+
+    expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
+    expect(migrated.classes[0]).toMatchObject({ name: "Clérigo", classId: "cleric", hitDie: 8, casterType: "full" });
+    expect(migrated.spellcasting.slotsUsed[0]).toBe(1);
+    expect(migrated.inspiration).toBe(1);
+    expect(migrated.combat.hitDiceUsed).toEqual({ d6: 0, d8: 0, d10: 0, d12: 0 });
+    expect(migrated).toMatchObject({ abilityBonuses: [], feats: [], levelMode: "xp", speciesId: null });
+  });
+
   it("no cambia un personaje que ya está en la versión actual", () => {
     const current = migrateCharacter(v1Character);
     expect(upgradeToCurrent(current)).toEqual(current);
