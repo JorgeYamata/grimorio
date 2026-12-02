@@ -1,6 +1,10 @@
 import { Link, NavLink, Outlet } from "react-router";
+import UpdatePrompt from "./pwa/UpdatePrompt";
+import { useOnlineStatus } from "./pwa/connection";
 
 export default function AppLayout() {
+  const online = useOnlineStatus();
+
   return (
     <div className="app">
       <header className="app-header">
@@ -16,6 +20,12 @@ export default function AppLayout() {
         </nav>
       </header>
 
+      {!online && (
+        <p className="offline-banner" role="status">
+          Sin conexión. Todo sigue funcionando; tus cambios se guardan en este dispositivo.
+        </p>
+      )}
+
       <main className="app-main">
         <Outlet />
       </main>
@@ -24,6 +34,8 @@ export default function AppLayout() {
         Herramienta personal no oficial, compatible con 5E. Incluye material del SRD 5.1 y
         SRD 5.2.1 (CC-BY-4.0).
       </footer>
+
+      <UpdatePrompt />
     </div>
   );
 }

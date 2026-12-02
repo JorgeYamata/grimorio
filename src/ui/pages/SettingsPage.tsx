@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { deleteForever, listTrash, restoreFromTrash } from "../../db/characterRepository";
 import type { Character } from "../../models/character";
 import BackupPanel from "../components/BackupPanel";
+import InstallPanel from "../pwa/InstallPanel";
 import { characterSubtitle } from "../labels";
 
 export default function SettingsPage() {
@@ -52,6 +53,8 @@ export default function SettingsPage() {
           </ul>
         )}
       </div>
+
+      <InstallPanel />
 
       <BackupPanel />
 
