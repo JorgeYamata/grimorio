@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { deleteForever, listTrash, restoreFromTrash } from "../../db/characterRepository";
 import type { Character } from "../../models/character";
+import BackupPanel from "../components/BackupPanel";
 import { characterSubtitle } from "../labels";
 
 export default function SettingsPage() {
@@ -52,10 +53,7 @@ export default function SettingsPage() {
         )}
       </div>
 
-      <div className="panel">
-        <h2>Copias de seguridad</h2>
-        <p className="muted">Exportar e importar personajes llegará en la Etapa 8.</p>
-      </div>
+      <BackupPanel />
 
       <div className="panel">
         <h2>Créditos y licencias</h2>

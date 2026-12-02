@@ -22,6 +22,9 @@ export default function CharacterListPage() {
         <div className="panel placeholder">
           <h2>Tu grimorio está vacío</h2>
           <p>Crea tu primer personaje para empezar.</p>
+          <p className="muted">
+            ¿Tienes una copia de otro dispositivo? Impórtala en <Link to="/ajustes">Ajustes</Link>.
+          </p>
         </div>
       ) : (
         <ul className="card-grid">

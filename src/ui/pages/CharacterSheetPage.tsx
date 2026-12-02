@@ -1,7 +1,10 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
+import { exportCharacter } from "../../db/backupRepository";
 import { duplicateCharacter, getCharacter, moveToTrash } from "../../db/characterRepository";
+import { backupFileName } from "../../models/backup";
 import type { Character } from "../../models/character";
+import { downloadJson } from "../download";
 import { characterSubtitle } from "../labels";
 
 const tabs = [
@@ -29,6 +32,11 @@ export default function CharacterSheetPage() {
   async function handleDuplicate(target: Character) {
     const copy = await duplicateCharacter(target.id);
     navigate(`/personaje/${copy.id}`);
+  }
+
+  async function handleExport(target: Character) {
+    const file = await exportCharacter(target.id);
+    downloadJson(backupFileName("character", file.exportedAt, target.name), file);
   }
 
   async function handleTrash(target: Character) {
@@ -64,6 +72,9 @@ export default function CharacterSheetPage() {
         </div>
         <div className="sheet-actions">
           <span className={`edition-badge edition-${character.edition}`}>Reglas {character.edition}</span>
+          <button type="button" className="button" onClick={() => void handleExport(character)}>
+            Exportar
+          </button>
           <button type="button" className="button" onClick={() => void handleDuplicate(character)}>
             Duplicar
           </button>

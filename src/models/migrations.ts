@@ -66,7 +66,7 @@ export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, u
   return data;
 }
 
-// Convierte y valida. Se usará también al importar personajes desde archivos (Etapa 9).
+// Convierte y valida. Se usa también al importar personajes desde archivos (models/backup.ts).
 export function migrateCharacter(raw: unknown): Character {
   if (typeof raw !== "object" || raw === null) {
     throw new Error("Los datos no son un personaje válido.");

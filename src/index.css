@@ -1281,3 +1281,40 @@ button.button:disabled {
   width: 100%;
   max-width: 28rem;
 }
+
+/* ===== Etapa 8: copias de seguridad ===== */
+.backup-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0.75rem 0;
+}
+
+/* El selector de archivo real se oculta; el botón es su etiqueta. */
+.file-button {
+  position: relative;
+  cursor: pointer;
+}
+
+.file-button input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.import-preview {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.import-preview h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.tag-warning {
+  color: var(--gold);
+  border-color: var(--gold);
+}
