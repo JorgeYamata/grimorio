@@ -1,6 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { deleteForever, listTrash, restoreFromTrash } from "../../db/characterRepository";
 import type { Character } from "../../models/character";
+import AccountPanel from "../components/AccountPanel";
 import BackupPanel from "../components/BackupPanel";
 import InstallPanel from "../pwa/InstallPanel";
 import { characterSubtitle } from "../labels";
@@ -19,6 +20,8 @@ export default function SettingsPage() {
   return (
     <section className="settings">
       <h1>Ajustes</h1>
+
+      <AccountPanel />
 
       <div className="panel">
         <h2>Papelera</h2>

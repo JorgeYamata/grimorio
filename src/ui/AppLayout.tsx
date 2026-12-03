@@ -1,9 +1,14 @@
+import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
+import { startCloudSync } from "../cloud/cloudSync";
 import UpdatePrompt from "./pwa/UpdatePrompt";
 import { useOnlineStatus } from "./pwa/connection";
 
 export default function AppLayout() {
   const online = useOnlineStatus();
+
+  // Arranca la sincronización con la nube (si está configurada y hay sesión iniciada).
+  useEffect(() => startCloudSync(), []);
 
   return (
     <div className="app">

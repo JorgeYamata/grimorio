@@ -1,4 +1,4 @@
-import { db } from "./database";
+import { addTombstone, db } from "./database";
 import { customSpellInputSchema, spellSchema, type CustomSpellInput, type Spell } from "../models/spell";
 
 export async function listCustomSpells(): Promise<Spell[]> {
@@ -12,6 +12,7 @@ export async function createCustomSpell(input: CustomSpellInput): Promise<Spell>
     ...data,
     id: `custom:${crypto.randomUUID()}`,
     source: data.source || "Personalizado",
+    updatedAt: new Date().toISOString(),
   });
   await db.spells.add(spell);
   return spell;
@@ -22,13 +23,21 @@ export async function updateCustomSpell(id: string, input: CustomSpellInput): Pr
   if (!current) throw new Error("No existe ese hechizo personalizado.");
 
   const data = customSpellInputSchema.parse(input);
-  const spell = spellSchema.parse({ ...data, id, source: data.source || "Personalizado" });
+  const spell = spellSchema.parse({
+    ...data,
+    id,
+    source: data.source || "Personalizado",
+    updatedAt: new Date().toISOString(),
+  });
   await db.spells.put(spell);
   return spell;
 }
 
 export async function deleteCustomSpell(id: string): Promise<void> {
-  await db.spells.delete(id);
+  await db.transaction("rw", db.spells, db.tombstones, async () => {
+    await db.spells.delete(id);
+    await addTombstone("spells", id); // para borrarlo también de la nube
+  });
 }
 
 // Cuántos personajes tienen este hechizo en su libro (para avisar antes de borrarlo).

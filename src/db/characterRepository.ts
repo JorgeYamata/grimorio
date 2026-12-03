@@ -1,4 +1,4 @@
-import { db } from "./database";
+import { addTombstone, db } from "./database";
 import {
   CURRENT_SCHEMA_VERSION,
   characterSchema,
@@ -106,5 +106,8 @@ export async function deleteForever(id: string): Promise<void> {
   if (character.deletedAt === null) {
     throw new Error("Primero mueve el personaje a la papelera.");
   }
-  await db.characters.delete(id);
+  await db.transaction("rw", db.characters, db.tombstones, async () => {
+    await db.characters.delete(id);
+    await addTombstone("characters", id); // para borrarlo también de la nube
+  });
 }

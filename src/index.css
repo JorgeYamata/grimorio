@@ -1354,3 +1354,17 @@ button.button:disabled {
   gap: 0.5rem;
   justify-content: flex-end;
 }
+
+/* ===== Etapa 11.1: cuenta y nube ===== */
+.sync-status {
+  font-weight: 600;
+}
+
+.sync-idle::before {
+  content: "✓ ";
+  color: var(--gold);
+}
+
+.sync-error {
+  color: #e08a8a;
+}

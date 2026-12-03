@@ -36,12 +36,14 @@ export const spellSchema = z.object({
   classes: z.array(spellClassSchema),
   description: z.string(),
   higherLevels: z.string().default(""),
+  // Fecha del último cambio (solo hechizos personalizados; sirve para sincronizar entre dispositivos).
+  updatedAt: z.string().optional(),
 });
 
 // Lo que se pide para crear o editar un hechizo personalizado.
 // El id lo genera la app; la fuente es opcional ("Personalizado" si se deja vacía).
 export const customSpellInputSchema = spellSchema
-  .omit({ id: true, source: true })
+  .omit({ id: true, source: true, updatedAt: true })
   .extend({ source: z.string().trim().default("") });
 
 export type SpellSchool = z.infer<typeof spellSchoolSchema>;

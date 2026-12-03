@@ -4,9 +4,26 @@ import { upgradeToCurrent } from "../models/migrations";
 import type { Spell } from "../models/spell";
 
 // Base de datos local del navegador (IndexedDB) llamada "grimorio".
+// Qué se borró para siempre en este dispositivo y todavía hay que borrar de la nube.
+export type SyncedTable = "characters" | "spells";
+export interface Tombstone {
+  key: string; // "characters:<id>" o "spells:<id>"
+  table: SyncedTable;
+  id: string;
+  deletedAt: string;
+}
+
+// Datos sueltos de la app (p. ej. qué cuenta sincronizó este dispositivo y cuándo).
+export interface MetaEntry {
+  key: string;
+  value: string;
+}
+
 export const db = new Dexie("grimorio") as Dexie & {
   characters: EntityTable<Character, "id">;
   spells: EntityTable<Spell, "id">; // hechizos personalizados (los del SRD vienen dentro de la app)
+  tombstones: EntityTable<Tombstone, "key">;
+  meta: EntityTable<MetaEntry, "key">;
 };
 
 // Actualiza todos los personajes guardados al formato actual.
@@ -29,3 +46,23 @@ db.version(4).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 // Versión 5: nueva tabla para hechizos personalizados. Los personajes no cambian.
 db.version(5).stores({ characters: "id, updatedAt", spells: "id, edition" });// Versión 6: personajes al formato 5 (catálogo de clases, aumentos, dotes, dados de golpe).
 db.version(6).stores({ characters: "id, updatedAt", spells: "id, edition" }).upgrade(migrateAll);
+// Versión 7: lápidas (borrados pendientes de subir a la nube) y datos de la app. Nada cambia en los personajes.
+db.version(7).stores({
+  characters: "id, updatedAt",
+  spells: "id, edition",
+  tombstones: "key, table",
+  meta: "key",
+});
+
+export async function addTombstone(table: SyncedTable, id: string): Promise<void> {
+  await db.tombstones.put({ key: `${table}:${id}`, table, id, deletedAt: new Date().toISOString() });
+}
+
+export async function getMeta(key: string): Promise<string | undefined> {
+  return (await db.meta.get(key))?.value;
+}
+
+export async function setMeta(key: string, value: string | null): Promise<void> {
+  if (value === null) await db.meta.delete(key);
+  else await db.meta.put({ key, value });
+}
