@@ -83,6 +83,7 @@ export async function duplicateCharacter(id: string): Promise<Character> {
     ...structuredClone(original),
     id: crypto.randomUUID(),
     name: `${original.name} (copia)`.slice(0, 80),
+    dmTable: null, // la copia no está enlazada a ninguna mesa
     createdAt: timestamp,
     updatedAt: timestamp,
     deletedAt: null,

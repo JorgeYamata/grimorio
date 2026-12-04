@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // Versión del formato de datos. Al cambiar la forma del personaje se sube este número
 // y se agrega una migración en migrations.ts para convertir los personajes guardados.
-export const CURRENT_SCHEMA_VERSION = 5;
+export const CURRENT_SCHEMA_VERSION = 6;
 
 export const editionSchema = z.enum(["2014", "2024"]);
 export const abilitySchema = z.enum(["str", "dex", "con", "int", "wis", "cha"]);
@@ -202,6 +202,8 @@ export const characterSchema = z.object({
   alignment: z.string().trim().default(""),
   xp: z.number().int("Debe ser un número entero").min(0, "La experiencia no puede ser negativa").default(0),
   levelMode: levelModeSchema.default("xp"),
+  // Mesa cuyo DM controla la XP de este personaje (null = la controla el jugador).
+  dmTable: z.object({ id: z.string(), name: z.string() }).nullable().default(null),
   abilityScores: z.object({
     str: abilityScore,
     dex: abilityScore,
@@ -305,6 +307,7 @@ export function defaultCharacterData(): Pick<
   Character,
   | "xp"
   | "levelMode"
+  | "dmTable"
   | "speciesId"
   | "backgroundId"
   | "abilityBonuses"
@@ -322,6 +325,7 @@ export function defaultCharacterData(): Pick<
   return {
     xp: 0,
     levelMode: "xp",
+    dmTable: null,
     speciesId: null,
     backgroundId: null,
     abilityBonuses: [],

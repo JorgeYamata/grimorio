@@ -44,7 +44,8 @@ db.version(2).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 db.version(3).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 db.version(4).stores({ characters: "id, updatedAt" }).upgrade(migrateAll);
 // Versión 5: nueva tabla para hechizos personalizados. Los personajes no cambian.
-db.version(5).stores({ characters: "id, updatedAt", spells: "id, edition" });// Versión 6: personajes al formato 5 (catálogo de clases, aumentos, dotes, dados de golpe).
+db.version(5).stores({ characters: "id, updatedAt", spells: "id, edition" });
+// Versión 6: personajes al formato 5 (catálogo de clases, aumentos, dotes, dados de golpe).
 db.version(6).stores({ characters: "id, updatedAt", spells: "id, edition" }).upgrade(migrateAll);
 // Versión 7: lápidas (borrados pendientes de subir a la nube) y datos de la app. Nada cambia en los personajes.
 db.version(7).stores({
@@ -53,6 +54,11 @@ db.version(7).stores({
   tombstones: "key, table",
   meta: "key",
 });
+
+// Versión 8: personajes al formato 6 (mesa cuyo DM controla la XP).
+db.version(8)
+  .stores({ characters: "id, updatedAt", spells: "id, edition", tombstones: "key, table", meta: "key" })
+  .upgrade(migrateAll);
 
 export async function addTombstone(table: SyncedTable, id: string): Promise<void> {
   await db.tombstones.put({ key: `${table}:${id}`, table, id, deletedAt: new Date().toISOString() });

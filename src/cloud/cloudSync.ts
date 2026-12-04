@@ -1,6 +1,7 @@
 import { liveQuery } from "dexie";
 import { useSyncExternalStore } from "react";
 import { db, getMeta } from "../db/database";
+import { receiveAwards, type ReceivedAward } from "./awardsSync";
 import { supabaseRemote } from "./cloudRemote";
 import { belongsToAnotherAccount, clearLocalData, META_LAST_SYNC, syncAll, type SyncResult } from "./syncEngine";
 import { supabase } from "./supabaseClient";
@@ -15,6 +16,7 @@ export interface CloudState {
   lastSync: string | null;
   message: string;
   lastResult: SyncResult | null;
+  received: ReceivedAward[]; // lo que el DM dio y llegó en esta sesión (para avisar al jugador)
 }
 
 let state: CloudState = {
@@ -24,6 +26,7 @@ let state: CloudState = {
   lastSync: null,
   message: "",
   lastResult: null,
+  received: [],
 };
 const listeners = new Set<() => void>();
 
@@ -74,6 +77,8 @@ export async function syncNow(): Promise<void> {
   setState({ status: "syncing", message: "" });
   try {
     const result = await syncAll(supabaseRemote(supabase, state.userId), state.userId);
+    const received = await receiveAwards(supabase, state.userId);
+    if (received.length > 0) setState({ received: [...state.received, ...received] });
     setState({
       status: "idle",
       lastSync: (await getMeta(META_LAST_SYNC)) ?? null,
@@ -89,6 +94,10 @@ export async function syncNow(): Promise<void> {
       requestSync(500);
     }
   }
+}
+
+export function dismissReceived() {
+  setState({ received: [] });
 }
 
 // ---------- Cuenta ----------

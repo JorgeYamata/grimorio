@@ -23,6 +23,7 @@ import {
 } from "../../../models/gameTable";
 import EditableField from "../../components/EditableField";
 import { characterSubtitle, conditionLabels } from "../../labels";
+import AwardsPanel from "./AwardsPanel";
 import CloudGate from "./CloudGate";
 
 export default function TablePage() {
@@ -204,10 +205,11 @@ function DmView({ details, characters, reload }: DmViewProps) {
           </ul>
         )}
         <p className="hint">
-          Ves la hoja que cada jugador enlazó, pero no puedes cambiarla. Controlar la XP y dar objetos llega en la
-          siguiente parte.
+          Ves la hoja que cada jugador enlazó, pero no puedes cambiarla. La XP, las monedas y los objetos se dan abajo.
         </p>
       </div>
+
+      <AwardsPanel tableId={table.id} members={members} characters={characters} onChange={reload} />
 
       <div className="panel form">
         <h2>Ajustes de la mesa</h2>
@@ -258,6 +260,9 @@ function MemberCharacter({ member, character }: { member: TableMember; character
         <span>
           Inspiración <strong>{summary.inspiration}</strong>
         </span>
+        <span>
+          XP <strong>{summary.xp.toLocaleString("es-MX")}</strong>
+        </span>
       </div>
       {(summary.conditions.length > 0 || summary.exhaustion > 0) && (
         <p className="hint">
@@ -301,6 +306,7 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
   async function handleLeave() {
     if (!window.confirm(`¿Salir de "${table.name}"? Tu personaje se queda contigo.`)) return;
     await removeMember(table.id, userId);
+    await syncNow(); // quita el bloqueo de XP de tu personaje
     navigate("/mesas");
   }
 

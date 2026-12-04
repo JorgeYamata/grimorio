@@ -102,6 +102,7 @@ function asCopy(character: Character): Character {
     ...structuredClone(character),
     id: crypto.randomUUID(),
     name: `${character.name} (importado)`.slice(0, 80),
+    dmTable: null,
     createdAt: timestamp,
     updatedAt: timestamp,
   });

@@ -56,6 +56,7 @@ export interface MemberCharacterSummary {
   name: string;
   edition: Edition;
   level: number;
+  xp: number;
   hpCurrent: number;
   hpMax: number;
   hpTemp: number;
@@ -73,6 +74,7 @@ export function summarizeCharacter(character: Character): MemberCharacterSummary
     name: character.name,
     edition: character.edition,
     level: stats.level,
+    xp: character.xp,
     hpCurrent: character.combat.hpCurrent,
     hpMax: character.combat.hpMax,
     hpTemp: character.combat.hpTemp,

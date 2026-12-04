@@ -1424,3 +1424,34 @@ button.button:disabled {
   flex-wrap: wrap;
   gap: 0.5rem 1.25rem;
 }
+
+/* ===== Etapa 11.3: recompensas del DM ===== */
+.dm-lock {
+  padding: 0.6rem 0.8rem;
+  border: 1px dashed var(--gold-soft);
+  border-radius: var(--radius);
+}
+
+.award-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.award-history li {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.award-history .hint {
+  margin: 0.2rem 0 0;
+}
+
+.award-toast ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.2rem;
+}

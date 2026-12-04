@@ -20,7 +20,7 @@ export default function ProgressTab() {
 
   // XP mínima para el nivel actual; si tienes menos, el nivel se subió a mano o la XP no se ha anotado.
   const minimumXp = XP_THRESHOLDS[Math.min(stats.level, 20) - 1];
-  const xpBehind = character.levelMode === "xp" && character.xp < minimumXp;
+  const xpBehind = character.levelMode === "xp" && character.xp < minimumXp && character.dmTable === null;
 
   const gainValue = Number(gain);
   const validGain = gain.trim() !== "" && Number.isInteger(gainValue) && gainValue > 0;
@@ -91,28 +91,37 @@ export default function ProgressTab() {
                 : " · nivel máximo por experiencia"}
             </p>
 
-            <div className="hp-actions">
-              <input
-                type="number"
-                min={1}
-                inputMode="numeric"
-                placeholder="XP ganada en la sesión"
-                aria-label="XP ganada"
-                value={gain}
-                onChange={(e) => setGain(e.target.value)}
-              />
-              <button type="button" className="button button-primary" disabled={!validGain} onClick={addXp}>
-                Sumar XP
-              </button>
-            </div>
+            {character.dmTable ? (
+              <p className="dm-lock">
+                🔒 La experiencia la controla el DM de la mesa <strong>{character.dmTable.name}</strong>. Cuando te dé
+                XP, se sumará sola.
+              </p>
+            ) : (
+              <>
+                <div className="hp-actions">
+                  <input
+                    type="number"
+                    min={1}
+                    inputMode="numeric"
+                    placeholder="XP ganada en la sesión"
+                    aria-label="XP ganada"
+                    value={gain}
+                    onChange={(e) => setGain(e.target.value)}
+                  />
+                  <button type="button" className="button button-primary" disabled={!validGain} onClick={addXp}>
+                    Sumar XP
+                  </button>
+                </div>
 
-            <EditableField
-              label="Experiencia total"
-              kind="number"
-              min={0}
-              value={character.xp}
-              onSave={(v) => updateCharacter(character.id, { xp: Number(v) })}
-            />
+                <EditableField
+                  label="Experiencia total"
+                  kind="number"
+                  min={0}
+                  value={character.xp}
+                  onSave={(v) => updateCharacter(character.id, { xp: Number(v) })}
+                />
+              </>
+            )}
           </>
         )}
 

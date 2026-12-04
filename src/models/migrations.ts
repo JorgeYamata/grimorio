@@ -11,7 +11,7 @@ import {
 
 // Agrega los campos que le faltan a un personaje guardado con un formato viejo.
 // Nunca lanza errores: solo completa datos, para que la base de datos siempre pueda abrirse.
-// Las migraciones se aplican en orden: v1 → v2 → v3 → v4 → v5.
+// Las migraciones se aplican en orden: v1 → v2 → v3 → v4 → v5 → v6.
 export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, unknown> {
   const data = { ...raw };
 
@@ -61,6 +61,12 @@ export function upgradeToCurrent(raw: Record<string, unknown>): Record<string, u
       ...(data.combat as Record<string, unknown>),
     };
     data.schemaVersion = 5;
+  }
+
+  // Versión 5 → 6: mesa cuyo DM controla la XP (al principio, ninguna).
+  if (data.schemaVersion === 5) {
+    data.dmTable ??= null;
+    data.schemaVersion = 6;
   }
 
   return data;

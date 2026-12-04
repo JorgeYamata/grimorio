@@ -97,6 +97,7 @@ describe("migraciones", () => {
     expect(migrated.inspiration).toBe(1);
     expect(migrated.combat.hitDiceUsed).toEqual({ d6: 0, d8: 0, d10: 0, d12: 0 });
     expect(migrated).toMatchObject({ abilityBonuses: [], feats: [], levelMode: "xp", speciesId: null });
+    expect(migrated.dmTable).toBeNull(); // v5 → v6: ningún DM controla su XP al principio
   });
 
   it("no cambia un personaje que ya está en la versión actual", () => {
