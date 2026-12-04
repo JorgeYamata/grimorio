@@ -173,6 +173,11 @@ export function startCloudSync(): () => void {
   const onOnline = () => requestSync(0);
   const onOffline = () => state.userId && setState({ status: "offline" });
   const onVisible = () => document.visibilityState === "visible" && requestSync(0);
+  // Revisa cada minuto mientras la app está a la vista (así llega lo que da el DM sin recargar).
+  const poll = setInterval(() => {
+    if (document.visibilityState === "visible" && state.userId && navigator.onLine) requestSync(0);
+  }, 60_000);
+
   window.addEventListener("online", onOnline);
   window.addEventListener("offline", onOffline);
   document.addEventListener("visibilitychange", onVisible);
@@ -202,5 +207,6 @@ export function startCloudSync(): () => void {
     window.removeEventListener("offline", onOffline);
     document.removeEventListener("visibilitychange", onVisible);
     clearTimeout(timer);
+    clearInterval(poll);
   };
 }

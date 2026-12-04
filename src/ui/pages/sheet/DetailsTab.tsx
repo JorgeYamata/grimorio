@@ -130,9 +130,10 @@ export default function DetailsTab() {
                   onSave={(v) => saveClass(index, { subclass: v })}
                 />
                 <EditableField
-                  label="Nivel (corrección manual)"
+                  label={character.dmTable ? "Nivel (lo sube la XP de tu DM)" : "Nivel (corrección manual)"}
                   kind="number"
                   min={1}
+                  disabled={character.dmTable !== null}
                   value={characterClass.level}
                   onSave={(v) => saveClass(index, { level: Number(v) })}
                 />

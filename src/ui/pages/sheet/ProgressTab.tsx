@@ -20,7 +20,14 @@ export default function ProgressTab() {
 
   // XP mínima para el nivel actual; si tienes menos, el nivel se subió a mano o la XP no se ha anotado.
   const minimumXp = XP_THRESHOLDS[Math.min(stats.level, 20) - 1];
-  const xpBehind = character.levelMode === "xp" && character.xp < minimumXp && character.dmTable === null;
+  // Si un DM controla la XP, el personaje sube por experiencia aunque antes usara hitos.
+  const levelMode: LevelMode = character.dmTable ? "xp" : character.levelMode;
+  const xpBehind = levelMode === "xp" && character.xp < minimumXp && character.dmTable === null;
+
+  // En modo experiencia solo se sube de nivel cuando la XP alcanza.
+  const nextLevelXp = stats.level < 20 ? XP_THRESHOLDS[stats.level] : null;
+  const missingXp = nextLevelXp === null ? 0 : Math.max(0, nextLevelXp - character.xp);
+  const blockedByXp = levelMode === "xp" && stats.level < 20 && experience.levelFromXp <= stats.level;
 
   const gainValue = Number(gain);
   const validGain = gain.trim() !== "" && Number.isInteger(gainValue) && gainValue > 0;
@@ -44,7 +51,8 @@ export default function ProgressTab() {
         <label className="field">
           <span>Forma de subir de nivel</span>
           <select
-            value={character.levelMode}
+            value={levelMode}
+            disabled={character.dmTable !== null}
             onChange={(e) => void updateCharacter(character.id, { levelMode: e.target.value as LevelMode })}
           >
             {levelModeSchema.options.map((mode) => (
@@ -79,7 +87,11 @@ export default function ProgressTab() {
           </div>
         )}
 
-        {character.levelMode === "xp" && !xpBehind && (
+        {character.dmTable && (
+          <p className="hint">Mientras juegues en la mesa {character.dmTable.name}, subes de nivel con la XP que te da tu DM.</p>
+        )}
+
+        {levelMode === "xp" && !xpBehind && (
           <>
             <div className="xp-bar" aria-label="Progreso de experiencia">
               <div className="xp-bar-fill" style={{ width: `${Math.round(experience.progress * 100)}%` }} />
@@ -139,7 +151,7 @@ export default function ProgressTab() {
             <button
               type="button"
               className="button button-primary"
-              disabled={stats.level >= 20}
+              disabled={stats.level >= 20 || blockedByXp}
               onClick={() => setWizardOpen(true)}
             >
               Subir de nivel
@@ -148,6 +160,15 @@ export default function ProgressTab() {
         </div>
         {stats.level >= 20 && (
           <p className="hint">Nivel 20 es el máximo de las reglas. Si tu mesa usa más, ajústalo en Datos.</p>
+        )}
+        {blockedByXp && !wizardOpen && (
+          <p className="hint">
+            Para subir a nivel {stats.level + 1} necesitas {formatXp(nextLevelXp ?? 0)} XP (te faltan{" "}
+            {formatXp(missingXp)}).{" "}
+            {character.dmTable
+              ? "Tu DM te la dará en la mesa."
+              : 'Si tu mesa sube por hitos, cambia arriba "Forma de subir de nivel".'}
+          </p>
         )}
         {wizardOpen && <LevelUpWizard character={character} stats={stats} onDone={() => setWizardOpen(false)} />}
       </section>

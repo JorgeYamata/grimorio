@@ -1455,3 +1455,10 @@ button.button:disabled {
   margin: 0 0 0.75rem;
   padding-left: 1.2rem;
 }
+
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
