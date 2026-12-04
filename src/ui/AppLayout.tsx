@@ -20,6 +20,7 @@ export default function AppLayout() {
           <NavLink to="/" end>
             Personajes
           </NavLink>
+          <NavLink to="/mesas">Mesas</NavLink>
           <NavLink to="/catalogo">Catálogo</NavLink>
           <NavLink to="/ajustes">Ajustes</NavLink>
         </nav>

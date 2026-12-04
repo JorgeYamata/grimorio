@@ -16,7 +16,11 @@ interface Row {
 export function supabaseRemote(client: SupabaseClient, userId: string): Remote {
   return {
     async list(table) {
-      const { data, error } = await client.from(tableNames[table]).select("id, updated_at, data");
+      // Solo lo propio: el DM también puede VER personajes de sus jugadores, pero no deben copiarse como suyos.
+      const { data, error } = await client
+        .from(tableNames[table])
+        .select("id, updated_at, data")
+        .eq("owner", userId);
       if (error) throw new Error(`No se pudo leer de la nube: ${error.message}`);
       return (data as Row[]).map((row): RemoteRow => ({ id: row.id, updatedAt: row.updated_at, data: row.data }));
     },
@@ -28,7 +32,7 @@ export function supabaseRemote(client: SupabaseClient, userId: string): Remote {
     },
 
     async remove(table, ids) {
-      const { error } = await client.from(tableNames[table]).delete().in("id", ids);
+      const { error } = await client.from(tableNames[table]).delete().eq("owner", userId).in("id", ids);
       if (error) throw new Error(`No se pudo borrar en la nube: ${error.message}`);
     },
   };

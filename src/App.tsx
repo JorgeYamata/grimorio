@@ -6,6 +6,8 @@ import CharacterSheetPage from "./ui/pages/CharacterSheetPage";
 import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
 import SettingsPage from "./ui/pages/SettingsPage";
+import TablePage from "./ui/pages/tables/TablePage";
+import TablesPage from "./ui/pages/tables/TablesPage";
 import AttributesTab from "./ui/pages/sheet/AttributesTab";
 import CombatTab from "./ui/pages/sheet/CombatTab";
 import DetailsTab from "./ui/pages/sheet/DetailsTab";
@@ -36,6 +38,8 @@ export default function App() {
           <Route path="notas" element={<NotesTab />} />
         </Route>
 
+        <Route path="mesas" element={<TablesPage />} />
+        <Route path="mesa/:id" element={<TablePage />} />
         <Route path="catalogo" element={<CatalogPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Placeholder title="Página no encontrada" />} />

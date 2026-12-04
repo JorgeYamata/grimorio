@@ -185,6 +185,10 @@ a {
   background: var(--ed-2014);
 }
 
+.edition-mixed {
+  background: linear-gradient(90deg, var(--ed-2014), var(--ed-2024));
+}
+
 .edition-2024 {
   background: var(--ed-2024);
 }
@@ -1367,4 +1371,56 @@ button.button:disabled {
 
 .sync-error {
   color: #e08a8a;
+}
+
+/* ===== Etapa 11.2: mesas ===== */
+.invite-panel {
+  text-align: center;
+}
+
+.invite-panel .backup-actions {
+  justify-content: center;
+}
+
+.invite-code {
+  margin: 0.5rem 0;
+  font-family: "Cinzel", serif;
+  font-size: 2.5rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  color: var(--gold);
+}
+
+.invite-input {
+  font-size: 1.3rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.member-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.member-item {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.member-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.member-character p {
+  margin: 0.35rem 0;
+}
+
+.mini-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.25rem;
 }
