@@ -25,6 +25,7 @@ import EditableField from "../../components/EditableField";
 import { characterSubtitle, conditionLabels } from "../../labels";
 import AwardsPanel from "./AwardsPanel";
 import CloudGate from "./CloudGate";
+import TableRollsPanel from "./TableRollsPanel";
 
 export default function TablePage() {
   return (
@@ -209,6 +210,8 @@ function DmView({ details, characters, reload }: DmViewProps) {
         </p>
       </div>
 
+      <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
+
       <AwardsPanel tableId={table.id} members={members} characters={characters} onChange={reload} />
 
       <div className="panel form">
@@ -339,6 +342,13 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
         <p className="hint">Tu DM podrá ver la hoja del personaje que elijas (no puede cambiarla).</p>
         {message && <p className="level-up-banner">{message}</p>}
       </div>
+
+      <TableRollsPanel
+        tableId={table.id}
+        tableName={table.name}
+        isDm={false}
+        character={(myCharacters ?? []).find((character) => character.id === me?.character_id) ?? null}
+      />
 
       <div className="panel">
         <div className="section-header">

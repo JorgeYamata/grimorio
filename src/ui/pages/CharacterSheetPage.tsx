@@ -1,9 +1,11 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { useEffect } from "react";
 import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
 import { exportCharacter } from "../../db/backupRepository";
 import { duplicateCharacter, getCharacter, moveToTrash } from "../../db/characterRepository";
 import { backupFileName } from "../../models/backup";
 import type { Character } from "../../models/character";
+import { setDiceContext } from "../dice/diceStore";
 import { downloadJson } from "../download";
 import { characterSubtitle } from "../labels";
 
@@ -28,6 +30,12 @@ export default function CharacterSheetPage() {
     async () => (id ? ((await getCharacter(id)) ?? null) : null),
     [id],
   );
+
+  // Mientras ves esta hoja, los dados de la bandeja tiran como este personaje.
+  useEffect(() => {
+    setDiceContext({ character: character ?? null, table: null, secret: false });
+    return () => setDiceContext({ character: null });
+  }, [character]);
 
   async function handleDuplicate(target: Character) {
     const copy = await duplicateCharacter(target.id);

@@ -5,6 +5,7 @@ import { nextSkillLevel, setSkillLevel, toggleSaveProficiency } from "../../../m
 import { computeStats } from "../../../rules/characterStats";
 import { ABILITIES } from "../../../rules/core/skills";
 import AbilityBonusesPanel from "../../components/AbilityBonusesPanel";
+import RollButton from "../../dice/RollButton";
 import EditableField from "../../components/EditableField";
 import { abilityLabels, formatModifier, proficiencyLevelLabels, skillLabels } from "../../labels";
 
@@ -69,7 +70,12 @@ export default function AttributesTab() {
                   {save.proficient ? "●" : "○"}
                 </button>
                 <span className="prof-name">{abilityLabels[save.ability].long}</span>
-                <span className="prof-bonus">{formatModifier(save.bonus)}</span>
+                <RollButton
+                  className="prof-bonus"
+                  label={`Salvación de ${abilityLabels[save.ability].long}`}
+                  bonus={save.bonus}
+                  character={character}
+                />
               </li>
             ))}
           </ul>
@@ -95,7 +101,7 @@ export default function AttributesTab() {
                 <span className="prof-name">
                   {skillLabels[skill.skill]} <small className="muted">({abilityLabels[skill.ability].short})</small>
                 </span>
-                <span className="prof-bonus">{formatModifier(skill.bonus)}</span>
+                <RollButton className="prof-bonus" label={skillLabels[skill.skill]} bonus={skill.bonus} character={character} />
               </li>
             ))}
           </ul>

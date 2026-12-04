@@ -20,6 +20,7 @@ import {
 import { computeStats } from "../../../rules/characterStats";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import SpellCard from "../../components/SpellCard";
+import RollButton from "../../dice/RollButton";
 import { useSpellCatalog } from "../../hooks/useSpellCatalog";
 import { abilityLabels, formatModifier } from "../../labels";
 import { spellClassLabels } from "../../spellLabels";
@@ -209,6 +210,7 @@ export default function SpellbookTab() {
                 <div className="stat-box">
                   <span className="stat-label">Ataque de conjuro</span>
                   <span className="stat-value">{formatModifier(casterClass.attackBonus)}</span>
+                  <RollButton label="Ataque de conjuro" bonus={casterClass.attackBonus} character={character} />
                 </div>
               </div>
             </div>

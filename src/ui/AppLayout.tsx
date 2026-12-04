@@ -1,15 +1,31 @@
 import { useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
+import { listMyTables } from "../cloud/tablesApi";
+import DiceTray from "./dice/DiceTray";
+import { setRollContext } from "./dice/diceStore";
+import { startRollFeed } from "./dice/rollFeed";
 import UpdatePrompt from "./pwa/UpdatePrompt";
 import { useOnlineStatus } from "./pwa/connection";
 
 export default function AppLayout() {
   const online = useOnlineStatus();
-  const { received } = useCloudState();
+  const { received, userId } = useCloudState();
 
   // Arranca la sincronización con la nube (si está configurada y hay sesión iniciada).
   useEffect(() => startCloudSync(), []);
+
+  // Con sesión iniciada, escucha en vivo las tiradas de mis mesas.
+  useEffect(() => {
+    setRollContext(userId);
+    if (!userId) return;
+    listMyTables(userId)
+      .then(({ asDm, asPlayer }) =>
+        setRollContext(userId, new Map([...asDm, ...asPlayer].map((table) => [table.id, table.name]))),
+      )
+      .catch(() => undefined);
+    return startRollFeed(userId);
+  }, [userId]);
 
   return (
     <div className="app">
@@ -61,6 +77,8 @@ export default function AppLayout() {
           </div>
         </div>
       )}
+
+      <DiceTray />
 
       <UpdatePrompt />
     </div>

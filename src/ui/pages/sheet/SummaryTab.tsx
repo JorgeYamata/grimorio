@@ -4,6 +4,7 @@ import type { Character } from "../../../models/character";
 import { computeStats } from "../../../rules/characterStats";
 import { gainInspiration, spendInspiration } from "../../../rules/core/inspiration";
 import { ABILITIES } from "../../../rules/core/skills";
+import RollButton from "../../dice/RollButton";
 import { abilityLabels, formatModifier } from "../../labels";
 
 // Con un máximo pequeño se muestran estrellas (★ = disponible, ☆ = vacía); con uno grande, el número.
@@ -71,6 +72,7 @@ export default function SummaryTab() {
         <div className="stat-box">
           <span className="stat-label">Iniciativa</span>
           <span className="stat-value">{formatModifier(stats.initiative)}</span>
+          <RollButton label="Iniciativa" bonus={stats.initiative} character={character} />
         </div>
         <div className="stat-box">
           <span className="stat-label">Percepción pasiva</span>
@@ -89,6 +91,11 @@ export default function SummaryTab() {
             <span className="ability-name">{abilityLabels[ability].short}</span>
             <span className="ability-mod">{formatModifier(stats.modifiers[ability])}</span>
             <span className="ability-score">{stats.abilityScores[ability]}</span>
+            <RollButton
+              label={`Prueba de ${abilityLabels[ability].long}`}
+              bonus={stats.modifiers[ability]}
+              character={character}
+            />
           </div>
         ))}
       </div>
