@@ -39,7 +39,11 @@ const methodLabels: Record<GenerationMethod, string> = {
   manual: "A mano",
 };
 
-export default function AbilityGenerator({ priority, characterName, onChange }: AbilityGeneratorProps) {
+export default function AbilityGenerator({
+  priority,
+  characterName,
+  onChange,
+}: AbilityGeneratorProps) {
   const cloud = useCloudState();
   const online = useOnlineStatus() && cloud.userId !== null;
   const [method, setMethod] = useState<GenerationMethod>("roll");
@@ -47,7 +51,11 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
   const [assignment, setAssignment] = useState<Assignment | null>(null);
   const [pointBuy, setPointBuy] = useState<AbilityScores>(pointBuyStart);
   const [manual, setManual] = useState<Record<Ability, string>>(
-    () => Object.fromEntries(ABILITIES.map((ability) => [ability, "10"])) as Record<Ability, string>,
+    () =>
+      Object.fromEntries(ABILITIES.map((ability) => [ability, "10"])) as Record<
+        Ability,
+        string
+      >,
   );
   const [tables, setTables] = useState<GameTable[]>([]);
   const [tableId, setTableId] = useState("");
@@ -68,39 +76,73 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
     };
   }, [online, cloud.userId]);
 
-  const values = method === "roll" ? rolls.map((roll) => roll.total) : method === "standard" ? STANDARD_ARRAY : [];
+  const values =
+    method === "roll"
+      ? rolls.map((roll) => roll.total)
+      : method === "standard"
+        ? STANDARD_ARRAY
+        : [];
+  // Mientras no cambies nada a mano, se usa la sugerencia según la clase (y se actualiza si cambias de clase).
+  const effectiveAssignment: Assignment | null =
+    values.length === 6
+      ? (assignment ?? suggestAssignment(values, priority))
+      : null;
 
   // Calcula las puntuaciones finales y avisa al formulario.
   let scores: AbilityScores | null = null;
   if (method === "pointBuy") scores = pointBuy;
-  if ((method === "roll" || method === "standard") && assignment && values.length === 6 && assignmentComplete(assignment)) {
-    scores = applyAssignment(values, assignment);
+  if (
+    (method === "roll" || method === "standard") &&
+    effectiveAssignment &&
+    assignmentComplete(effectiveAssignment)
+  ) {
+    scores = applyAssignment(values, effectiveAssignment);
   }
   if (method === "manual") {
     const parsed = ABILITIES.map((ability) => Number(manual[ability]));
-    if (parsed.every((value) => Number.isInteger(value) && value >= 1 && value <= 30)) {
-      scores = Object.fromEntries(ABILITIES.map((ability, index) => [ability, parsed[index]])) as AbilityScores;
+    if (
+      parsed.every(
+        (value) => Number.isInteger(value) && value >= 1 && value <= 30,
+      )
+    ) {
+      scores = Object.fromEntries(
+        ABILITIES.map((ability, index) => [ability, parsed[index]]),
+      ) as AbilityScores;
     }
   }
-  const scoresKey = scores ? ABILITIES.map((ability) => scores![ability]).join(",") : "";
+  const scoresKey = scores
+    ? ABILITIES.map((ability) => scores![ability]).join(",")
+    : "";
   useEffect(() => {
-    onChange(scoresKey ? (Object.fromEntries(scoresKey.split(",").map((value, index) => [ABILITIES[index], Number(value)])) as AbilityScores) : null);
+    onChange(
+      scoresKey
+        ? (Object.fromEntries(
+            scoresKey
+              .split(",")
+              .map((value, index) => [ABILITIES[index], Number(value)]),
+          ) as AbilityScores)
+        : null,
+    );
   }, [scoresKey, onChange]);
 
   function chooseMethod(next: GenerationMethod) {
     setMethod(next);
     setError("");
-    setAssignment(next === "standard" ? suggestAssignment(STANDARD_ARRAY, priority) : null);
+    setAssignment(null);
     if (next !== "roll") setRolls([]);
   }
 
   async function handleRoll() {
     setError("");
-    if (rolls.length > 0 && !window.confirm("¿Tirar de nuevo? Se pierden los resultados actuales.")) return;
+    if (
+      rolls.length > 0 &&
+      !window.confirm("¿Tirar de nuevo? Se pierden los resultados actuales.")
+    )
+      return;
     if (!tableId) {
       const set = rollAbilitySet();
       setRolls(set);
-      setAssignment(suggestAssignment(set.map((roll) => roll.total), priority));
+      setAssignment(null);
       return;
     }
     // En una mesa: el servidor tira los 4d6 seis veces y todos lo ven.
@@ -120,9 +162,13 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
         set.push(scoreFromRolls(saved.result.terms[0].rolls));
       }
       setRolls(set);
-      setAssignment(suggestAssignment(set.map((roll) => roll.total), priority));
+      setAssignment(null);
     } catch (rollError) {
-      setError(rollError instanceof Error ? rollError.message : "No se pudo tirar en la mesa.");
+      setError(
+        rollError instanceof Error
+          ? rollError.message
+          : "No se pudo tirar en la mesa.",
+      );
     } finally {
       setRolling(false);
     }
@@ -132,7 +178,11 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
     <fieldset className="field ability-generator">
       <legend>Características</legend>
 
-      <div className="mode-toggle" role="group" aria-label="Forma de generar las características">
+      <div
+        className="mode-toggle"
+        role="group"
+        aria-label="Forma de generar las características"
+      >
         {(Object.keys(methodLabels) as GenerationMethod[]).map((option) => (
           <button
             key={option}
@@ -148,10 +198,16 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
 
       {method === "roll" && (
         <>
-          <p className="hint">Se tiran 4d6 seis veces; en cada tirada se quita el dado más bajo.</p>
+          <p className="hint">
+            Se tiran 4d6 seis veces; en cada tirada se quita el dado más bajo.
+          </p>
           <div className="spell-search">
             {tables.length > 0 && (
-              <select value={tableId} aria-label="Dónde tirar" onChange={(e) => setTableId(e.target.value)}>
+              <select
+                value={tableId}
+                aria-label="Dónde tirar"
+                onChange={(e) => setTableId(e.target.value)}
+              >
                 <option value="">Tirar aquí (solo yo)</option>
                 {tables.map((table) => (
                   <option key={table.id} value={table.id}>
@@ -160,8 +216,17 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
                 ))}
               </select>
             )}
-            <button type="button" className="button button-primary" disabled={rolling} onClick={() => void handleRoll()}>
-              {rolling ? "Tirando…" : rolls.length > 0 ? "Volver a tirar" : "🎲 Tirar características"}
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={rolling}
+              onClick={() => void handleRoll()}
+            >
+              {rolling
+                ? "Tirando…"
+                : rolls.length > 0
+                  ? "Volver a tirar"
+                  : "🎲 Tirar características"}
             </button>
           </div>
           {rolls.length > 0 && (
@@ -171,7 +236,12 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
                   <strong>{roll.total}</strong>
                   <span className="muted">
                     {roll.rolls.map((value, position) => (
-                      <span key={position} className={position === roll.dropped ? "dropped-die" : ""}>
+                      <span
+                        key={position}
+                        className={
+                          position === roll.dropped ? "dropped-die" : ""
+                        }
+                      >
                         {value}
                       </span>
                     ))}
@@ -183,36 +253,60 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
         </>
       )}
 
-      {method === "standard" && <p className="hint">Reparte 15, 14, 13, 12, 10 y 8 como quieras.</p>}
+      {method === "standard" && (
+        <p className="hint">Reparte 15, 14, 13, 12, 10 y 8 como quieras.</p>
+      )}
 
-      {(method === "roll" || method === "standard") && values.length === 6 && assignment && (
-        <div className="edit-grid">
-          {ABILITIES.map((ability) => (
-            <label key={ability} className="field">
-              <span>{abilityLabels[ability].long}</span>
-              <select
-                value={assignment[ability] ?? ""}
-                onChange={(e) => setAssignment(assignValue(assignment, ability, e.target.value === "" ? null : Number(e.target.value)))}
-              >
-                <option value="">—</option>
-                {values.map((value, index) => (
-                  <option key={index} value={index}>
-                    {value} ({formatModifier(abilityModifier(value))})
-                  </option>
-                ))}
-              </select>
-            </label>
-          ))}
-        </div>
+      {(method === "roll" || method === "standard") && effectiveAssignment && (
+        <>
+          <div className="edit-grid">
+            {ABILITIES.map((ability) => (
+              <label key={ability} className="field">
+                <span>{abilityLabels[ability].long}</span>
+                <select
+                  value={effectiveAssignment[ability] ?? ""}
+                  onChange={(e) =>
+                    setAssignment(
+                      assignValue(
+                        effectiveAssignment,
+                        ability,
+                        e.target.value === "" ? null : Number(e.target.value),
+                      ),
+                    )
+                  }
+                >
+                  <option value="">—</option>
+                  {values.map((value, index) => (
+                    <option key={index} value={index}>
+                      {value} ({formatModifier(abilityModifier(value))})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          {assignment && (
+            <button
+              type="button"
+              className="button small"
+              onClick={() => setAssignment(null)}
+            >
+              Usar el reparto sugerido para la clase
+            </button>
+          )}
+        </>
       )}
 
       {method === "pointBuy" && (
         <>
           <p className="hint">
-            Tienes {POINT_BUY_BUDGET} puntos. Cada característica va de 8 a 15; los valores altos cuestan más.{" "}
-            <strong>Te quedan {POINT_BUY_BUDGET - pointBuyCost(pointBuy)}.</strong>
+            Tienes {POINT_BUY_BUDGET} puntos. Cada característica va de 8 a 15;
+            los valores altos cuestan más.{" "}
+            <strong>
+              Te quedan {POINT_BUY_BUDGET - pointBuyCost(pointBuy)}.
+            </strong>
           </p>
-          <div className="edit-grid">
+          <div className="point-buy-grid">
             {ABILITIES.map((ability) => (
               <div key={ability} className="point-buy-row">
                 <span>{abilityLabels[ability].long}</span>
@@ -221,7 +315,12 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
                   className="button small"
                   aria-label={`Bajar ${abilityLabels[ability].long}`}
                   disabled={!canAdjustPointBuy(pointBuy, ability, -1)}
-                  onClick={() => setPointBuy({ ...pointBuy, [ability]: pointBuy[ability] - 1 })}
+                  onClick={() =>
+                    setPointBuy({
+                      ...pointBuy,
+                      [ability]: pointBuy[ability] - 1,
+                    })
+                  }
                 >
                   −
                 </button>
@@ -231,7 +330,12 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
                   className="button small"
                   aria-label={`Subir ${abilityLabels[ability].long}`}
                   disabled={!canAdjustPointBuy(pointBuy, ability, 1)}
-                  onClick={() => setPointBuy({ ...pointBuy, [ability]: pointBuy[ability] + 1 })}
+                  onClick={() =>
+                    setPointBuy({
+                      ...pointBuy,
+                      [ability]: pointBuy[ability] + 1,
+                    })
+                  }
                 >
                   +
                 </button>
@@ -251,7 +355,9 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
                 min={1}
                 max={30}
                 value={manual[ability]}
-                onChange={(e) => setManual({ ...manual, [ability]: e.target.value })}
+                onChange={(e) =>
+                  setManual({ ...manual, [ability]: e.target.value })
+                }
               />
             </label>
           ))}
@@ -262,8 +368,10 @@ export default function AbilityGenerator({ priority, characterName, onChange }: 
       {scores && (
         <p className="hint">
           Base:{" "}
-          {ABILITIES.map((ability) => `${abilityLabels[ability].short} ${scores![ability]}`).join(" · ")}. Los aumentos
-          de raza o trasfondo se suman aparte.
+          {ABILITIES.map(
+            (ability) => `${abilityLabels[ability].short} ${scores![ability]}`,
+          ).join(" · ")}
+          . Los aumentos de raza o trasfondo se suman aparte.
         </p>
       )}
     </fieldset>
