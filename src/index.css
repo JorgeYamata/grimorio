@@ -1809,3 +1809,18 @@ textarea:disabled {
   max-width: 26rem;
   margin-bottom: 0.75rem;
 }
+
+/* 12.3: lanzar conjuros */
+.cast-panel {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background: var(--bg-panel-hover);
+}
+.cast-panel p {
+  margin: 0 0 0.5rem;
+}
+.spell-effect-fields .edit-grid {
+  margin-top: 0.5rem;
+}

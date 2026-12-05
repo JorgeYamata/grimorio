@@ -19,6 +19,7 @@ function spell(overrides: Partial<Spell>): Spell {
     classes: ["wizard"],
     description: "",
     higherLevels: "",
+    effect: null,
     ...overrides,
   };
 }

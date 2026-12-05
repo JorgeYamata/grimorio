@@ -17,9 +17,10 @@ import {
   type SlotChoice,
   type SlotTotals,
 } from "../../../models/spellbook";
-import { computeStats } from "../../../rules/characterStats";
+import { computeStats, type CharacterStats } from "../../../rules/characterStats";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import SpellCard from "../../components/SpellCard";
+import SpellCastPanel from "../../components/SpellCastPanel";
 import RollButton from "../../dice/RollButton";
 import { useSpellCatalog } from "../../hooks/useSpellCatalog";
 import { abilityLabels, formatModifier } from "../../labels";
@@ -40,12 +41,19 @@ function slotOptions(spell: Spell, totals: SlotTotals, slotsUsed: number[], pact
 
   for (let level = spell.level; level <= 9; level++) {
     const remaining = (totals.slots[level - 1] ?? 0) - (slotsUsed[level - 1] ?? 0);
-    if (remaining > 0) options.push({ value: String(level), label: `Nivel ${level} (quedan ${remaining})` });
+    if (remaining > 0)
+      options.push({
+        value: String(level),
+        label: `Nivel ${level} (quedan ${remaining})`,
+      });
   }
 
   const pactRemaining = totals.pact.count - pactSlotsUsed;
   if (totals.pact.count > 0 && totals.pact.level >= spell.level && pactRemaining > 0) {
-    options.push({ value: "pact", label: `Pacto, nivel ${totals.pact.level} (quedan ${pactRemaining})` });
+    options.push({
+      value: "pact",
+      label: `Pacto, nivel ${totals.pact.level} (quedan ${pactRemaining})`,
+    });
   }
 
   return options;
@@ -55,61 +63,87 @@ interface SpellActionsProps {
   spell: Spell;
   status: SpellStatus;
   options: { value: string; label: string }[];
-  onCast: (choice: SlotChoice | null) => void;
+  character: Character;
+  stats: CharacterStats;
+  pactLevel: number;
+  onCast: (choice: SlotChoice | null) => boolean; // true si se pudo lanzar
   onStatus: (status: SpellStatus) => void;
   onRemove: () => void;
 }
 
-function SpellActions({ spell, status, options, onCast, onStatus, onRemove }: SpellActionsProps) {
+function SpellActions({
+  spell,
+  status,
+  options,
+  character,
+  stats,
+  pactLevel,
+  onCast,
+  onStatus,
+  onRemove,
+}: SpellActionsProps) {
   const [choice, setChoice] = useState("");
+  const [castLevel, setCastLevel] = useState<number | null>(null); // nivel al que se lanzó (0 = truco)
+  const effect = spell.effect ?? null;
   const selected = options.some((option) => option.value === choice) ? choice : (options[0]?.value ?? "");
   const canCast = spell.level === 0 || selected !== "";
 
   function cast() {
-    if (spell.level === 0) onCast(null);
-    else onCast(selected === "pact" ? "pact" : Number(selected));
+    const slot: SlotChoice | null = spell.level === 0 ? null : selected === "pact" ? "pact" : Number(selected);
+    if (!onCast(slot)) return;
+    setCastLevel(slot === null ? 0 : slot === "pact" ? pactLevel : slot);
   }
 
   return (
-    <div className="spell-actions">
-      <select
-        value={status}
-        aria-label="Estado del hechizo"
-        onChange={(event) => onStatus(event.target.value as SpellStatus)}
-      >
-        {spellStatusSchema.options.map((option) => (
-          <option key={option} value={option}>
-            {statusLabels[option]}
-          </option>
-        ))}
-      </select>
-
-      {spell.level > 0 && (
+    <>
+      <div className="spell-actions">
         <select
-          value={selected}
-          aria-label="Espacio para lanzar"
-          disabled={options.length === 0}
-          onChange={(event) => setChoice(event.target.value)}
+          value={status}
+          aria-label="Estado del hechizo"
+          onChange={(event) => onStatus(event.target.value as SpellStatus)}
         >
-          {options.length === 0 ? (
-            <option value="">Sin espacios disponibles</option>
-          ) : (
-            options.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))
-          )}
+          {spellStatusSchema.options.map((option) => (
+            <option key={option} value={option}>
+              {statusLabels[option]}
+            </option>
+          ))}
         </select>
-      )}
 
-      <button type="button" className="button small button-primary" disabled={!canCast} onClick={cast}>
-        Lanzar
-      </button>
-      <button type="button" className="button small button-danger" onClick={onRemove}>
-        Quitar
-      </button>
-    </div>
+        {spell.level > 0 && (
+          <select
+            value={selected}
+            aria-label="Espacio para lanzar"
+            disabled={options.length === 0}
+            onChange={(event) => setChoice(event.target.value)}
+          >
+            {options.length === 0 ? (
+              <option value="">Sin espacios disponibles</option>
+            ) : (
+              options.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))
+            )}
+          </select>
+        )}
+
+        <button type="button" className="button small button-primary" disabled={!canCast} onClick={cast}>
+          Lanzar
+        </button>
+        <button type="button" className="button small button-danger" onClick={onRemove}>
+          Quitar
+        </button>
+      </div>
+      {castLevel !== null &&
+        (effect ? (
+          <SpellCastPanel spell={spell} effect={effect} castLevel={castLevel} character={character} stats={stats} />
+        ) : (
+          <p className="hint cast-panel">
+            {castLevel === 0 ? "Truco lanzado." : `Lanzado a nivel ${castLevel}.`} Este hechizo no tiene tiradas.
+          </p>
+        ))}
+    </>
   );
 }
 
@@ -118,7 +152,10 @@ export default function SpellbookTab() {
   const catalog = useSpellCatalog();
   const stats = computeStats(character);
   const { spellcasting } = character;
-  const totals: SlotTotals = { slots: stats.spellcasting.slots, pact: stats.spellcasting.pact };
+  const totals: SlotTotals = {
+    slots: stats.spellcasting.slots,
+    pact: stats.spellcasting.pact,
+  };
 
   const [message, setMessage] = useState("");
   const [onlyPrepared, setOnlyPrepared] = useState(false);
@@ -128,26 +165,28 @@ export default function SpellbookTab() {
   const saveSpellcasting = (next: Spellcasting) => updateCharacter(character.id, { spellcasting: next });
 
   // Aplica un cambio; si las reglas lo impiden (p. ej. sin espacios), muestra el motivo.
-  function tryUpdate(change: () => Spellcasting) {
+  function tryUpdate(change: () => Spellcasting): boolean {
     try {
       const next = change();
       setMessage("");
       void saveSpellcasting(next);
+      return true;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo hacer el cambio.");
+      return false;
     }
   }
 
-  function handleCast(spell: Spell, choice: SlotChoice | null) {
+  function handleCast(spell: Spell, choice: SlotChoice | null): boolean {
     const current = spellcasting.concentration;
     if (spell.concentration && current && current !== spell.id) {
       const currentName = catalog.find(current)?.name ?? "otro hechizo";
       const confirmed = window.confirm(
         `Ya te concentras en ${currentName}. Si lanzas ${spell.name}, esa concentración termina. ¿Continuar?`,
       );
-      if (!confirmed) return;
+      if (!confirmed) return false;
     }
-    tryUpdate(() => castSpell(spellcasting, spell, choice, totals));
+    return tryUpdate(() => castSpell(spellcasting, spell, choice, totals));
   }
 
   function handleLongRest() {
@@ -193,9 +232,7 @@ export default function SpellbookTab() {
       <section className="panel">
         <h2>Lanzamiento de conjuros</h2>
         {stats.spellcasting.classes.length === 0 ? (
-          <p className="hint">
-            Elige el tipo de lanzador y la característica para conjuros en la pestaña Datos.
-          </p>
+          <p className="hint">Elige el tipo de lanzador y la característica para conjuros en la pestaña Datos.</p>
         ) : (
           stats.spellcasting.classes.map((casterClass) => (
             <div key={casterClass.classIndex} className="caster-info">
@@ -286,9 +323,7 @@ export default function SpellbookTab() {
                       aria-label={`${available ? "Gastar" : "Recuperar"} espacio de pacto`}
                       onClick={() =>
                         tryUpdate(() =>
-                          available
-                            ? spendPactSlot(spellcasting, totals.pact.count)
-                            : restorePactSlot(spellcasting),
+                          available ? spendPactSlot(spellcasting, totals.pact.count) : restorePactSlot(spellcasting),
                         )
                       }
                     />
@@ -316,11 +351,7 @@ export default function SpellbookTab() {
         <div className="section-header">
           <h2>Mis hechizos</h2>
           <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={onlyPrepared}
-              onChange={(event) => setOnlyPrepared(event.target.checked)}
-            />
+            <input type="checkbox" checked={onlyPrepared} onChange={(event) => setOnlyPrepared(event.target.checked)} />
             Solo preparados y trucos
           </label>
         </div>
@@ -340,6 +371,9 @@ export default function SpellbookTab() {
                       spell={spell}
                       status={entry.status}
                       options={slotOptions(spell, totals, spellcasting.slotsUsed, spellcasting.pactSlotsUsed)}
+                      character={character}
+                      stats={stats}
+                      pactLevel={totals.pact.level}
                       onCast={(choice) => handleCast(spell, choice)}
                       onStatus={(status) => tryUpdate(() => setSpellStatus(spellcasting, spell.id, status))}
                       onRemove={() => tryUpdate(() => removeSpell(spellcasting, spell.id))}

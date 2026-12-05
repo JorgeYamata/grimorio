@@ -37,6 +37,7 @@ const spell: Spell = {
   classes: ["wizard"],
   description: "",
   higherLevels: "",
+  effect: null,
 };
 
 const toText = (value: unknown) => JSON.stringify(value);

@@ -25,4 +25,14 @@ describe("hechizos del SRD incluidos", () => {
       }
     }
   });
+
+  it("los hechizos que hacen daño o curan traen sus tiradas", () => {
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd51:fireball")?.effect).toMatchObject({ resolution: "save", save: "dex", dice: "8d6" });
+    expect(find("srd51:cure-wounds")?.effect?.dice).toBe("1d8");
+    expect(find("srd521:cure-wounds")?.effect?.dice).toBe("2d8");
+    expect(find("srd51:spiritual-weapon")?.effect?.upcastEvery).toBe(2);
+    expect(find("srd521:spiritual-weapon")?.effect?.upcastEvery).toBe(1);
+    expect(find("srd51:light")?.effect).toBeNull();
+  });
 });

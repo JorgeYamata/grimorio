@@ -9,6 +9,7 @@ import {
   type SpellClass,
   type SpellSchool,
 } from "../../models/spell";
+import SpellEffectFields from "./SpellEffectFields";
 import { schoolLabels, spellClassLabels, spellLevelLabel } from "../spellLabels";
 
 type FormState = Omit<Spell, "id">;
@@ -37,6 +38,7 @@ function initialState(spell?: Spell): FormState {
       classes: [...spell.classes],
       description: spell.description,
       higherLevels: spell.higherLevels,
+      effect: spell.effect ?? null,
     };
   }
 
@@ -55,6 +57,7 @@ function initialState(spell?: Spell): FormState {
     classes: [],
     description: "",
     higherLevels: "",
+    effect: null,
   };
 }
 
@@ -241,11 +244,7 @@ export default function CustomSpellForm({ spell, onDone }: CustomSpellFormProps)
 
       <label className="field">
         <span>Descripción</span>
-        <textarea
-          rows={5}
-          value={form.description}
-          onChange={(event) => update({ description: event.target.value })}
-        />
+        <textarea rows={5} value={form.description} onChange={(event) => update({ description: event.target.value })} />
       </label>
 
       <label className="field">
@@ -256,6 +255,8 @@ export default function CustomSpellForm({ spell, onDone }: CustomSpellFormProps)
           onChange={(event) => update({ higherLevels: event.target.value })}
         />
       </label>
+
+      <SpellEffectFields level={form.level} effect={form.effect} onChange={(effect) => update({ effect })} />
 
       {errors.length > 0 && (
         <ul className="form-errors">
