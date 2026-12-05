@@ -10,15 +10,18 @@ import {
   type InventoryItem,
   type ItemCategory,
 } from "../../../models/character";
+import { findWeapon, weaponsFor } from "../../../content/srd/weapons";
 import {
   adjustQuantity,
   createInventoryItem,
+  createWeaponItem,
   removeItem,
   spendCharge,
   toggleEquipped,
   updateItem,
 } from "../../../models/inventory";
 import { computeStats } from "../../../rules/characterStats";
+import { defaultWeaponProficiency } from "../../../rules/core/attacks";
 import { currencyInGold } from "../../../rules/core/equipment";
 import EditableField from "../../components/EditableField";
 import ItemEditor from "../../components/ItemEditor";
@@ -33,6 +36,7 @@ export default function InventoryTab() {
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState<ItemCategory>("gear");
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [weaponId, setWeaponId] = useState("");
 
   const saveInventory = (inventory: InventoryItem[]) => updateCharacter(character.id, { inventory });
 
@@ -42,6 +46,15 @@ export default function InventoryTab() {
     void saveInventory([...character.inventory, item]);
     setNewName("");
     setEditingId(item.id); // abre el editor para completar peso, valor, etc.
+  }
+
+  // Arma del catálogo SRD: trae daño, propiedades, peso y precio; la competencia se calcula por clase.
+  function handleAddWeapon() {
+    const definition = findWeapon(character.edition, weaponId);
+    if (!definition) return;
+    const item = createWeaponItem(definition, defaultWeaponProficiency(definition.martial, character.classes));
+    void saveInventory([...character.inventory, item]);
+    setWeaponId("");
   }
 
   function handleDelete(item: InventoryItem) {
@@ -150,6 +163,34 @@ export default function InventoryTab() {
             Agregar
           </button>
         </form>
+
+        <div className="add-item">
+          <select value={weaponId} aria-label="Arma del catálogo" onChange={(e) => setWeaponId(e.target.value)}>
+            <option value="">Agregar un arma del catálogo…</option>
+            <optgroup label="Sencillas">
+              {weaponsFor(character.edition)
+                .filter((weapon) => !weapon.martial)
+                .map((weapon) => (
+                  <option key={weapon.id} value={weapon.id}>
+                    {weapon.name} · {weapon.damage}
+                  </option>
+                ))}
+            </optgroup>
+            <optgroup label="Marciales">
+              {weaponsFor(character.edition)
+                .filter((weapon) => weapon.martial)
+                .map((weapon) => (
+                  <option key={weapon.id} value={weapon.id}>
+                    {weapon.name} · {weapon.damage}
+                  </option>
+                ))}
+            </optgroup>
+          </select>
+          <button type="button" className="button" disabled={!weaponId} onClick={handleAddWeapon}>
+            Agregar arma
+          </button>
+        </div>
+        <p className="hint">Las armas aparecen en la pestaña Combate con su ataque y su daño listos para tirar.</p>
 
         {character.inventory.length === 0 ? (
           <p className="muted">Tu inventario está vacío.</p>

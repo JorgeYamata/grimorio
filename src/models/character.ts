@@ -45,6 +45,39 @@ export const itemCategorySchema = z.enum([
 
 export const armorTypeSchema = z.enum(["light", "medium", "heavy"]);
 
+export const damageTypeSchema = z.enum([
+  "bludgeoning",
+  "piercing",
+  "slashing",
+  "acid",
+  "cold",
+  "fire",
+  "force",
+  "lightning",
+  "necrotic",
+  "poison",
+  "psychic",
+  "radiant",
+  "thunder",
+]);
+export type DamageType = z.infer<typeof damageTypeSchema>;
+
+// Datos de un arma para calcular su ataque y su daño.
+export const weaponSchema = z.object({
+  kind: z.enum(["melee", "ranged"]), // cuerpo a cuerpo o a distancia
+  martial: z.boolean(), // marcial (true) o sencilla (false)
+  damage: z.string().trim().min(1, "Escribe el daño, por ejemplo 1d8"), // dados de daño, p. ej. "1d8"
+  damageType: damageTypeSchema,
+  versatile: z.string().trim().nullable().default(null), // daño a dos manos, p. ej. "1d10"
+  finesse: z.boolean().default(false), // sutil: puede usar Fuerza o Destreza
+  thrown: z.boolean().default(false), // arrojadiza
+  range: z.string().default(""), // alcance a distancia, p. ej. "80/320"
+  attackBonus: z.number().int().default(0), // arma mágica +1, +2…
+  damageBonus: z.number().int().default(0),
+  proficient: z.boolean().default(true), // ¿el personaje es competente con esta arma?
+});
+export type Weapon = z.infer<typeof weaponSchema>;
+
 // off = sin regla de carga · capacity = capacidad máxima (FUE × 15)
 // variant = regla opcional de estorbo por niveles (FUE × 5 y FUE × 10)
 export const encumbranceRuleSchema = z.enum(["off", "capacity", "variant"]);
@@ -173,6 +206,8 @@ export const inventoryItemSchema = z.object({
     .nullable(),
   // Suma a la CA si está equipado: escudos (+2), armaduras mágicas (+1), anillos de protección…
   acBonus: z.number().int("Debe ser un número entero"),
+  // Solo para armas. null = no es arma (o es un arma sin datos de ataque).
+  weapon: weaponSchema.nullable().default(null),
 });
 
 const spellcastingSchema = z.object({

@@ -5,6 +5,7 @@ import {
   type ArmorType,
   type Character,
   type Currency,
+  type DamageType,
   type EncumbranceRule,
   type FeatCategory,
   type FeatEffect,
@@ -169,3 +170,19 @@ export function describeEffect(effect: FeatEffect): string {
   const condition = effect.condition === "armored" ? " (con armadura)" : "";
   return `${effectTargetLabels[effect.target]} ${amount || "+0"}${unit}${condition}`;
 }
+
+export const damageTypeLabels: Record<DamageType, string> = {
+  bludgeoning: "contundente",
+  piercing: "perforante",
+  slashing: "cortante",
+  acid: "ácido",
+  cold: "frío",
+  fire: "fuego",
+  force: "fuerza",
+  lightning: "relámpago",
+  necrotic: "necrótico",
+  poison: "veneno",
+  psychic: "psíquico",
+  radiant: "radiante",
+  thunder: "trueno",
+};

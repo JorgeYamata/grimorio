@@ -1,11 +1,16 @@
 import {
   armorTypeSchema,
+  damageTypeSchema,
   itemCategorySchema,
   type ArmorType,
+  type DamageType,
   type InventoryItem,
   type ItemCategory,
+  type Weapon,
 } from "../../models/character";
-import { armorTypeLabels, itemCategoryLabels } from "../labels";
+import { defaultWeapon } from "../../models/inventory";
+import { parseFormula } from "../../rules/dice";
+import { armorTypeLabels, damageTypeLabels, itemCategoryLabels } from "../labels";
 import EditableField from "./EditableField";
 
 interface ItemEditorProps {
@@ -16,6 +21,8 @@ interface ItemEditorProps {
 export default function ItemEditor({ item, onSave }: ItemEditorProps) {
   const armor = item.armor;
   const charges = item.charges;
+  const weapon = item.weapon;
+  const saveWeapon = (changes: Partial<Weapon>) => (weapon ? onSave({ weapon: { ...weapon, ...changes } }) : Promise.resolve());
 
   // Al cambiar de categoría se ajustan los datos que dependen de ella:
   // "Armadura" crea datos de armadura, "Escudo" pone +2 si no tenía bonificador,
@@ -25,6 +32,7 @@ export default function ItemEditor({ item, onSave }: ItemEditorProps) {
       category,
       armor: category === "armor" ? (armor ?? { type: "light", baseAc: 11, stealthDisadvantage: false }) : null,
       acBonus: category === "shield" && item.acBonus === 0 ? 2 : item.acBonus,
+      weapon: category === "weapon" ? (weapon ?? defaultWeapon()) : null,
       equipped: false,
     });
   }
@@ -107,6 +115,8 @@ export default function ItemEditor({ item, onSave }: ItemEditorProps) {
         </div>
       )}
 
+      {weapon && <WeaponFields weapon={weapon} onSave={saveWeapon} />}
+
       <div className="checkbox-row">
         <label className="checkbox">
           <input
@@ -157,6 +167,82 @@ export default function ItemEditor({ item, onSave }: ItemEditorProps) {
         value={item.description}
         onSave={(v) => onSave({ description: v })}
       />
+    </div>
+  );
+}
+// Datos de ataque y daño de un arma.
+function WeaponFields({ weapon, onSave }: { weapon: Weapon; onSave: (changes: Partial<Weapon>) => Promise<unknown> }) {
+  // Valida los dados antes de guardar: si no se entienden, se avisa y no se guarda.
+  const saveDice = async (field: "damage" | "versatile", text: string) => {
+    const clean = text.trim();
+    if (field === "versatile" && clean === "") return onSave({ versatile: null });
+    parseFormula(clean); // lanza un error con mensaje claro
+    return onSave({ [field]: clean });
+  };
+
+  return (
+    <div className="weapon-fields">
+      <h3>Datos del arma</h3>
+      <div className="edit-grid">
+        <label className="field">
+          <span>Tipo</span>
+          <select value={weapon.kind} onChange={(e) => void onSave({ kind: e.target.value as Weapon["kind"] })}>
+            <option value="melee">Cuerpo a cuerpo</option>
+            <option value="ranged">A distancia</option>
+          </select>
+        </label>
+        <label className="field">
+          <span>Categoría</span>
+          <select value={weapon.martial ? "martial" : "simple"} onChange={(e) => void onSave({ martial: e.target.value === "martial" })}>
+            <option value="simple">Sencilla</option>
+            <option value="martial">Marcial</option>
+          </select>
+        </label>
+        <EditableField label="Daño (dados)" value={weapon.damage} placeholder="1d8" onSave={(v) => saveDice("damage", v)} />
+        <label className="field">
+          <span>Tipo de daño</span>
+          <select value={weapon.damageType} onChange={(e) => void onSave({ damageType: e.target.value as DamageType })}>
+            {damageTypeSchema.options.map((type) => (
+              <option key={type} value={type}>
+                {damageTypeLabels[type]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <EditableField
+          label="A dos manos (versátil)"
+          value={weapon.versatile ?? ""}
+          placeholder="Ej. 1d10 (vacío si no es versátil)"
+          onSave={(v) => saveDice("versatile", v)}
+        />
+        <EditableField label="Alcance" value={weapon.range} placeholder="Ej. 80/320" onSave={(v) => onSave({ range: v })} />
+        <EditableField
+          label="Bonificador mágico al ataque"
+          kind="number"
+          value={weapon.attackBonus}
+          onSave={(v) => onSave({ attackBonus: Number(v) })}
+        />
+        <EditableField
+          label="Bonificador al daño"
+          kind="number"
+          value={weapon.damageBonus}
+          onSave={(v) => onSave({ damageBonus: Number(v) })}
+        />
+      </div>
+      <div className="checkbox-row">
+        <label className="checkbox">
+          <input type="checkbox" checked={weapon.proficient} onChange={(e) => void onSave({ proficient: e.target.checked })} />
+          Soy competente con esta arma
+        </label>
+        <label className="checkbox">
+          <input type="checkbox" checked={weapon.finesse} onChange={(e) => void onSave({ finesse: e.target.checked })} />
+          Sutil (usa FUE o DES)
+        </label>
+        <label className="checkbox">
+          <input type="checkbox" checked={weapon.thrown} onChange={(e) => void onSave({ thrown: e.target.checked })} />
+          Arrojadiza
+        </label>
+      </div>
     </div>
   );
 }

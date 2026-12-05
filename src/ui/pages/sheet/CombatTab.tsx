@@ -8,6 +8,7 @@ import { computeStats } from "../../../rules/characterStats";
 import { applyDamage, applyHealing, setHpMax } from "../../../rules/core/hitPoints";
 import { averageHitDieRoll, DIE_KEYS, spendHitDie, type DieKey } from "../../../rules/core/hitDice";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
+import AttacksPanel from "../../components/AttacksPanel";
 import EditableField from "../../components/EditableField";
 import { conditionLabels, formatModifier } from "../../labels";
 
@@ -150,6 +151,8 @@ export default function CombatTab() {
           </button>
         </div>
       </section>
+
+      <AttacksPanel character={character} stats={stats} />
 
       <section className="panel">
         <h2>Dados de golpe</h2>

@@ -1760,3 +1760,46 @@ textarea:disabled {
   text-align: center;
   font-size: 1.2rem;
 }
+
+/* ===== Etapa 12.2: ataques ===== */
+.weapon-fields {
+  margin: 0.75rem 0;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.weapon-fields h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.attack-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.attack-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.attack-name p {
+  margin: 0.15rem 0 0;
+}
+
+.attack-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.attack-actions .roll-button {
+  margin-top: 0;
+}

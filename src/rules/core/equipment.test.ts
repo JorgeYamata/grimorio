@@ -17,6 +17,7 @@ function item(overrides: Partial<InventoryItem> = {}): InventoryItem {
     charges: null,
     armor: null,
     acBonus: 0,
+    weapon: null,
     ...overrides,
   };
 }

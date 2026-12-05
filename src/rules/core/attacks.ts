@@ -1,0 +1,81 @@
+import type { Ability, CharacterClass, InventoryItem, Weapon } from "../../models/character";
+import { parseFormula } from "../dice";
+
+// Clases competentes con todas las armas marciales (las demás, solo con las sencillas
+// y algunas marciales concretas: márcalas a mano en el arma).
+const MARTIAL_CLASSES = new Set(["barbarian", "fighter", "paladin", "ranger"]);
+
+export function defaultWeaponProficiency(martial: boolean, classes: Pick<CharacterClass, "classId">[]): boolean {
+  if (!martial) return true;
+  return classes.some((characterClass) => characterClass.classId !== null && MARTIAL_CLASSES.has(characterClass.classId));
+}
+
+// Fuerza para cuerpo a cuerpo, Destreza a distancia; las armas sutiles usan la mejor de las dos.
+// Las arrojadizas cuerpo a cuerpo (daga, jabalina) usan la de cuerpo a cuerpo.
+export function weaponAbility(weapon: Pick<Weapon, "kind" | "finesse">, modifiers: Record<Ability, number>): Ability {
+  if (weapon.finesse) return modifiers.dex > modifiers.str ? "dex" : "str";
+  return weapon.kind === "ranged" ? "dex" : "str";
+}
+
+// "1d8" + 3 → "1d8+3"; con bonificador negativo, "1d8-1".
+export function withBonus(dice: string, bonus: number): string {
+  const clean = dice.replace(/\s+/g, "");
+  if (bonus === 0) return clean;
+  return bonus > 0 ? `${clean}+${bonus}` : `${clean}${bonus}`;
+}
+
+// Golpe crítico: se tiran el doble de dados, el modificador no se duplica.
+export function criticalFormula(formula: string): string {
+  const parsed = parseFormula(formula);
+  const dice = parsed.terms.map((term, index) => {
+    const part = `${term.count * 2}d${term.sides}`;
+    if (index === 0) return term.sign < 0 ? `-${part}` : part;
+    return term.sign < 0 ? `-${part}` : `+${part}`;
+  });
+  return withBonus(dice.join(""), parsed.modifier);
+}
+
+export interface WeaponAttack {
+  ability: Ability;
+  attackBonus: number;
+  damage: string; // fórmula a una mano, p. ej. "1d8+3"
+  versatileDamage: string | null; // a dos manos
+  valid: boolean; // false si los dados de daño no se entienden
+}
+
+export function weaponAttack(
+  weapon: Weapon,
+  modifiers: Record<Ability, number>,
+  proficiencyBonus: number,
+): WeaponAttack {
+  const ability = weaponAbility(weapon, modifiers);
+  const abilityMod = modifiers[ability];
+  const attackBonus = abilityMod + (weapon.proficient ? proficiencyBonus : 0) + weapon.attackBonus;
+  const damageMod = abilityMod + weapon.damageBonus;
+  let valid = true;
+  try {
+    parseFormula(weapon.damage);
+    if (weapon.versatile) parseFormula(weapon.versatile);
+  } catch {
+    valid = false;
+  }
+  return {
+    ability,
+    attackBonus,
+    damage: withBonus(weapon.damage, damageMod),
+    versatileDamage: weapon.versatile ? withBonus(weapon.versatile, damageMod) : null,
+    valid,
+  };
+}
+
+// Golpe desarmado: ataque con Fuerza + competencia; daño 1 + Fuerza (mínimo 1 en total).
+export function unarmedStrike(modifiers: Record<Ability, number>, proficiencyBonus: number) {
+  return { attackBonus: modifiers.str + proficiencyBonus, damage: Math.max(1, 1 + modifiers.str) };
+}
+
+// Armas del inventario que se pueden usar para atacar: primero las equipadas.
+export function attackableWeapons(inventory: InventoryItem[]): (InventoryItem & { weapon: Weapon })[] {
+  return inventory
+    .filter((item): item is InventoryItem & { weapon: Weapon } => item.weapon !== null && item.quantity > 0)
+    .sort((a, b) => Number(b.equipped) - Number(a.equipped));
+}

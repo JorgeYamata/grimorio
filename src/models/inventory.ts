@@ -1,4 +1,5 @@
-import type { InventoryItem, ItemCategory } from "./character";
+import type { WeaponDefinition } from "../content/srd/weapons";
+import type { InventoryItem, ItemCategory, Weapon } from "./character";
 
 type ItemChanges = Partial<Omit<InventoryItem, "id">>;
 
@@ -18,6 +19,47 @@ export function createInventoryItem(name: string, category: ItemCategory): Inven
     charges: null,
     armor: category === "armor" ? { type: "light", baseAc: 11, stealthDisadvantage: false } : null,
     acBonus: category === "shield" ? 2 : 0,
+    weapon: category === "weapon" ? defaultWeapon() : null,
+  };
+}
+
+// Datos de arma para un arma escrita a mano (se pueden cambiar después).
+export function defaultWeapon(): Weapon {
+  return {
+    kind: "melee",
+    martial: false,
+    damage: "1d6",
+    damageType: "slashing",
+    versatile: null,
+    finesse: false,
+    thrown: false,
+    range: "",
+    attackBonus: 0,
+    damageBonus: 0,
+    proficient: true,
+  };
+}
+
+// Un arma del catálogo, lista para el inventario.
+export function createWeaponItem(definition: WeaponDefinition, proficient: boolean): InventoryItem {
+  return {
+    ...createInventoryItem(definition.name, "weapon"),
+    weight: definition.weight,
+    value: definition.cost,
+    properties: definition.properties,
+    weapon: {
+      kind: definition.kind,
+      martial: definition.martial,
+      damage: definition.damage,
+      damageType: definition.damageType,
+      versatile: definition.versatile,
+      finesse: definition.finesse,
+      thrown: definition.thrown,
+      range: definition.range,
+      attackBonus: 0,
+      damageBonus: 0,
+      proficient,
+    },
   };
 }
 
