@@ -11,6 +11,7 @@ import {
   type FeatInstance,
 } from "../../../models/character";
 import { addFeat, featFromDefinition, removeFeat } from "../../../models/traits";
+import ClassFeaturesPanel from "../../components/ClassFeaturesPanel";
 import { describeEffect, effectTargetLabels, featCategoryLabels } from "../../labels";
 
 export default function FeatsTab() {
@@ -36,8 +37,10 @@ export default function FeatsTab() {
 
   return (
     <div className="feats">
+      <ClassFeaturesPanel character={character} />
+
       <section className="panel">
-        <h2>Dotes y rasgos</h2>
+        <h2>Dotes y otros rasgos</h2>
         {character.feats.length === 0 ? (
           <p className="muted">Sin dotes todavía. En 2024, tu trasfondo te da una dote de origen.</p>
         ) : (

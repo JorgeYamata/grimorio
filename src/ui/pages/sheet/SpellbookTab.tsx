@@ -191,13 +191,13 @@ export default function SpellbookTab() {
 
   function handleLongRest() {
     const confirmed = window.confirm(
-      "¿Descanso largo? Recuperas tus PG y todos los espacios de conjuro, y termina la concentración.",
+      "¿Descanso largo? Recuperas tus PG, todos los espacios de conjuro y los recursos de clase, y termina la concentración.",
     );
     if (confirmed) void updateCharacter(character.id, longRestChanges(character));
   }
 
   function handleShortRest() {
-    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto.")) {
+    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto y los recursos de clase que vuelven con descanso corto.")) {
       void updateCharacter(character.id, shortRestChanges(character));
     }
   }

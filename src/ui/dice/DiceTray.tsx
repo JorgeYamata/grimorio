@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { useCloudState } from "../../cloud/cloudSync";
 import { rollModeLabels, type ShownRoll } from "../../models/tableRoll";
 import { criticalKind, describeBreakdown, type RollMode } from "../../rules/dice";
@@ -18,6 +18,24 @@ export default function DiceTray() {
   const { character, table, secret } = dice.context;
   const sharedIn = table ?? (online ? (character?.dmTable ?? null) : null);
 
+  // Con la bandeja abierta, en pantallas anchas la página se angosta para no quedar tapada (ver index.css).
+  useEffect(() => {
+    document.body.classList.toggle("dice-open", dice.open);
+    return () => document.body.classList.remove("dice-open");
+  }, [dice.open]);
+
+  // En el teléfono la bandeja es una hoja inferior: se cierra deslizándola hacia abajo desde su encabezado.
+  const touchStart = useRef<number | null>(null);
+  const onTouchStart = (event: TouchEvent) => {
+    touchStart.current = event.touches[0]?.clientY ?? null;
+  };
+  const onTouchEnd = (event: TouchEvent) => {
+    const start = touchStart.current;
+    touchStart.current = null;
+    const end = event.changedTouches[0]?.clientY;
+    if (start !== null && end !== undefined && end - start > 60) closeTray();
+  };
+
   const rollNow = (text: string, label = "") =>
     void roll({ formula: text, label, character, table, secret: table ? secret : false, online });
 
@@ -31,7 +49,8 @@ export default function DiceTray() {
 
       {dice.open && (
         <aside className="dice-tray" aria-label="Dados">
-          <div className="dice-tray-header">
+          <div className="dice-tray-header" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+            <span className="dice-grip" aria-hidden="true" />
             <strong>Dados</strong>
             <button type="button" className="button small" onClick={closeTray} aria-label="Cerrar dados">
               ✕
@@ -65,7 +84,13 @@ export default function DiceTray() {
 
           <div className="quick-dice">
             {QUICK_DICE.map((sides) => (
-              <button key={sides} type="button" className="button" disabled={dice.busy} onClick={() => rollNow(`1d${sides}`)}>
+              <button
+                key={sides}
+                type="button"
+                className="button"
+                disabled={dice.busy}
+                onClick={() => rollNow(`1d${sides}`)}
+              >
                 d{sides}
               </button>
             ))}
@@ -161,6 +186,7 @@ function RollDisplay({ roll: shown, compact = false }: { roll: ShownRoll; compac
 }
 
 function randomFace(shown: ShownRoll): number {
-  const max = shown.result.terms.reduce((sum, term) => sum + term.kept.length * term.sides, 0) + Math.abs(shown.result.modifier);
+  const max =
+    shown.result.terms.reduce((sum, term) => sum + term.kept.length * term.sides, 0) + Math.abs(shown.result.modifier);
   return 1 + Math.floor(Math.random() * Math.max(2, max));
 }

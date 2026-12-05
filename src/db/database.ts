@@ -1,7 +1,7 @@
 import Dexie, { type EntityTable, type Transaction } from "dexie";
-import type { Character } from "../models/character";
+import { characterSchema, type Character } from "../models/character";
 import { upgradeToCurrent } from "../models/migrations";
-import type { Spell } from "../models/spell";
+import { spellSchema, type Spell } from "../models/spell";
 
 // Base de datos local del navegador (IndexedDB) llamada "grimorio".
 // Qué se borró para siempre en este dispositivo y todavía hay que borrar de la nube.
@@ -59,6 +59,27 @@ db.version(7).stores({
 db.version(8)
   .stores({ characters: "id, updatedAt", spells: "id, edition", tombstones: "key, table", meta: "key" })
   .upgrade(migrateAll);
+
+// Versión 9: rellena los campos nuevos que tienen valor por defecto (datos de armas, regla de críticos,
+// recursos de clase, tiradas de hechizos) en personajes y hechizos guardados antes de existir.
+db.version(9)
+  .stores({ characters: "id, updatedAt", spells: "id, edition", tombstones: "key, table", meta: "key" })
+  .upgrade(async (transaction) => {
+    await transaction
+      .table("characters")
+      .toCollection()
+      .modify((character) => {
+        const result = characterSchema.safeParse(upgradeToCurrent(character));
+        if (result.success) Object.assign(character, result.data);
+      });
+    await transaction
+      .table("spells")
+      .toCollection()
+      .modify((spell) => {
+        const result = spellSchema.safeParse(spell);
+        if (result.success) Object.assign(spell, result.data);
+      });
+  });
 
 export async function addTombstone(table: SyncedTable, id: string): Promise<void> {
   await db.tombstones.put({ key: `${table}:${id}`, table, id, deletedAt: new Date().toISOString() });

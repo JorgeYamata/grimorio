@@ -259,6 +259,8 @@ export const characterSchema = z.object({
   currency: z.object({ cp: coins, sp: coins, ep: coins, gp: coins, pp: coins }),
   spellcasting: spellcastingSchema,
   inspiration: z.number().int().min(0, "La inspiración no puede ser negativa"),
+  // Usos gastados de recursos de clase (Furia, Oleada de acción…). Clave "clase:recurso"; lo que no está = 0.
+  resourcesUsed: z.record(z.string(), z.number().int().min(0)).default({}),
   houseRules: z.object({
     encumbrance: encumbranceRuleSchema,
     maxInspiration: z.number().int().min(1, "El máximo de inspiración debe ser al menos 1"),
@@ -359,6 +361,7 @@ export function defaultCharacterData(): Pick<
   | "currency"
   | "spellcasting"
   | "inspiration"
+  | "resourcesUsed"
   | "houseRules"
   | "notes"
 > {
@@ -377,6 +380,7 @@ export function defaultCharacterData(): Pick<
     currency: defaultCurrency(),
     spellcasting: defaultSpellcasting(),
     inspiration: 0,
+    resourcesUsed: {},
     houseRules: defaultHouseRules(),
     notes: { appearance: "", backstory: "", personal: "" },
   };

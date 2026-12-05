@@ -5,6 +5,7 @@ import { updateCharacter } from "../../db/characterRepository";
 import type { Ability, Character } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
 import { multiclassRequirement } from "../../rules/core/effects";
+import { featuresAtLevel } from "../../rules/core/classFeatures";
 import { averageHitDieRoll } from "../../rules/core/hitDice";
 import {
   applyLevelUp,
@@ -50,6 +51,9 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
   const hitDie = existing?.hitDie ?? definition?.hitDie ?? 8;
   const features = levelUpFeatures(definition, newClassLevel, character.edition);
   const needsImprovement = features.abilityImprovement || features.epicBoon;
+  const newClassFeatures = featuresAtLevel(definition?.id ?? null, character.edition, newClassLevel).filter(
+    (feature) => !feature.subclass,
+  );
 
   const conModifier = stats.modifiers.con;
   const average = averageHitDieRoll(hitDie);
@@ -172,6 +176,18 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
             {warning}
           </p>
         ))}
+        {newClassFeatures.length > 0 && (
+          <div className="hint">
+            <strong>Rasgos nuevos en el nivel {newClassLevel}:</strong>
+            <ul className="new-features">
+              {newClassFeatures.map((feature) => (
+                <li key={feature.name}>
+                  <strong>{feature.name}:</strong> {feature.summary}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         {target.kind === "new" && (
           <p className="hint">
             Al entrar a una clase nueva no obtienes sus salvaciones. Las demás competencias de multiclase agrégalas a

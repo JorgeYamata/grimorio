@@ -9,6 +9,7 @@ import { applyDamage, applyHealing, setHpMax } from "../../../rules/core/hitPoin
 import { averageHitDieRoll, DIE_KEYS, spendHitDie, type DieKey } from "../../../rules/core/hitDice";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import AttacksPanel from "../../components/AttacksPanel";
+import ClassResourcesPanel from "../../components/ClassResourcesPanel";
 import EditableField from "../../components/EditableField";
 import { conditionLabels, formatModifier } from "../../labels";
 
@@ -62,13 +63,13 @@ export default function CombatTab() {
 
   function handleLongRest() {
     const confirmed = window.confirm(
-      "¿Descanso largo? Recuperas todos los PG, espacios de conjuro y dados de golpe (la mitad en 2014), se quitan los temporales, termina la concentración y baja un nivel de agotamiento.",
+      "¿Descanso largo? Recuperas todos los PG, espacios de conjuro, recursos de clase y dados de golpe (la mitad en 2014), se quitan los temporales, termina la concentración y baja un nivel de agotamiento.",
     );
     if (confirmed) void updateCharacter(character.id, longRestChanges(character));
   }
 
   function handleShortRest() {
-    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto.")) {
+    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto y los recursos de clase que vuelven con descanso corto.")) {
       void updateCharacter(character.id, shortRestChanges(character));
     }
   }
@@ -153,6 +154,7 @@ export default function CombatTab() {
       </section>
 
       <AttacksPanel character={character} stats={stats} />
+      <ClassResourcesPanel character={character} stats={stats} />
 
       <section className="panel">
         <h2>Dados de golpe</h2>

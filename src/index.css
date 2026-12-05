@@ -1824,3 +1824,122 @@ textarea:disabled {
 .spell-effect-fields .edit-grid {
   margin-top: 0.5rem;
 }
+
+/* Bandeja de dados: hoja inferior en el teléfono, columna fija a la derecha en pantallas anchas */
+.dice-grip {
+  display: none;
+}
+
+@media (max-width: 1199px) {
+  .dice-tray {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    max-height: 65vh;
+    border-width: 1px 0 0;
+    border-radius: var(--radius) var(--radius) 0 0;
+    box-sizing: border-box;
+  }
+  .dice-tray-header {
+    position: relative;
+    padding-top: 0.6rem;
+    touch-action: none;
+  }
+  .dice-grip {
+    display: block;
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2.5rem;
+    height: 0.3rem;
+    margin-left: -1.25rem;
+    border-radius: 1rem;
+    background: var(--gold-soft);
+  }
+}
+
+@media (min-width: 1200px) {
+  .dice-tray {
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 22rem;
+    max-height: none;
+    border-width: 0 0 0 1px;
+    border-radius: 0;
+    box-shadow: none;
+    box-sizing: border-box;
+  }
+  body.dice-open .app {
+    padding-right: 22rem;
+  }
+}
+
+/* 12.4: rasgos y recursos de clase */
+.class-features + .class-features {
+  margin-top: 1rem;
+}
+.class-features h3 {
+  margin: 0 0 0.5rem;
+  color: var(--gold);
+}
+.resource-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.resource-item {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.resource-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+.resource-head .slot-boxes {
+  flex: 0 1 auto;
+}
+.resource-head .slot-box {
+  cursor: default;
+}
+.resource-count {
+  font-size: 1.2rem;
+  color: var(--gold);
+}
+.resource-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.5rem;
+}
+.resource-spend {
+  display: inline-flex;
+  gap: 0.4rem;
+}
+.resource-spend input {
+  width: 5rem;
+}
+.resource-last {
+  margin-top: 0.4rem;
+}
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--gold);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.resource-item p {
+  margin: 0;
+}
+.new-features {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+}
