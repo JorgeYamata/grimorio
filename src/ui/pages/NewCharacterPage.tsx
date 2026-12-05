@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import {
   backgroundsFor,
@@ -11,6 +11,8 @@ import {
 import { createCharacter } from "../../db/characterRepository";
 import { newCharacterInputSchema, type Edition } from "../../models/character";
 import { startingData } from "../../rules/core/startingCharacter";
+import type { AbilityScores } from "../../rules/core/abilityGeneration";
+import AbilityGenerator from "../components/AbilityGenerator";
 import { abilityLabels, formatModifier, skillLabels } from "../labels";
 
 const CUSTOM = "__custom"; // opción "Otra (escribir)"
@@ -27,6 +29,8 @@ export default function NewCharacterPage() {
   const [backgroundChoice, setBackgroundChoice] = useState("");
   const [customBackground, setCustomBackground] = useState("");
   const [alignment, setAlignment] = useState("");
+  const [abilityScores, setAbilityScores] = useState<AbilityScores | null>(null);
+  const handleScores = useCallback((scores: AbilityScores | null) => setAbilityScores(scores), []);
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -49,10 +53,15 @@ export default function NewCharacterPage() {
     species,
     backgroundName: backgroundChoice === CUSTOM ? customBackground : "",
     background,
+    abilityScores: abilityScores ?? undefined,
   };
   const preview = startingData(choices);
 
   async function handleSubmit() {
+    if (!abilityScores) {
+      setErrors(["Completa las características (o elige \"A mano\" para dejarlas en 10)."]);
+      return;
+    }
     const extras = startingData(choices);
     const input = {
       edition,
@@ -175,6 +184,12 @@ export default function NewCharacterPage() {
           <span>Alineamiento</span>
           <input value={alignment} onChange={(e) => setAlignment(e.target.value)} placeholder="Ej. Neutral bueno" />
         </label>
+
+        <AbilityGenerator
+          priority={classDefinition?.primaryAbilities.abilities ?? []}
+          characterName={name}
+          onChange={handleScores}
+        />
 
         {(classDefinition || species || background) && (
           <div className="panel starting-preview">

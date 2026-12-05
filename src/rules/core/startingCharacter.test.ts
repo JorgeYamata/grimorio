@@ -52,6 +52,22 @@ describe("startingData", () => {
     expect(data.proficiencies.skills.map((skill) => skill.id)).toEqual(["sleightOfHand", "stealth"]);
   });
 
+  it("usa las puntuaciones elegidas: los PG iniciales cuentan la CON tirada más la de la raza", () => {
+    const data = startingData(
+      {
+        className: "",
+        classDefinition: findClass("2014", "fighter"),
+        speciesName: "",
+        species: findSpecies("srd51:hill-dwarf"),
+        backgroundName: "",
+        abilityScores: { str: 15, dex: 12, con: 14, int: 8, wis: 13, cha: 10 },
+      },
+      newId,
+    );
+    expect(data.abilityScores.str).toBe(15);
+    expect(data.combat.hpMax).toBe(13); // d10 + CON 16 (14 + 2 de enano) = +3
+  });
+
   it("acepta clase, especie y trasfondo escritos a mano", () => {
     const data = startingData(
       { className: "Artífice", speciesName: "Kenku", backgroundName: "Marinero" },

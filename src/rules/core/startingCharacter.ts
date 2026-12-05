@@ -5,6 +5,7 @@ import type { SpeciesDefinition } from "../../content/srd/species";
 import { defaultCombat, type Character } from "../../models/character";
 import { featFromDefinition } from "../../models/traits";
 import { abilityModifier } from "./abilities";
+import type { AbilityScores } from "./abilityGeneration";
 
 export interface StartingChoices {
   className: string; // nombre escrito a mano si no se eligió del catálogo
@@ -13,11 +14,13 @@ export interface StartingChoices {
   species?: SpeciesDefinition;
   backgroundName: string;
   background?: BackgroundDefinition;
+  abilityScores?: AbilityScores; // puntuaciones base elegidas al crear (si no, todas en 10)
 }
 
 export type StartingData = Pick<
   Character,
   | "classes"
+  | "abilityScores"
   | "species"
   | "speciesId"
   | "background"
@@ -41,14 +44,16 @@ export function startingData(choices: StartingChoices, newId: () => string = () 
     source: `Raza: ${species?.name}`,
   }));
 
-  // Las puntuaciones base empiezan en 10; la CON final incluye los aumentos de la raza.
+  // Puntuaciones base elegidas (o 10 en todas); la CON final incluye los aumentos de la raza.
+  const abilityScores: AbilityScores = choices.abilityScores ?? { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   const conBonus = abilityBonuses.filter((bonus) => bonus.ability === "con").reduce((sum, bonus) => sum + bonus.value, 0);
   const hitDie = classDefinition?.hitDie ?? 8;
-  const hpMax = Math.max(1, hitDie + abilityModifier(10 + conBonus));
+  const hpMax = Math.max(1, hitDie + abilityModifier(abilityScores.con + conBonus));
 
   const originFeat = findFeat(background?.originFeatId);
 
   return {
+    abilityScores,
     classes: [
       {
         name: classDefinition?.name ?? choices.className,
