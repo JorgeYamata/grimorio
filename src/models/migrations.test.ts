@@ -74,7 +74,7 @@ describe("migraciones", () => {
     expect(migrated.schemaVersion).toBe(CURRENT_SCHEMA_VERSION);
     expect(migrated.combat.acMisc).toBe(1);
     expect(migrated.currency.gp).toBe(150);
-    expect(migrated.houseRules).toEqual({ encumbrance: "variant", maxInspiration: 1 });
+    expect(migrated.houseRules).toEqual({ encumbrance: "variant", maxInspiration: 1, critical: "double" });
     expect(migrated.classes[0]).toMatchObject({ name: "Clérigo", casterType: "none", spellAbility: null });
     expect(migrated.spellcasting.slotsUsed).toHaveLength(9);
     expect(migrated.inspiration).toBe(0);

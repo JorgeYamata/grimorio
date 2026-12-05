@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Weapon } from "../../models/character";
+import { parseFormula } from "../dice";
 import { attackableWeapons, criticalFormula, defaultWeaponProficiency, unarmedStrike, weaponAbility, weaponAttack, withBonus } from "./attacks";
 
 const mods = (str: number, dex: number) => ({ str, dex, con: 0, int: 0, wis: 0, cha: 0 });
@@ -48,6 +49,18 @@ describe("ataques con armas", () => {
   it("el crítico duplica los dados, no el modificador", () => {
     expect(criticalFormula("1d8+3")).toBe("2d8+3");
     expect(criticalFormula("2d6+1d4-1")).toBe("4d6+2d4-1");
+  });
+
+  it("con la regla de máximo + dado, un juego de dados va al máximo y otro se tira", () => {
+    expect(criticalFormula("1d8+3", "maxPlusRoll")).toBe("8+1d8+3");
+    expect(criticalFormula("1d6", "maxPlusRoll")).toBe("6+1d6");
+    expect(criticalFormula("2d6+1d4-1", "maxPlusRoll")).toBe("16+2d6+1d4-1");
+  });
+
+  it("la fórmula de máximo + dado se puede tirar y nunca baja del máximo", () => {
+    const parsed = parseFormula(criticalFormula("1d8+3", "maxPlusRoll"));
+    expect(parsed.modifier).toBe(11);
+    expect(parsed.terms).toEqual([{ count: 1, sides: 8, sign: 1 }]);
   });
 
   it("marca si los dados de daño no se entienden", () => {

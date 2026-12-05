@@ -116,6 +116,14 @@ export default function ItemEditor({ item, onSave }: ItemEditorProps) {
       )}
 
       {weapon && <WeaponFields weapon={weapon} onSave={saveWeapon} />}
+      {!weapon && item.category === "weapon" && (
+        <p className="hint">
+          Esta arma no tiene datos de ataque (se creó antes de que existieran).{" "}
+          <button type="button" className="button small" onClick={() => void onSave({ weapon: defaultWeapon() })}>
+            Agregar datos de ataque
+          </button>
+        </p>
+      )}
 
       <div className="checkbox-row">
         <label className="checkbox">

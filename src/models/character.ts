@@ -82,6 +82,9 @@ export type Weapon = z.infer<typeof weaponSchema>;
 // variant = regla opcional de estorbo por niveles (FUE × 5 y FUE × 10)
 export const encumbranceRuleSchema = z.enum(["off", "capacity", "variant"]);
 
+// Golpes críticos: double = el doble de dados (manual) · maxPlusRoll = un dado al máximo + uno tirado (regla de casa).
+export const criticalRuleSchema = z.enum(["double", "maxPlusRoll"]);
+
 // Tipo de lanzador de conjuros de una clase:
 // full = completo · half = medio (paladín, explorador) · third = un tercio (caballero arcano, embaucador arcano)
 // pact = magia de pacto (brujo) · none = no lanza conjuros
@@ -259,6 +262,7 @@ export const characterSchema = z.object({
   houseRules: z.object({
     encumbrance: encumbranceRuleSchema,
     maxInspiration: z.number().int().min(1, "El máximo de inspiración debe ser al menos 1"),
+    critical: criticalRuleSchema.default("double"),
   }),
   notes: z.object({
     appearance: z.string().default(""),
@@ -272,6 +276,7 @@ export const characterSchema = z.object({
 
 export type Edition = z.infer<typeof editionSchema>;
 export type Ability = z.infer<typeof abilitySchema>;
+export type CriticalRule = z.infer<typeof criticalRuleSchema>;
 export type SkillId = z.infer<typeof skillIdSchema>;
 export type ProficiencyLevel = z.infer<typeof proficiencyLevelSchema>;
 export type ItemCategory = z.infer<typeof itemCategorySchema>;
@@ -333,7 +338,7 @@ export function defaultSpellcasting(): Character["spellcasting"] {
 }
 
 export function defaultHouseRules(): Character["houseRules"] {
-  return { encumbrance: "off", maxInspiration: 1 };
+  return { encumbrance: "off", maxInspiration: 1, critical: "double" };
 }
 
 // Valores iniciales de todo lo que no se pide al crear el personaje.

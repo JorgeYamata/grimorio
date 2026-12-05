@@ -1803,3 +1803,9 @@ textarea:disabled {
 .attack-actions .roll-button {
   margin-top: 0;
 }
+
+/* 12.2b: regla de críticos */
+.critical-rule {
+  max-width: 26rem;
+  margin-bottom: 0.75rem;
+}

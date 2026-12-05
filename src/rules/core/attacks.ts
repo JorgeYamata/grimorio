@@ -1,4 +1,4 @@
-import type { Ability, CharacterClass, InventoryItem, Weapon } from "../../models/character";
+import type { Ability, CharacterClass, CriticalRule, InventoryItem, Weapon } from "../../models/character";
 import { parseFormula } from "../dice";
 
 // Clases competentes con todas las armas marciales (las demás, solo con las sencillas
@@ -24,15 +24,20 @@ export function withBonus(dice: string, bonus: number): string {
   return bonus > 0 ? `${clean}+${bonus}` : `${clean}${bonus}`;
 }
 
-// Golpe crítico: se tiran el doble de dados, el modificador no se duplica.
-export function criticalFormula(formula: string): string {
+// Golpe crítico. El modificador nunca se duplica.
+// double (manual): se tiran el doble de dados → "1d8+3" pasa a "2d8+3".
+// maxPlusRoll (regla de casa): un dado al máximo más uno tirado → "1d8+3" pasa a "8+1d8+3".
+export function criticalFormula(formula: string, rule: CriticalRule = "double"): string {
   const parsed = parseFormula(formula);
   const dice = parsed.terms.map((term, index) => {
-    const part = `${term.count * 2}d${term.sides}`;
+    const part = `${rule === "double" ? term.count * 2 : term.count}d${term.sides}`;
     if (index === 0) return term.sign < 0 ? `-${part}` : part;
     return term.sign < 0 ? `-${part}` : `+${part}`;
   });
-  return withBonus(dice.join(""), parsed.modifier);
+  const rolled = withBonus(dice.join(""), parsed.modifier);
+  if (rule === "double") return rolled;
+  const maximum = parsed.terms.reduce((sum, term) => sum + term.sign * term.count * term.sides, 0);
+  return `${maximum}${rolled.startsWith("-") ? "" : "+"}${rolled}`;
 }
 
 export interface WeaponAttack {

@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router";
 import { useCloudState } from "../../cloud/cloudSync";
-import type { Character } from "../../models/character";
+import { updateCharacter } from "../../db/characterRepository";
+import type { Character, CriticalRule } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
 import { attackableWeapons, criticalFormula, unarmedStrike, weaponAttack } from "../../rules/core/attacks";
 import { d20Formula } from "../../rules/dice";
@@ -20,13 +21,26 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
   const online = useOnlineStatus() && cloud.userId !== null;
   const [twoHanded, setTwoHanded] = useState<Record<string, boolean>>({});
   const weapons = attackableWeapons(character.inventory);
+  // Armas guardadas antes de la 12.2 (sin datos de ataque) para avisar cómo completarlas.
+  const withoutData = character.inventory.filter((item) => item.category === "weapon" && item.weapon === null);
   const unarmed = unarmedStrike(stats.modifiers, stats.proficiencyBonus);
 
+  const critical = character.houseRules.critical;
   const rollThis = (formula: string, label: string) => void roll({ formula, label, character, online });
+  const saveCritical = (rule: CriticalRule) =>
+    void updateCharacter(character.id, { houseRules: { ...character.houseRules, critical: rule } });
 
   return (
     <section className="panel">
       <h2>Ataques</h2>
+
+      <label className="field critical-rule">
+        <span>Golpes críticos</span>
+        <select value={critical} onChange={(e) => saveCritical(e.target.value as CriticalRule)}>
+          <option value="double">Doble de dados (reglas del manual)</option>
+          <option value="maxPlusRoll">Un dado al máximo + uno tirado (regla de casa)</option>
+        </select>
+      </label>
 
       <ul className="attack-list">
         {weapons.map((item) => {
@@ -34,6 +48,8 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
           const useTwoHands = Boolean(twoHanded[item.id] && attack.versatileDamage);
           const damage = useTwoHands ? attack.versatileDamage! : attack.damage;
           const damageLabel = `${item.name} (${damageTypeLabels[item.weapon.damageType]})`;
+          const criticalDamage = criticalFormula(damage, critical);
+          const abilityMod = stats.modifiers[attack.ability];
           return (
             <li key={item.id} className="attack-item">
               <div className="attack-name">
@@ -44,6 +60,11 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   {item.weapon.proficient ? " + competencia" : " (sin competencia)"}
                   {item.weapon.range && ` · alcance ${item.weapon.range}`}
                   {item.weapon.attackBonus !== 0 && ` · arma ${formatModifier(item.weapon.attackBonus)}`}
+                </p>
+                <p className="hint">
+                  Daño: {useTwoHands ? item.weapon.versatile : item.weapon.damage} + {abilityLabels[attack.ability].short} (
+                  {formatModifier(abilityMod)})
+                  {item.weapon.damageBonus !== 0 && ` + arma (${formatModifier(item.weapon.damageBonus)})`}
                 </p>
               </div>
 
@@ -62,9 +83,9 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   <button
                     type="button"
                     className="roll-button"
-                    onClick={() => rollThis(criticalFormula(damage), `Crítico de ${damageLabel}`)}
+                    onClick={() => rollThis(criticalDamage, `Crítico de ${damageLabel}`)}
                   >
-                    💥 Crítico {criticalFormula(damage)}
+                    💥 Crítico {criticalDamage}
                   </button>
                   {attack.versatileDamage && (
                     <label className="checkbox">
@@ -87,7 +108,9 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         <li className="attack-item">
           <div className="attack-name">
             <strong>Golpe desarmado</strong>
-            <p className="hint">FUE + competencia · daño fijo</p>
+            <p className="hint">
+              FUE + competencia · daño fijo: 1 + FUE ({formatModifier(stats.modifiers.str)}), mínimo 1
+            </p>
           </div>
           <div className="attack-actions">
             <button
@@ -101,6 +124,13 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
           </div>
         </li>
       </ul>
+
+      {withoutData.length > 0 && (
+        <p className="hint">
+          {withoutData.map((item) => item.name).join(", ")}: les faltan datos de ataque. Ábrelas en{" "}
+          <Link to="../inventario">Inventario</Link> → Editar → "Agregar datos de ataque".
+        </p>
+      )}
 
       {weapons.length === 0 && (
         <p className="hint">
