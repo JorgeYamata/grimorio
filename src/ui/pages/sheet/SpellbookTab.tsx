@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useOutletContext } from "react-router";
 import { emptySpellFilters, filterSpells } from "../../../content/spellFilters";
 import { updateCharacter } from "../../../db/characterRepository";
@@ -21,6 +21,7 @@ import { computeStats, type CharacterStats } from "../../../rules/characterStats
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import SpellCard from "../../components/SpellCard";
 import SpellCastPanel from "../../components/SpellCastPanel";
+import SlotRecoveryPanel from "../../components/SlotRecoveryPanel";
 import RollButton from "../../dice/RollButton";
 import { useSpellCatalog } from "../../hooks/useSpellCatalog";
 import { abilityLabels, formatModifier } from "../../labels";
@@ -35,6 +36,9 @@ const statusLabels: Record<SpellStatus, string> = {
 };
 
 // Opciones de espacio para lanzar un hechizo: niveles iguales o mayores con espacios libres, y el pacto.
+// Segundos para deshacer un espacio gastado por error.
+const UNDO_MS = 15000;
+
 function slotOptions(spell: Spell, totals: SlotTotals, slotsUsed: number[], pactSlotsUsed: number) {
   const options: { value: string; label: string }[] = [];
   if (spell.level === 0) return options;
@@ -161,6 +165,14 @@ export default function SpellbookTab() {
   const [onlyPrepared, setOnlyPrepared] = useState(false);
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState<SpellClass | "all">("all");
+  // Último espacio gastado: se puede deshacer durante unos segundos (los espacios solo vuelven con descanso).
+  const [lastSpend, setLastSpend] = useState<{ slot: number | "pact"; text: string } | null>(null);
+
+  useEffect(() => {
+    if (!lastSpend) return;
+    const timer = window.setTimeout(() => setLastSpend(null), UNDO_MS);
+    return () => window.clearTimeout(timer);
+  }, [lastSpend]);
 
   const saveSpellcasting = (next: Spellcasting) => updateCharacter(character.id, { spellcasting: next });
 
@@ -186,7 +198,31 @@ export default function SpellbookTab() {
       );
       if (!confirmed) return false;
     }
-    return tryUpdate(() => castSpell(spellcasting, spell, choice, totals));
+    const cast = tryUpdate(() => castSpell(spellcasting, spell, choice, totals));
+    if (cast && choice !== null && spell.level > 0) {
+      const where = choice === "pact" ? "un espacio de pacto" : `un espacio de nivel ${choice}`;
+      setLastSpend({ slot: choice, text: `Lanzaste ${spell.name} con ${where}` });
+    }
+    return cast;
+  }
+
+  function spendByHand(slot: number | "pact", total: number) {
+    const spent = tryUpdate(() =>
+      slot === "pact" ? spendPactSlot(spellcasting, total) : spendSlot(spellcasting, slot, total),
+    );
+    if (spent) {
+      setLastSpend({
+        slot,
+        text: slot === "pact" ? "Gastaste un espacio de pacto" : `Gastaste un espacio de nivel ${slot}`,
+      });
+    }
+  }
+
+  function undoSpend() {
+    if (!lastSpend) return;
+    const { slot } = lastSpend;
+    tryUpdate(() => (slot === "pact" ? restorePactSlot(spellcasting) : restoreSlot(spellcasting, slot)));
+    setLastSpend(null);
   }
 
   function handleLongRest() {
@@ -197,7 +233,11 @@ export default function SpellbookTab() {
   }
 
   function handleShortRest() {
-    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto y los recursos de clase que vuelven con descanso corto.")) {
+    if (
+      window.confirm(
+        "¿Descanso corto? Recuperas los espacios de pacto y los recursos de clase que vuelven con descanso corto.",
+      )
+    ) {
       void updateCharacter(character.id, shortRestChanges(character));
     }
   }
@@ -275,7 +315,10 @@ export default function SpellbookTab() {
       {hasSlots && (
         <section className="panel">
           <h2>Espacios de conjuro</h2>
-          <p className="hint">◆ disponible · ◇ gastado. Toca un espacio para gastarlo o recuperarlo.</p>
+          <p className="hint">
+            ◆ disponible · ◇ gastado. Toca un espacio disponible para gastarlo. Solo vuelven con los descansos o con
+            rasgos como Recuperación arcana.
+          </p>
 
           {totals.slots.map((total, index) => {
             if (total === 0) return null;
@@ -285,22 +328,19 @@ export default function SpellbookTab() {
               <div key={level} className="slot-row">
                 <span>Nivel {level}</span>
                 <div className="slot-boxes">
-                  {Array.from({ length: total }, (_, box) => {
-                    const available = box < remaining;
-                    return (
+                  {Array.from({ length: total }, (_, box) =>
+                    box < remaining ? (
                       <button
                         key={box}
                         type="button"
-                        className={`slot-box ${available ? "available" : ""}`}
-                        aria-label={`${available ? "Gastar" : "Recuperar"} espacio de nivel ${level}`}
-                        onClick={() =>
-                          tryUpdate(() =>
-                            available ? spendSlot(spellcasting, level, total) : restoreSlot(spellcasting, level),
-                          )
-                        }
+                        className="slot-box available"
+                        aria-label={`Gastar espacio de nivel ${level}`}
+                        onClick={() => spendByHand(level, total)}
                       />
-                    );
-                  })}
+                    ) : (
+                      <span key={box} className="slot-box spent" aria-label={`Espacio de nivel ${level} gastado`} />
+                    ),
+                  )}
                 </div>
                 <span className="muted">
                   {remaining} / {total}
@@ -313,28 +353,36 @@ export default function SpellbookTab() {
             <div className="slot-row">
               <span>Pacto (nivel {totals.pact.level})</span>
               <div className="slot-boxes">
-                {Array.from({ length: totals.pact.count }, (_, box) => {
-                  const available = box < pactRemaining;
-                  return (
+                {Array.from({ length: totals.pact.count }, (_, box) =>
+                  box < pactRemaining ? (
                     <button
                       key={box}
                       type="button"
-                      className={`slot-box ${available ? "available" : ""}`}
-                      aria-label={`${available ? "Gastar" : "Recuperar"} espacio de pacto`}
-                      onClick={() =>
-                        tryUpdate(() =>
-                          available ? spendPactSlot(spellcasting, totals.pact.count) : restorePactSlot(spellcasting),
-                        )
-                      }
+                      className="slot-box available"
+                      aria-label="Gastar espacio de pacto"
+                      onClick={() => spendByHand("pact", totals.pact.count)}
                     />
-                  );
-                })}
+                  ) : (
+                    <span key={box} className="slot-box spent" aria-label="Espacio de pacto gastado" />
+                  ),
+                )}
               </div>
               <span className="muted">
                 {Math.max(0, pactRemaining)} / {totals.pact.count}
               </span>
             </div>
           )}
+
+          {lastSpend && (
+            <p className="hint">
+              {lastSpend.text}.{" "}
+              <button type="button" className="link-button" onClick={undoSpend}>
+                Deshacer
+              </button>
+            </p>
+          )}
+
+          <SlotRecoveryPanel character={character} stats={stats} totals={totals} />
 
           <div className="rest-buttons">
             <button type="button" className="button small" onClick={handleShortRest}>

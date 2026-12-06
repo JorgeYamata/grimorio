@@ -1943,3 +1943,34 @@ textarea:disabled {
   margin: 0.3rem 0 0;
   padding-left: 1.2rem;
 }
+
+/* Espacios: solo se recuperan con descanso o rasgos */
+.slot-box.spent {
+  cursor: default;
+}
+.slot-recovery {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+.slot-recovery h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+  color: var(--gold);
+}
+.slot-recovery-item + .slot-recovery-item {
+  margin-top: 0.75rem;
+}
+.slot-recovery-item p {
+  margin: 0.2rem 0;
+}
+.slot-recovery-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+.slot-recovery-row .field.compact {
+  width: 5.5rem;
+}
