@@ -73,6 +73,7 @@ interface SpellActionsProps {
   onCast: (choice: SlotChoice | null) => boolean; // true si se pudo lanzar
   onStatus: (status: SpellStatus) => void;
   onRemove: () => void;
+  onUndo?: () => void; // presente mientras se pueda deshacer el último lanzamiento de este hechizo
 }
 
 function SpellActions({
@@ -85,6 +86,7 @@ function SpellActions({
   onCast,
   onStatus,
   onRemove,
+  onUndo,
 }: SpellActionsProps) {
   const [choice, setChoice] = useState("");
   const [castLevel, setCastLevel] = useState<number | null>(null); // nivel al que se lanzó (0 = truco)
@@ -139,6 +141,21 @@ function SpellActions({
           Quitar
         </button>
       </div>
+      {castLevel !== null && onUndo && spell.level > 0 && (
+        <p className="hint cast-undo">
+          ¿Lo lanzaste por error?{" "}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => {
+              onUndo();
+              setCastLevel(null);
+            }}
+          >
+            Deshacer y devolver el espacio
+          </button>
+        </p>
+      )}
       {castLevel !== null &&
         (effect ? (
           <SpellCastPanel spell={spell} effect={effect} castLevel={castLevel} character={character} stats={stats} />
@@ -166,7 +183,12 @@ export default function SpellbookTab() {
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState<SpellClass | "all">("all");
   // Último espacio gastado: se puede deshacer durante unos segundos (los espacios solo vuelven con descanso).
-  const [lastSpend, setLastSpend] = useState<{ slot: number | "pact"; text: string } | null>(null);
+  const [lastSpend, setLastSpend] = useState<{
+    slot: number | "pact";
+    text: string;
+    spellId?: string; // si se gastó al lanzar un hechizo
+    concentration?: string | null; // concentración que había antes de lanzarlo
+  } | null>(null);
 
   useEffect(() => {
     if (!lastSpend) return;
@@ -201,7 +223,12 @@ export default function SpellbookTab() {
     const cast = tryUpdate(() => castSpell(spellcasting, spell, choice, totals));
     if (cast && choice !== null && spell.level > 0) {
       const where = choice === "pact" ? "un espacio de pacto" : `un espacio de nivel ${choice}`;
-      setLastSpend({ slot: choice, text: `Lanzaste ${spell.name} con ${where}` });
+      setLastSpend({
+        slot: choice,
+        text: `Lanzaste ${spell.name} con ${where}`,
+        spellId: spell.id,
+        concentration: spellcasting.concentration,
+      });
     }
     return cast;
   }
@@ -220,8 +247,12 @@ export default function SpellbookTab() {
 
   function undoSpend() {
     if (!lastSpend) return;
-    const { slot } = lastSpend;
-    tryUpdate(() => (slot === "pact" ? restorePactSlot(spellcasting) : restoreSlot(spellcasting, slot)));
+    const { slot, spellId, concentration } = lastSpend;
+    tryUpdate(() => {
+      const restored = slot === "pact" ? restorePactSlot(spellcasting) : restoreSlot(spellcasting, slot);
+      // Deshacer un lanzamiento también deshace la concentración que inició.
+      return spellId !== undefined ? setConcentration(restored, concentration ?? null) : restored;
+    });
     setLastSpend(null);
   }
 
@@ -425,6 +456,7 @@ export default function SpellbookTab() {
                       onCast={(choice) => handleCast(spell, choice)}
                       onStatus={(status) => tryUpdate(() => setSpellStatus(spellcasting, spell.id, status))}
                       onRemove={() => tryUpdate(() => removeSpell(spellcasting, spell.id))}
+                      onUndo={lastSpend?.spellId === spell.id ? undoSpend : undefined}
                     />
                   }
                 />

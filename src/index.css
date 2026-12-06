@@ -1974,3 +1974,6 @@ textarea:disabled {
 .slot-recovery-row .field.compact {
   width: 5.5rem;
 }
+.cast-undo {
+  margin: 0.5rem 0 0;
+}
