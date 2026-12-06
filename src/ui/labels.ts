@@ -120,9 +120,7 @@ export function formatClasses(character: Pick<Character, "classes">): string {
 
 // "Elfa · Maga (Evocación) · Nivel 5" — se usa en la lista y en la hoja.
 export function characterSubtitle(character: Pick<Character, "species" | "classes">): string {
-  return [character.species, formatClasses(character), `Nivel ${totalLevel(character)}`]
-    .filter(Boolean)
-    .join(" · ");
+  return [character.species, formatClasses(character), `Nivel ${totalLevel(character)}`].filter(Boolean).join(" · ");
 }
 
 export function formatModifier(value: number): string {
@@ -145,6 +143,8 @@ export const effectTargetLabels: Record<FeatEffect["target"], string> = {
   ac: "CA",
   initiative: "Iniciativa",
   speed: "Velocidad",
+  hp: "PG máximos",
+  hpPerLevel: "PG máximos por nivel",
 };
 
 export const sizeLabels: Record<CreatureSize, string> = {
@@ -160,13 +160,10 @@ export const levelModeLabels: Record<LevelMode, string> = {
 
 // "Iniciativa +competencia", "CA +1 (con armadura)", "Velocidad +10 pies"
 export function describeEffect(effect: FeatEffect): string {
-  const amount = [
-    effect.value !== 0 ? formatModifier(effect.value) : "",
-    effect.addProficiency ? "+competencia" : "",
-  ]
+  const amount = [effect.value !== 0 ? formatModifier(effect.value) : "", effect.addProficiency ? "+competencia" : ""]
     .filter(Boolean)
     .join(" ");
-  const unit = effect.target === "speed" ? " pies" : "";
+  const unit = effect.target === "speed" ? " pies" : effect.target === "hpPerLevel" ? " por nivel" : "";
   const condition = effect.condition === "armored" ? " (con armadura)" : "";
   return `${effectTargetLabels[effect.target]} ${amount || "+0"}${unit}${condition}`;
 }

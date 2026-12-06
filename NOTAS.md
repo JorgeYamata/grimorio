@@ -40,6 +40,8 @@ PWA de hojas de personaje de D&D 5e con reglas 2014 y 2024, para jugar con amigo
 - Ataques: daño = dado del arma + modificador de la característica del ataque (FUE, o DES en armas sutiles y a distancia).
 - Críticos: dos opciones por personaje: "doble de dados" (manual) o "un dado al máximo + uno tirado" (regla de casa).
 - Recursos de clase y espacios de conjuro: se gastan con botones (o tocando un espacio disponible) y solo se recuperan con descansos o con rasgos que lo permiten (Recuperación arcana, Fuente de magia, Astucia mágica, Maestro sobrenatural); "Deshacer" disponible 15 segundos para un toque por error (contra trampas).
+- Hechizos preparados: no se puede preparar más del límite; en 2014, las clases de hechizos conocidos no pueden aprender más del límite (en multiclase mixta solo se informa).
+- PG extra de dotes y especie: se suman y restan solos a los PG máximos (campo hpBonusApplied guarda lo ya sumado).
 - Subir de nivel sin experiencia no se permite; en una mesa el DM controla el modo de nivel y la experiencia.
 - Mejora de característica al subir de nivel: sin opción elegida por defecto (no todos la quieren).
 - Bandeja de dados: columna fija a la derecha en pantallas anchas; hoja inferior deslizable en el teléfono.
@@ -61,11 +63,11 @@ Hechas (1 a 12.4):
 - 12.3: lanzar conjuros (ataque o CD, daño o curación con escalado, trucos que mejoran, efectos en hechizos personalizados).
 - 12.4: rasgos de clase por nivel (12 clases, 2014 y 2024), recursos de clase con botones de uso y recuperación por descanso.
 - 12.4b: espacios de conjuro que solo se recuperan con descanso o rasgos (Recuperación arcana, Fuente de magia, Astucia mágica).
+- 12.5: límite de hechizos preparados (2024 por tabla; 2014 modificador + nivel o hechizos conocidos) y PG extra de dotes ("PG máximos" y "PG por nivel") y Dureza enana, sumados solos.
 
 Pendientes:
 
-- **Siguiente — 12.5:** límite de hechizos preparados y dotes que suman PG.
-- 13: mejoras del DM: dar inspiración y subir por hitos.
+- **Siguiente — 13:** mejoras del DM: dar inspiración y subir por hitos.
 - 14: dados 3D.
 - 15: paquetes de contenido (JSON privado con contenido de los libros de Jorge).
 - 16: rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Claude dirá qué imágenes se necesitan.

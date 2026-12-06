@@ -1,4 +1,6 @@
 import { addTombstone, db } from "./database";
+import { totalLevel, withHpBonus } from "../rules/core/hitPointBonus";
+import { proficiencyBonus } from "../rules/core/proficiency";
 import {
   CURRENT_SCHEMA_VERSION,
   characterSchema,
@@ -23,11 +25,17 @@ async function requireCharacter(id: string): Promise<Character> {
 }
 
 // "extras" permite empezar con datos del catálogo (salvaciones, PG, velocidad, aumentos, dote de origen…).
+// Valida y suma (o resta) los PG extra de dotes y especie a los PG máximos.
+function applyHpBonus(data: unknown): Character {
+  const character = characterSchema.parse(data);
+  return withHpBonus(character, proficiencyBonus(totalLevel(character.classes)));
+}
+
 export async function createCharacter(input: NewCharacterInput, extras: EditableFields = {}): Promise<Character> {
   const data = newCharacterInputSchema.parse(input);
   const timestamp = now();
 
-  const character = characterSchema.parse({
+  const character = applyHpBonus({
     ...defaultCharacterData(),
     ...data,
     ...extras,
@@ -48,9 +56,7 @@ export async function getCharacter(id: string): Promise<Character | undefined> {
 
 export async function listCharacters(): Promise<Character[]> {
   const all = await db.characters.toArray();
-  return all
-    .filter((character) => character.deletedAt === null)
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  return all.filter((character) => character.deletedAt === null).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
 
 export async function listTrash(): Promise<Character[]> {
@@ -62,7 +68,7 @@ export async function listTrash(): Promise<Character[]> {
 export async function updateCharacter(id: string, changes: EditableFields): Promise<Character> {
   const current = await requireCharacter(id);
 
-  const updated = characterSchema.parse({
+  const updated = applyHpBonus({
     ...current,
     ...changes,
     id: current.id,

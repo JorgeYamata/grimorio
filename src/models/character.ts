@@ -106,7 +106,8 @@ export const featCategorySchema = z.enum(["origin", "general", "fightingStyle", 
 // value se suma; si addProficiency es true, también se suma el bonificador por competencia.
 // condition "armored" = solo cuenta si llevas una armadura equipada (p. ej. estilo Defensa).
 export const featEffectSchema = z.object({
-  target: z.enum(["ac", "initiative", "speed"]),
+  // hp = PG máximos fijos · hpPerLevel = PG máximos por cada nivel de personaje (como la dote Duro).
+  target: z.enum(["ac", "initiative", "speed", "hp", "hpPerLevel"]),
   value: z.number().int("Debe ser un número entero"),
   addProficiency: z.boolean(),
   condition: z.enum(["always", "armored"]),
@@ -261,6 +262,8 @@ export const characterSchema = z.object({
   inspiration: z.number().int().min(0, "La inspiración no puede ser negativa"),
   // Usos gastados de recursos de clase (Furia, Oleada de acción…). Clave "clase:recurso"; lo que no está = 0.
   resourcesUsed: z.record(z.string(), z.number().int().min(0)).default({}),
+  // PG extra de dotes y especie ya sumados a combat.hpMax (para ajustar la diferencia cuando cambian).
+  hpBonusApplied: z.number().int().default(0),
   houseRules: z.object({
     encumbrance: encumbranceRuleSchema,
     maxInspiration: z.number().int().min(1, "El máximo de inspiración debe ser al menos 1"),
@@ -362,6 +365,7 @@ export function defaultCharacterData(): Pick<
   | "spellcasting"
   | "inspiration"
   | "resourcesUsed"
+  | "hpBonusApplied"
   | "houseRules"
   | "notes"
 > {
@@ -381,6 +385,7 @@ export function defaultCharacterData(): Pick<
     spellcasting: defaultSpellcasting(),
     inspiration: 0,
     resourcesUsed: {},
+    hpBonusApplied: 0,
     houseRules: defaultHouseRules(),
     notes: { appearance: "", backstory: "", personal: "" },
   };

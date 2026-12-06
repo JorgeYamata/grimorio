@@ -9,6 +9,7 @@ import { applyDamage, applyHealing, setHpMax } from "../../../rules/core/hitPoin
 import { averageHitDieRoll, DIE_KEYS, spendHitDie, type DieKey } from "../../../rules/core/hitDice";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import AttacksPanel from "../../components/AttacksPanel";
+import { hpBonusParts } from "../../../rules/core/hitPointBonus";
 import ClassResourcesPanel from "../../components/ClassResourcesPanel";
 import EditableField from "../../components/EditableField";
 import { conditionLabels, formatModifier } from "../../labels";
@@ -69,11 +70,16 @@ export default function CombatTab() {
   }
 
   function handleShortRest() {
-    if (window.confirm("¿Descanso corto? Recuperas los espacios de pacto y los recursos de clase que vuelven con descanso corto.")) {
+    if (
+      window.confirm(
+        "¿Descanso corto? Recuperas los espacios de pacto y los recursos de clase que vuelven con descanso corto.",
+      )
+    ) {
       void updateCharacter(character.id, shortRestChanges(character));
     }
   }
 
+  const hpParts = hpBonusParts(character, stats.proficiencyBonus);
   const hpPercent = Math.round((combat.hpCurrent / combat.hpMax) * 100);
   const effects = exhaustionEffects(character.edition, combat.exhaustion);
 
@@ -138,10 +144,15 @@ export default function CombatTab() {
             onSave={(v) => saveCombat({ ...combat, speed: Number(v) })}
           />
         </div>
-
-        {stats.speed !== combat.speed && (
-          <p className="hint">Velocidad final con dotes: {stats.speed} pies.</p>
+        {hpParts.length > 0 && (
+          <p className="hint">
+            Los PG máximos ya incluyen{" "}
+            {hpParts.map((part) => `${part.source} (${formatModifier(part.amount)})`).join(", ")}; se ajustan solos al
+            subir de nivel o cambiar de dote.
+          </p>
         )}
+
+        {stats.speed !== combat.speed && <p className="hint">Velocidad final con dotes: {stats.speed} pies.</p>}
 
         <div className="rest-buttons">
           <button type="button" className="button" onClick={handleShortRest}>

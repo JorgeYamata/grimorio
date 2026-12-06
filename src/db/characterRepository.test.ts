@@ -1,6 +1,7 @@
 import "fake-indexeddb/auto";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "./database";
+import { defaultCombat } from "../models/character";
 import {
   createCharacter,
   deleteForever,
@@ -86,5 +87,35 @@ describe("characterRepository", () => {
     await moveToTrash(created.id);
     await deleteForever(created.id);
     expect(await getCharacter(created.id)).toBeUndefined();
+  });
+
+  it("suma y resta los PG de dotes y especie a los PG máximos", async () => {
+    const created = await createCharacter(basicInput, { combat: { ...defaultCombat(), hpMax: 10, hpCurrent: 10 } });
+    const tough = {
+      id: "duro",
+      featId: null,
+      name: "Duro",
+      category: "general" as const,
+      source: "",
+      description: "",
+      effects: [{ target: "hpPerLevel" as const, value: 2, addProficiency: false, condition: "always" as const }],
+    };
+    const withFeat = await updateCharacter(created.id, { feats: [tough] });
+    expect(withFeat.combat.hpMax).toBe(12);
+    expect(withFeat.combat.hpCurrent).toBe(12);
+
+    const levelled = await updateCharacter(created.id, {
+      classes: [{ ...withFeat.classes[0], level: 3 }],
+      combat: { ...withFeat.combat, hpMax: withFeat.combat.hpMax + 10 },
+    });
+    expect(levelled.combat.hpMax).toBe(26); // 12 + 10 del nivel + 4 de Duro por los 2 niveles nuevos
+
+    const dwarf = await updateCharacter(created.id, { speciesId: "srd521:dwarf" });
+    expect(dwarf.combat.hpMax).toBe(29);
+
+    const removed = await updateCharacter(created.id, { feats: [], speciesId: null });
+    expect(removed.combat.hpMax).toBe(20);
+    expect(removed.combat.hpCurrent).toBe(19); // los PG actuales no suben al quitar, solo se recortan
+    expect(removed.hpBonusApplied).toBe(0);
   });
 });

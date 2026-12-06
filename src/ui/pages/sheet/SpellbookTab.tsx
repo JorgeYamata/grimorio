@@ -22,6 +22,7 @@ import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import SpellCard from "../../components/SpellCard";
 import SpellCastPanel from "../../components/SpellCastPanel";
 import SlotRecoveryPanel from "../../components/SlotRecoveryPanel";
+import { checkAddSpell, checkStatusChange, spellCounts, spellLimits } from "../../../rules/core/preparedSpells";
 import RollButton from "../../dice/RollButton";
 import { useSpellCatalog } from "../../hooks/useSpellCatalog";
 import { abilityLabels, formatModifier } from "../../labels";
@@ -198,6 +199,25 @@ export default function SpellbookTab() {
 
   const saveSpellcasting = (next: Spellcasting) => updateCharacter(character.id, { spellcasting: next });
 
+  // Límite de hechizos preparados (o conocidos en 2014) según clase y nivel.
+  const limits = spellLimits(character, stats.modifiers);
+  const counts = spellCounts(
+    spellcasting.spells.map((entry) => ({ status: entry.status, level: catalog.find(entry.spellId)?.level ?? 1 })),
+    limits,
+  );
+
+  function changeStatus(spell: Spell, from: SpellStatus, to: SpellStatus) {
+    const problem = checkStatusChange(counts, from, to, spell.level);
+    if (problem) return setMessage(problem);
+    tryUpdate(() => setSpellStatus(spellcasting, spell.id, to));
+  }
+
+  function addToList(spell: Spell) {
+    const problem = checkAddSpell(counts, spell.level);
+    if (problem) return setMessage(problem);
+    tryUpdate(() => addSpell(spellcasting, spell.id));
+  }
+
   // Aplica un cambio; si las reglas lo impiden (p. ej. sin espacios), muestra el motivo.
   function tryUpdate(change: () => Spellcasting): boolean {
     try {
@@ -320,9 +340,33 @@ export default function SpellbookTab() {
                   <span className="stat-value">{formatModifier(casterClass.attackBonus)}</span>
                   <RollButton label="Ataque de conjuro" bonus={casterClass.attackBonus} character={character} />
                 </div>
+                {limits
+                  .filter((limit) => limit.classIndex === casterClass.classIndex)
+                  .map((limit) => (
+                    <div key="limit" className="stat-box">
+                      <span className="stat-label">
+                        {limit.kind === "prepared" ? "Preparados máx." : "Conocidos máx."}
+                      </span>
+                      <span className="stat-value">{limit.count}</span>
+                    </div>
+                  ))}
               </div>
             </div>
           ))
+        )}
+        {counts.prepared && (
+          <p className={counts.prepared.used > counts.prepared.limit ? "field-error" : "hint"}>
+            Hechizos preparados (nivel 1 o más): {counts.prepared.used} de {counts.prepared.limit}.
+            {counts.prepared.used > counts.prepared.limit && " Tienes de más: quita alguno de preparados."} Los trucos y
+            los "siempre preparados" no cuentan.
+          </p>
+        )}
+        {counts.known && (
+          <p className={counts.enforceKnown && counts.known.used > counts.known.limit ? "field-error" : "hint"}>
+            Hechizos conocidos (nivel 1 o más): {counts.known.used} de {counts.known.limit}.
+            {counts.enforceKnown && counts.known.used > counts.known.limit && " Tienes de más: quita alguno."}
+            {!counts.enforceKnown && " Con multiclase, revisa a mano qué hechizos son de cada clase."}
+          </p>
         )}
       </section>
 
@@ -454,7 +498,7 @@ export default function SpellbookTab() {
                       stats={stats}
                       pactLevel={totals.pact.level}
                       onCast={(choice) => handleCast(spell, choice)}
-                      onStatus={(status) => tryUpdate(() => setSpellStatus(spellcasting, spell.id, status))}
+                      onStatus={(status) => changeStatus(spell, entry.status, status)}
                       onRemove={() => tryUpdate(() => removeSpell(spellcasting, spell.id))}
                       onUndo={lastSpend?.spellId === spell.id ? undoSpend : undefined}
                     />
@@ -515,11 +559,7 @@ export default function SpellbookTab() {
                 key={spell.id}
                 spell={spell}
                 aside={
-                  <button
-                    type="button"
-                    className="button small"
-                    onClick={() => tryUpdate(() => addSpell(spellcasting, spell.id))}
-                  >
+                  <button type="button" className="button small" onClick={() => addToList(spell)}>
                     + Agregar
                   </button>
                 }

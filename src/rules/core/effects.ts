@@ -16,6 +16,7 @@ export function effectTotals(
   const totals: EffectTotals = { ac: 0, initiative: 0, speed: 0 };
   for (const feat of feats) {
     for (const effect of feat.effects) {
+      if (effect.target === "hp" || effect.target === "hpPerLevel") continue; // los PG van aparte (hitPointBonus.ts)
       if (effect.condition === "armored" && !armored) continue;
       totals[effect.target] += effect.value + (effect.addProficiency ? proficiencyBonus : 0);
     }
