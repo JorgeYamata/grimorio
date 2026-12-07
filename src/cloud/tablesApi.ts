@@ -129,6 +129,12 @@ export async function renameGameTable(tableId: string, name: string): Promise<vo
   if (error) fail("renombrar la mesa", error.message);
 }
 
+// Forma de subir de nivel de la mesa (solo el DM; requiere supabase/dm-mejoras.sql).
+export async function setTableLevelMode(tableId: string, levelMode: "xp" | "milestone"): Promise<void> {
+  const { error } = await client().from("game_tables").update({ level_mode: levelMode }).eq("id", tableId);
+  if (error) fail("cambiar la forma de subir de nivel", error.message);
+}
+
 export async function deleteGameTable(tableId: string): Promise<void> {
   const { error } = await client().from("game_tables").delete().eq("id", tableId);
   if (error) fail("borrar la mesa", error.message);

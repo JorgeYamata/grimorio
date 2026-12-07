@@ -10,6 +10,7 @@ import {
   regenerateInviteCode,
   removeMember,
   renameGameTable,
+  setTableLevelMode,
   type TableDetails,
 } from "../../../cloud/tablesApi";
 import { listCharacters } from "../../../db/characterRepository";
@@ -138,7 +139,10 @@ function DmView({ details, characters, reload }: DmViewProps) {
   }
 
   async function handleRegenerate() {
-    if (!window.confirm("¿Cambiar el código? El anterior dejará de funcionar (los jugadores que ya entraron se quedan).")) return;
+    if (
+      !window.confirm("¿Cambiar el código? El anterior dejará de funcionar (los jugadores que ya entraron se quedan).")
+    )
+      return;
     await regenerateInviteCode(table.id);
     reload();
   }
@@ -196,7 +200,11 @@ function DmView({ details, characters, reload }: DmViewProps) {
               <li key={member.user_id} className="member-item">
                 <div className="member-header">
                   <strong>{member.display_name}</strong>
-                  <button type="button" className="button small button-danger" onClick={safe(() => handleRemove(member))}>
+                  <button
+                    type="button"
+                    className="button small button-danger"
+                    onClick={safe(() => handleRemove(member))}
+                  >
                     Sacar
                   </button>
                 </div>
@@ -212,7 +220,13 @@ function DmView({ details, characters, reload }: DmViewProps) {
 
       <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
 
-      <AwardsPanel tableId={table.id} members={members} characters={characters} onChange={reload} />
+      <AwardsPanel
+        tableId={table.id}
+        members={members}
+        characters={characters}
+        levelMode={table.level_mode}
+        onChange={reload}
+      />
 
       <div className="panel form">
         <h2>Ajustes de la mesa</h2>
@@ -224,6 +238,26 @@ function DmView({ details, characters, reload }: DmViewProps) {
             reload();
           }}
         />
+        <label className="field">
+          <span>Forma de subir de nivel</span>
+          <select
+            value={table.level_mode}
+            onChange={(event) => {
+              const mode = event.target.value === "milestone" ? "milestone" : "xp";
+              safe(async () => {
+                await setTableLevelMode(table.id, mode);
+                reload();
+              })();
+            }}
+          >
+            <option value="xp">Por experiencia (das XP y suben al alcanzarla)</option>
+            <option value="milestone">Por hitos (tú decides cuándo suben)</option>
+          </select>
+        </label>
+        <p className="hint">
+          Con hitos, en "Dar recompensas" aparece "Subir de nivel (hito)". Si da error, falta correr
+          supabase/dm-mejoras.sql en Supabase.
+        </p>
         <div>
           <button type="button" className="button button-danger" onClick={safe(handleDelete)}>
             Borrar mesa
@@ -270,7 +304,9 @@ function MemberCharacter({ member, character }: { member: TableMember; character
       {(summary.conditions.length > 0 || summary.exhaustion > 0) && (
         <p className="hint">
           {[
-            ...summary.conditions.map((condition) => conditionLabels[condition as keyof typeof conditionLabels] ?? condition),
+            ...summary.conditions.map(
+              (condition) => conditionLabels[condition as keyof typeof conditionLabels] ?? condition,
+            ),
             summary.exhaustion > 0 ? `Agotamiento ${summary.exhaustion}` : "",
           ]
             .filter(Boolean)
@@ -336,7 +372,8 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
         </label>
         {options.length === 0 && (
           <p className="hint">
-            No tienes personajes de reglas {tableEditionLabel(table.edition)}. <Link to="/personaje/nuevo">Crea uno</Link>.
+            No tienes personajes de reglas {tableEditionLabel(table.edition)}.{" "}
+            <Link to="/personaje/nuevo">Crea uno</Link>.
           </p>
         )}
         <p className="hint">Tu DM podrá ver la hoja del personaje que elijas (no puede cambiarla).</p>

@@ -20,8 +20,12 @@ export default function ProgressTab() {
 
   // XP mínima para el nivel actual; si tienes menos, el nivel se subió a mano o la XP no se ha anotado.
   const minimumXp = XP_THRESHOLDS[Math.min(stats.level, 20) - 1];
-  // Si un DM controla la XP, el personaje sube por experiencia aunque antes usara hitos.
-  const levelMode: LevelMode = character.dmTable ? "xp" : character.levelMode;
+  // Si un DM controla el personaje, manda la forma de subir de nivel de su mesa.
+  const levelMode: LevelMode = character.dmTable ? (character.dmTable.levelMode ?? "xp") : character.levelMode;
+  const levelUpsAvailable = character.levelUpsAvailable ?? 0;
+  // Por hitos en una mesa: solo se sube cuando el DM otorga la subida.
+  const blockedByMilestone =
+    character.dmTable !== null && levelMode === "milestone" && levelUpsAvailable === 0 && stats.level < 20;
   const xpBehind = levelMode === "xp" && character.xp < minimumXp && character.dmTable === null;
 
   // En modo experiencia solo se sube de nivel cuando la XP alcanza.
@@ -88,7 +92,17 @@ export default function ProgressTab() {
         )}
 
         {character.dmTable && (
-          <p className="hint">Mientras juegues en la mesa {character.dmTable.name}, subes de nivel con la XP que te da tu DM.</p>
+          <p className="hint">
+            {levelMode === "milestone"
+              ? `Mientras juegues en la mesa ${character.dmTable.name}, subes de nivel por hitos: tu DM decide cuándo.`
+              : `Mientras juegues en la mesa ${character.dmTable.name}, subes de nivel con la XP que te da tu DM.`}
+          </p>
+        )}
+        {character.dmTable && levelMode === "milestone" && levelUpsAvailable > 0 && (
+          <p className="level-up-banner">
+            ¡Tu DM te dio {levelUpsAvailable === 1 ? "una subida de nivel" : `${levelUpsAvailable} subidas de nivel`}!
+            Usa "Subir de nivel".
+          </p>
         )}
 
         {levelMode === "xp" && !xpBehind && (
@@ -151,7 +165,7 @@ export default function ProgressTab() {
             <button
               type="button"
               className="button button-primary"
-              disabled={stats.level >= 20 || blockedByXp}
+              disabled={stats.level >= 20 || blockedByXp || blockedByMilestone}
               onClick={() => setWizardOpen(true)}
             >
               Subir de nivel
@@ -168,6 +182,11 @@ export default function ProgressTab() {
             {character.dmTable
               ? "Tu DM te la dará en la mesa."
               : 'Si tu mesa sube por hitos, cambia arriba "Forma de subir de nivel".'}
+          </p>
+        )}
+        {blockedByMilestone && !wizardOpen && (
+          <p className="hint">
+            🔒 Tu mesa sube por hitos: cuando tu DM te dé "Subir de nivel", este botón se activará.
           </p>
         )}
         {wizardOpen && <LevelUpWizard character={character} stats={stats} onDone={() => setWizardOpen(false)} />}

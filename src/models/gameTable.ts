@@ -8,6 +8,7 @@ export const gameTableSchema = z.object({
   id: z.string(),
   name: z.string(),
   edition: z.enum(["2014", "2024", "mixed"]),
+  level_mode: z.enum(["xp", "milestone"]).default("xp"), // existe tras correr supabase/dm-mejoras.sql
   dm: z.string(),
   dm_name: z.string(),
   invite_code: z.string(),

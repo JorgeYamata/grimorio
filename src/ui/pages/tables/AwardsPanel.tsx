@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { giveAward, listTableAwards, undoAward } from "../../../cloud/awardsApi";
 import { itemCategorySchema, type Character, type Currency, type ItemCategory } from "../../../models/character";
-import { describeAward, type Award, type AwardInput } from "../../../models/awards";
+import { awardColumns, describeAward, type Award, type AwardInput } from "../../../models/awards";
 import type { TableMember } from "../../../models/gameTable";
 import { coinLabels, itemCategoryLabels } from "../../labels";
 
@@ -9,18 +9,27 @@ interface AwardsPanelProps {
   tableId: string;
   members: TableMember[];
   characters: Map<string, Character>;
+  levelMode: "xp" | "milestone";
   onChange: () => void;
 }
 
 const ALL = "__all";
 const coins: (keyof Currency)[] = ["cp", "sp", "ep", "gp", "pp"];
 
-// Panel del DM: dar XP, monedas u objetos, y ver el historial.
-export default function AwardsPanel({ tableId, members, characters, onChange }: AwardsPanelProps) {
+// Panel del DM: dar XP, monedas, objetos, inspiración o subidas de nivel por hito, y ver el historial.
+export default function AwardsPanel({ tableId, members, characters, levelMode, onChange }: AwardsPanelProps) {
   const withCharacter = members.filter((member) => member.character_id);
   const [target, setTarget] = useState(ALL);
-  const [kind, setKind] = useState<AwardInput["kind"]>("xp");
+  const [chosenKind, setKind] = useState<AwardInput["kind"]>(levelMode === "xp" ? "xp" : "level");
+  // XP y hitos dependen de la forma de subir de nivel de la mesa: si cambia, se usa la que corresponde.
+  const kind: AwardInput["kind"] =
+    chosenKind === "xp" && levelMode === "milestone"
+      ? "level"
+      : chosenKind === "level" && levelMode === "xp"
+        ? "xp"
+        : chosenKind;
   const [xp, setXp] = useState("");
+  const [levels, setLevels] = useState("1");
   const [coinValues, setCoinValues] = useState<Partial<Record<keyof Currency, string>>>({});
   const [itemName, setItemName] = useState("");
   const [itemQuantity, setItemQuantity] = useState("1");
@@ -47,13 +56,21 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
     };
   }, [tableId, historyKey]);
 
-  const nameOf = (userId: string) => members.find((member) => member.user_id === userId)?.display_name ?? "Jugador que salió";
+  const nameOf = (userId: string) =>
+    members.find((member) => member.user_id === userId)?.display_name ?? "Jugador que salió";
 
   function buildInput(): AwardInput | string {
     if (kind === "xp") {
       const amount = Number(xp);
-      if (!Number.isInteger(amount) || amount === 0) return "Escribe cuánta XP (un número entero, puede ser negativo para corregir).";
+      if (!Number.isInteger(amount) || amount === 0)
+        return "Escribe cuánta XP (un número entero, puede ser negativo para corregir).";
       return { kind, xp: amount, note };
+    }
+    if (kind === "inspiration") return { kind, amount: 1, note };
+    if (kind === "level") {
+      const amount = Number(levels);
+      if (!Number.isInteger(amount) || amount < 1 || amount > 5) return "Sube entre 1 y 5 niveles a la vez.";
+      return { kind, levels: amount, note };
     }
     if (kind === "coins") {
       const parsed: Partial<Currency> = {};
@@ -88,18 +105,19 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
     const input = buildInput();
     if (typeof input === "string") return setError(input);
 
-    const recipients = (target === ALL ? withCharacter : withCharacter.filter((member) => member.user_id === target)).map(
-      (member) => ({ userId: member.user_id, characterId: member.character_id! }),
-    );
+    const recipients = (
+      target === ALL ? withCharacter : withCharacter.filter((member) => member.user_id === target)
+    ).map((member) => ({ userId: member.user_id, characterId: member.character_id! }));
     if (recipients.length === 0) return setError("Nadie en la mesa tiene un personaje enlazado todavía.");
 
     setBusy(true);
     try {
       await giveAward(tableId, recipients, input);
       setMessage(
-        `Listo: ${describeAward({ kind: input.kind, xp: input.kind === "xp" ? input.xp : null, payload: input.kind === "coins" ? input.coins : input.kind === "item" ? input.item : null })} para ${recipients.length === 1 ? nameOf(recipients[0].userId) : `${recipients.length} jugadores`}. Llegará a su hoja la próxima vez que abran la app.`,
+        `Listo: ${describeAward(awardColumns(input))} para ${recipients.length === 1 ? nameOf(recipients[0].userId) : `${recipients.length} jugadores`}. Llegará a su hoja la próxima vez que abran la app.`,
       );
       setXp("");
+      setLevels("1");
       setCoinValues({});
       setItemName("");
       setItemQuantity("1");
@@ -125,7 +143,9 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
       <h2>Dar recompensas</h2>
 
       {withCharacter.length === 0 ? (
-        <p className="muted">Cuando tus jugadores enlacen un personaje, aquí podrás darles XP, monedas y objetos.</p>
+        <p className="muted">
+          Cuando tus jugadores enlacen un personaje, aquí podrás darles XP, inspiración, monedas y objetos.
+        </p>
       ) : (
         <>
           <div className="edit-grid">
@@ -144,7 +164,12 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
             <label className="field">
               <span>Qué</span>
               <select value={kind} onChange={(e) => setKind(e.target.value as AwardInput["kind"])}>
-                <option value="xp">Experiencia (XP)</option>
+                {levelMode === "xp" ? (
+                  <option value="xp">Experiencia (XP)</option>
+                ) : (
+                  <option value="level">Subir de nivel (hito)</option>
+                )}
+                <option value="inspiration">Inspiración</option>
                 <option value="coins">Monedas</option>
                 <option value="item">Objeto</option>
               </select>
@@ -154,8 +179,32 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
           {kind === "xp" && (
             <label className="field">
               <span>XP para cada uno</span>
-              <input type="number" inputMode="numeric" value={xp} placeholder="Ej. 300" onChange={(e) => setXp(e.target.value)} />
+              <input
+                type="number"
+                inputMode="numeric"
+                value={xp}
+                placeholder="Ej. 300"
+                onChange={(e) => setXp(e.target.value)}
+              />
             </label>
+          )}
+
+          {kind === "inspiration" && (
+            <p className="hint">
+              Cada jugador elegido gana 1 de inspiración (si ya tiene el máximo de su hoja, no se le suma más).
+            </p>
+          )}
+
+          {kind === "level" && (
+            <>
+              <label className="field">
+                <span>Niveles que sube cada uno</span>
+                <input type="number" min={1} max={5} value={levels} onChange={(e) => setLevels(e.target.value)} />
+              </label>
+              <p className="hint">
+                A cada jugador se le desbloquea "Subir de nivel" en su hoja y él elige clase, PG y mejoras.
+              </p>
+            </>
           )}
 
           {kind === "coins" && (
@@ -180,7 +229,12 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
               <div className="edit-grid">
                 <label className="field">
                   <span>Nombre *</span>
-                  <input value={itemName} maxLength={80} placeholder="Ej. Poción de curación" onChange={(e) => setItemName(e.target.value)} />
+                  <input
+                    value={itemName}
+                    maxLength={80}
+                    placeholder="Ej. Poción de curación"
+                    onChange={(e) => setItemName(e.target.value)}
+                  />
                 </label>
                 <label className="field">
                   <span>Tipo</span>
@@ -198,11 +252,23 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
                 </label>
                 <label className="field">
                   <span>Peso (lb c/u)</span>
-                  <input type="number" min={0} step="0.1" value={itemWeight} onChange={(e) => setItemWeight(e.target.value)} />
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.1"
+                    value={itemWeight}
+                    onChange={(e) => setItemWeight(e.target.value)}
+                  />
                 </label>
                 <label className="field">
                   <span>Valor (po c/u)</span>
-                  <input type="number" min={0} step="0.01" value={itemValue} onChange={(e) => setItemValue(e.target.value)} />
+                  <input
+                    type="number"
+                    min={0}
+                    step="0.01"
+                    value={itemValue}
+                    onChange={(e) => setItemValue(e.target.value)}
+                  />
                 </label>
               </div>
               <label className="field">
@@ -214,7 +280,12 @@ export default function AwardsPanel({ tableId, members, characters, onChange }: 
 
           <label className="field">
             <span>Nota (opcional)</span>
-            <input value={note} maxLength={200} placeholder="Ej. Por derrotar a los goblins" onChange={(e) => setNote(e.target.value)} />
+            <input
+              value={note}
+              maxLength={200}
+              placeholder="Ej. Por derrotar a los goblins"
+              onChange={(e) => setNote(e.target.value)}
+            />
           </label>
 
           {error && <p className="field-error">{error}</p>}

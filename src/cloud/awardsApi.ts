@@ -1,4 +1,4 @@
-import { awardColumns, awardSchema, type Award, type AwardInput } from "../models/awards";
+import { awardColumns, parseKnownAwards, type Award, type AwardInput } from "../models/awards";
 import { supabase } from "./supabaseClient";
 
 function client() {
@@ -34,7 +34,7 @@ export async function listTableAwards(tableId: string): Promise<Award[]> {
     .order("created_at", { ascending: false })
     .limit(100);
   if (error) throw new Error(`No se pudo cargar el historial: ${error.message}`);
-  return awardSchema.array().parse(data);
+  return parseKnownAwards(data);
 }
 
 // Deshacer: solo mientras el jugador no la haya recibido (las reglas del servidor lo exigen).

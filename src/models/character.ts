@@ -242,7 +242,13 @@ export const characterSchema = z.object({
   xp: z.number().int("Debe ser un número entero").min(0, "La experiencia no puede ser negativa").default(0),
   levelMode: levelModeSchema.default("xp"),
   // Mesa cuyo DM controla la XP de este personaje (null = la controla el jugador).
-  dmTable: z.object({ id: z.string(), name: z.string() }).nullable().default(null),
+  // Mesa cuyo DM controla la experiencia y la forma de subir de nivel de este personaje.
+  dmTable: z
+    .object({ id: z.string(), name: z.string(), levelMode: levelModeSchema.default("xp") })
+    .nullable()
+    .default(null),
+  // Subidas de nivel que el DM otorgó por hito y aún no se usan.
+  levelUpsAvailable: z.number().int().min(0).default(0),
   abilityScores: z.object({
     str: abilityScore,
     dex: abilityScore,
@@ -353,6 +359,7 @@ export function defaultCharacterData(): Pick<
   | "xp"
   | "levelMode"
   | "dmTable"
+  | "levelUpsAvailable"
   | "speciesId"
   | "backgroundId"
   | "abilityBonuses"
@@ -373,6 +380,7 @@ export function defaultCharacterData(): Pick<
     xp: 0,
     levelMode: "xp",
     dmTable: null,
+    levelUpsAvailable: 0,
     speciesId: null,
     backgroundId: null,
     abilityBonuses: [],

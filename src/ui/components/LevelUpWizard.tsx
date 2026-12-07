@@ -100,7 +100,9 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
     }
 
     if (needsImprovement && improvement === "asi" && (asiFirst === "" || (asiMode === "plus1" && asiSecond === ""))) {
-      problems.push(asiMode === "plus2" ? "Elige qué característica sube +2." : "Elige las dos características que suben +1.");
+      problems.push(
+        asiMode === "plus2" ? "Elige qué característica sube +2." : "Elige las dos características que suben +1.",
+      );
     } else if (needsImprovement && improvement === "asi" && asiFirst !== "") {
       const second = asiSecond === "" ? asiFirst : asiSecond;
       abilityIncreases =
@@ -138,7 +140,12 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
         feat: chosenFeat,
         subclass: features.subclass ? subclass.trim() || definition?.srdSubclass || null : null,
       });
-      await updateCharacter(character.id, changes);
+      // Si la subida fue un hito del DM, se gasta una de las disponibles.
+      const usedMilestone = character.dmTable?.levelMode === "milestone" && (character.levelUpsAvailable ?? 0) > 0;
+      await updateCharacter(
+        character.id,
+        usedMilestone ? { ...changes, levelUpsAvailable: (character.levelUpsAvailable ?? 0) - 1 } : changes,
+      );
       onDone();
     } catch (error) {
       setErrors([error instanceof Error ? error.message : "No se pudo subir de nivel."]);
@@ -239,17 +246,23 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
             </label>
           </div>
 
-          {improvement === "" && (
-            <p className="hint">Elige una opción. Nada se aplica hasta que la elijas.</p>
-          )}
+          {improvement === "" && <p className="hint">Elige una opción. Nada se aplica hasta que la elijas.</p>}
 
           {improvement === "asi" && (
             <div className="spell-search">
-              <select value={asiMode} aria-label="Reparto" onChange={(e) => setAsiMode(e.target.value as "plus2" | "plus1")}>
+              <select
+                value={asiMode}
+                aria-label="Reparto"
+                onChange={(e) => setAsiMode(e.target.value as "plus2" | "plus1")}
+              >
                 <option value="plus2">+2 a una característica</option>
                 <option value="plus1">+1 a dos características</option>
               </select>
-              <select value={asiFirst} aria-label="Primera característica" onChange={(e) => setAsiFirst(e.target.value as Ability | "")}>
+              <select
+                value={asiFirst}
+                aria-label="Primera característica"
+                onChange={(e) => setAsiFirst(e.target.value as Ability | "")}
+              >
                 <option value="">Elige característica…</option>
                 {ABILITIES.map((ability) => (
                   <option key={ability} value={ability}>

@@ -3,13 +3,7 @@ import { totalLevel, type Ability, type Character, type ProficiencyLevel, type S
 import { abilityModifier } from "./core/abilities";
 import { proficiencyContribution } from "./core/checks";
 import { effectiveScores, effectTotals, unarmoredDefenseBonus } from "./core/effects";
-import {
-  computeArmorClass,
-  encumbrance,
-  totalWeight,
-  type ArmorClassResult,
-  type LoadResult,
-} from "./core/equipment";
+import { computeArmorClass, encumbrance, totalWeight, type ArmorClassResult, type LoadResult } from "./core/equipment";
 import { xpProgress, type XpProgress } from "./core/experience";
 import { hitDiceTotals, remainingHitDice, type HitDiceCount } from "./core/hitDice";
 import { proficiencyBonus } from "./core/proficiency";
@@ -141,7 +135,10 @@ export function computeStats(character: Character): CharacterStats {
     hitDice: { totals: hitDice, remaining: remainingHitDice(hitDice, character.combat.hitDiceUsed) },
     experience: {
       ...experience,
-      canLevelUp: character.levelMode === "xp" && experience.levelFromXp > level && level < 20,
+      canLevelUp:
+        (character.dmTable ? (character.dmTable.levelMode ?? "xp") : character.levelMode) === "xp" &&
+        experience.levelFromXp > level &&
+        level < 20,
     },
   };
 }

@@ -18,7 +18,7 @@ PWA de hojas de personaje de D&D 5e con reglas 2014 y 2024, para jugar con amigo
 - PWA: vite-plugin-pwa (actualización con aviso).
 - Nube: Supabase (proyecto `ncimubzdpkcasjtdvcjh`, plan gratis). La clave publicable es pública; la secreta y la contraseña de la base NUNCA se comparten ni se suben.
 - `.env.local` no se sube (está en .gitignore). En GitHub las variables están en Settings → Variables.
-- SQL en `supabase/` (schema, mesas, recompensas, tiradas): se corre una vez en el editor SQL de Supabase.
+- SQL en `supabase/` (schema, mesas, recompensas, tiradas, dm-mejoras): se corre una vez en el editor SQL de Supabase, en ese orden.
 
 ## Cómo trabajamos
 
@@ -64,11 +64,11 @@ Hechas (1 a 12.4):
 - 12.4: rasgos de clase por nivel (12 clases, 2014 y 2024), recursos de clase con botones de uso y recuperación por descanso.
 - 12.4b: espacios de conjuro que solo se recuperan con descanso o rasgos (Recuperación arcana, Fuente de magia, Astucia mágica).
 - 12.5: límite de hechizos preparados (2024 por tabla; 2014 modificador + nivel o hechizos conocidos) y PG extra de dotes ("PG máximos" y "PG por nivel") y Dureza enana, sumados solos.
+- 13: el DM da inspiración y elige si su mesa sube por experiencia o por hitos; con hitos otorga "Subir de nivel" y al jugador se le desbloquea el asistente (SQL: supabase/dm-mejoras.sql).
 
 Pendientes:
 
-- **Siguiente — 13:** mejoras del DM: dar inspiración y subir por hitos.
-- 14: dados 3D.
+- **Siguiente — 14:** dados 3D.
 - 15: paquetes de contenido (JSON privado con contenido de los libros de Jorge).
 - 16: rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Claude dirá qué imágenes se necesitan.
 - 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
@@ -76,6 +76,7 @@ Pendientes:
 
 ## Pendientes pequeños
 
+- Pregunta pendiente: ¿el buscador de hechizos solo debe ofrecer los de las clases del personaje (con casilla "Ver todos")?
 - Ampliar el catálogo de hechizos: hoy solo hay 11 del SRD; agregar el resto con sus tiradas (posible etapa propia o junto con la 15).
 - Rasgos de subclase: hoy solo aparece "Tu subclase te da un rasgo nuevo".
 - Instalar Node 22 LTS en la PC de Jorge.
