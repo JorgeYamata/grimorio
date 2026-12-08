@@ -2423,3 +2423,345 @@ textarea:disabled {
     0 8px 22px rgb(0 0 0 / 0.55),
     0 0 18px rgb(212 174 98 / 0.35);
 }
+
+/* ================= Etapa 16.2: hoja del personaje ================= */
+
+.sheet-header {
+  align-items: center;
+}
+
+.sheet-header h1 {
+  font-size: 1.65rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+}
+
+.sheet-header-side {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.sheet-menu {
+  position: relative;
+}
+
+.sheet-menu summary {
+  list-style: none;
+  padding: 0.35rem 0.85rem;
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.sheet-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.sheet-menu-list {
+  position: absolute;
+  top: calc(100% + 0.35rem);
+  right: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  min-width: 13rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  background: var(--bg-panel);
+  box-shadow: var(--shadow);
+}
+
+.sheet-menu-list button {
+  padding: 0.6rem 0.75rem;
+  border: none;
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.sheet-menu-list button:hover,
+.sheet-menu-list button:focus-visible {
+  background: var(--bg-panel-hover);
+}
+
+.sheet-menu-list .danger {
+  color: #e8a0a0;
+}
+
+/* Pestañas de la hoja en Cinzel, con subrayado dorado y un rombo (boceto). */
+.sheet-tabs {
+  gap: 0;
+  border-bottom-color: var(--border-gold);
+  scrollbar-width: none;
+}
+
+.sheet-tabs a {
+  position: relative;
+  padding: 0.6rem 0.85rem;
+  border-radius: 0;
+  font-family: var(--font-title);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+}
+
+.sheet-tabs a.active {
+  background: transparent;
+  box-shadow: inset 0 -2px 0 var(--gold);
+}
+
+.sheet-tabs a.active::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--gold);
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* ---------- CA, iniciativa y PG ---------- */
+
+.vitals {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.6fr;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.vital {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-height: 8.5rem;
+  padding: 0.75rem 0.5rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, #20162b 0%, var(--bg-panel) 100%);
+  text-align: center;
+}
+
+.vital-label {
+  font-family: var(--font-title);
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  color: var(--gold);
+}
+
+.vital-shield {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 4.1rem;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 46' fill='none' stroke='%23d4ae62' stroke-width='1.6'%3E%3Cpath d='M20 2 37 8v12c0 11-7.5 19.5-17 24C10.5 39.5 3 31 3 20V8z'/%3E%3Cpath d='M20 6 33 10.5V20c0 8.6-5.8 15.3-13 19-7.2-3.7-13-10.4-13-19v-9.5z' stroke-opacity='.45'/%3E%3C/svg%3E");
+  font-family: var(--font-title);
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.vital-shield span {
+  margin-top: -0.25rem;
+}
+
+.roll-button.vital-diamond {
+  display: grid;
+  place-items: center;
+  width: 3.7rem;
+  height: 3.7rem;
+  margin: 0.2rem 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: no-repeat center / contain
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' fill='none' stroke='%23d4ae62' stroke-width='1.6'%3E%3Cpath d='M20 2 38 20 20 38 2 20z'/%3E%3Cpath d='M20 7 33 20 20 33 7 20z' stroke-opacity='.45'/%3E%3C/svg%3E");
+  font-family: var(--font-title);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.roll-button.vital-diamond:hover {
+  filter: drop-shadow(0 0 6px rgb(212 174 98 / 0.55));
+}
+
+.vital-hp {
+  border-color: #8e3445;
+  background: linear-gradient(180deg, #5a1a28 0%, #3d1220 100%);
+}
+
+.vital-hp .vital-label {
+  color: #f0c9a0;
+}
+
+.vital-hp-value {
+  font-family: var(--font-title);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.vital-hp-max {
+  font-size: 1.3rem;
+  color: #e5c7b0;
+}
+
+.vital-hp .hp-bar {
+  width: 85%;
+  margin: 0.2rem 0;
+  background: rgb(0 0 0 / 0.35);
+}
+
+.vital-hp .hp-bar span {
+  background: linear-gradient(90deg, #c94a5c 0%, #ee7a85 100%);
+}
+
+.vital-hp-note {
+  font-size: 0.85rem;
+  color: #e5c7b0;
+}
+
+/* ---------- Características ---------- */
+
+.ability-box {
+  position: relative;
+  padding: 0.85rem 0.5rem 1.35rem;
+  margin-bottom: 0.9rem;
+  border-color: var(--border-gold);
+  background:
+    no-repeat left 4px top 4px / 14px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4ae62' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M2 22V6a4 4 0 0 1 4-4h16'/%3E%3Ccircle cx='5.5' cy='5.5' r='1.3' fill='%23d4ae62'/%3E%3C/svg%3E"),
+    no-repeat right 4px top 4px / 14px
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4ae62' stroke-width='1.3' stroke-linecap='round'%3E%3Cpath d='M22 22V6a4 4 0 0 0-4-4H2'/%3E%3Ccircle cx='18.5' cy='5.5' r='1.3' fill='%23d4ae62'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #20162b 0%, var(--bg-panel) 100%);
+}
+
+.ability-name {
+  font-family: var(--font-title);
+  font-size: 0.9rem;
+  letter-spacing: 0.06em;
+  text-transform: none;
+  color: var(--gold);
+}
+
+.ability-score {
+  margin: 0.1rem 0 0;
+  padding: 0;
+  border: none;
+  font-family: var(--font-title);
+  font-size: 2.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--text);
+}
+
+.roll-button.ability-mod {
+  position: absolute;
+  left: 50%;
+  bottom: -0.95rem;
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  background: var(--bg-deep);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--gold);
+  transform: translateX(-50%);
+}
+
+.roll-button.ability-mod:hover {
+  background: var(--bg-panel-hover);
+  box-shadow: 0 0 10px rgb(212 174 98 / 0.4);
+}
+
+.ability-hint {
+  margin: 0.4rem 0 1rem;
+  text-align: center;
+}
+
+/* ---------- Lista de datos (como el boceto) ---------- */
+
+.stat-list {
+  margin: 0;
+  padding: 0.35rem 1.1rem;
+  list-style: none;
+}
+
+.stat-list::before,
+.stat-list::after {
+  display: none;
+}
+
+.stat-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.stat-list li:last-child {
+  border-bottom: none;
+}
+
+.stat-list strong {
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.stat-list a {
+  color: var(--text);
+}
+
+.stat-list-control {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+@media (max-width: 759px) {
+  .sheet-header {
+    flex-wrap: nowrap;
+  }
+
+  .sheet-header h1 {
+    font-size: 1.35rem;
+  }
+
+  .sheet-header-side .edition-badge {
+    display: none; /* en el teléfono la edición ya se ve en la lista; deja espacio al nombre */
+  }
+
+  .vitals {
+    gap: 0.5rem;
+  }
+
+  .vital {
+    min-height: 7.6rem;
+  }
+
+  .vital-hp-value {
+    font-size: 1.6rem;
+  }
+
+  .ability-grid {
+    gap: 0.6rem;
+  }
+}

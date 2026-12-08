@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useCloudState } from "../../cloud/cloudSync";
 import type { Character } from "../../models/character";
 import { d20Formula } from "../../rules/dice";
@@ -10,10 +11,11 @@ interface RollButtonProps {
   bonus: number;
   character: Character;
   className?: string;
+  children?: ReactNode; // contenido propio del botón (por defecto: 🎲 +X)
 }
 
 // Botón de la hoja: tira 1d20 + bonificador. Si el personaje está en una mesa, la tirada se comparte.
-export default function RollButton({ label, bonus, character, className = "" }: RollButtonProps) {
+export default function RollButton({ label, bonus, character, className = "", children }: RollButtonProps) {
   const cloud = useCloudState();
   const online = useOnlineStatus() && cloud.userId !== null;
 
@@ -25,7 +27,11 @@ export default function RollButton({ label, bonus, character, className = "" }: 
       aria-label={`Tirar ${label} (${formatModifier(bonus)})`}
       onClick={() => void roll({ formula: d20Formula(bonus), label, character, online })}
     >
-      <span aria-hidden="true">🎲</span> {formatModifier(bonus)}
+      {children ?? (
+        <>
+          <span aria-hidden="true">🎲</span> {formatModifier(bonus)}
+        </>
+      )}
     </button>
   );
 }

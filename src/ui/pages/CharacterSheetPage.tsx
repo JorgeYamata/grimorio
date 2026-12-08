@@ -29,10 +29,7 @@ export default function CharacterSheetPage() {
   const [portraitError, setPortraitError] = useState("");
 
   // undefined = todavía cargando; null = no existe.
-  const character = useLiveQuery(
-    async () => (id ? ((await getCharacter(id)) ?? null) : null),
-    [id],
-  );
+  const character = useLiveQuery(async () => (id ? ((await getCharacter(id)) ?? null) : null), [id]);
 
   // Mientras ves esta hoja, los dados de la bandeja tiran como este personaje.
   useEffect(() => {
@@ -117,17 +114,31 @@ export default function CharacterSheetPage() {
             {portraitError && <p className="field-error">{portraitError}</p>}
           </div>
         </div>
-        <div className="sheet-actions">
+        <div className="sheet-header-side">
           <span className={`edition-badge edition-${character.edition}`}>Reglas {character.edition}</span>
-          <button type="button" className="button" onClick={() => void handleExport(character)}>
-            Exportar
-          </button>
-          <button type="button" className="button" onClick={() => void handleDuplicate(character)}>
-            Duplicar
-          </button>
-          <button type="button" className="button button-danger" onClick={() => void handleTrash(character)}>
-            Papelera
-          </button>
+          <details className="sheet-menu">
+            <summary className="button" aria-label="Más acciones">
+              ⋯
+            </summary>
+            <div
+              className="sheet-menu-list"
+              onClick={(event) => {
+                // Al elegir una acción, el menú se cierra.
+                if ((event.target as HTMLElement).closest("button"))
+                  event.currentTarget.closest("details")?.removeAttribute("open");
+              }}
+            >
+              <button type="button" onClick={() => void handleExport(character)}>
+                Exportar copia
+              </button>
+              <button type="button" onClick={() => void handleDuplicate(character)}>
+                Duplicar
+              </button>
+              <button type="button" className="danger" onClick={() => void handleTrash(character)}>
+                Mover a la papelera
+              </button>
+            </div>
+          </details>
         </div>
       </header>
 
