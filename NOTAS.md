@@ -46,7 +46,7 @@ PWA de hojas de personaje de D&D 5e con reglas 2014 y 2024, para jugar con amigo
 - Subir de nivel sin experiencia no se permite; en una mesa el DM controla el modo de nivel y la experiencia.
 - Mejora de característica al subir de nivel: sin opción elegida por defecto (no todos la quieren).
 - Bandeja de dados: columna fija a la derecha en pantallas anchas; hoja inferior deslizable en el teléfono.
-- Play Store: solo contenido SRD. El contenido de libros propios irá en paquetes privados (etapa 15).
+- Play Store: solo contenido SRD. El contenido de libros propios va en paquetes privados (etapa 15): el usuario los escribe y los importa; la app no los trae.
 - Diseños por clase, imagen de perfil con IA e inglés van al final (versión Pro).
 
 ## Plan de etapas
@@ -67,11 +67,11 @@ Hechas (1 a 12.4):
 - 12.5: límite de hechizos preparados (2024 por tabla; 2014 modificador + nivel o hechizos conocidos) y PG extra de dotes ("PG máximos" y "PG por nivel") y Dureza enana, sumados solos.
 - 13: el DM da inspiración y elige si su mesa sube por experiencia o por hitos; con hitos otorga "Subir de nivel" y al jugador se le desbloquea el asistente (SQL: supabase/dm-mejoras.sql).
 - 14: dados 3D con three.js (se cargan aparte; interruptor en Ajustes → Dados). Buscador de hechizos: muestra los de tus clases, casilla "Ver todos" y etiqueta "Otra lista".
+- 15: paquetes de contenido: hechizos de tus libros desde un CSV (hoja de cálculo) o JSON privado; Ajustes → Paquetes de contenido (plantillas, revisar errores por fila, actualizar, quitar). Se guardan como hechizos "pack:" y se sincronizan con tu cuenta.
 
 Pendientes:
 
-- **Siguiente — 15:** paquetes de contenido (JSON privado con contenido de los libros de Jorge).
-- 16: rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Claude dirá qué imágenes se necesitan.
+- **Siguiente — 16:** rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Claude dirá qué imágenes se necesitan.
 - 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
 

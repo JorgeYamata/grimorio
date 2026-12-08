@@ -3,6 +3,7 @@ import { deleteForever, listTrash, restoreFromTrash } from "../../db/characterRe
 import type { Character } from "../../models/character";
 import AccountPanel from "../components/AccountPanel";
 import BackupPanel from "../components/BackupPanel";
+import ContentPacksPanel from "../components/ContentPacksPanel";
 import { setDice3dEnabled, useDice3dEnabled } from "../dice3d/settings";
 import InstallPanel from "../pwa/InstallPanel";
 import { characterSubtitle } from "../labels";
@@ -12,9 +13,7 @@ export default function SettingsPage() {
   const dice3d = useDice3dEnabled();
 
   async function handleDeleteForever(character: Character) {
-    const confirmed = window.confirm(
-      `¿Borrar para siempre a "${character.name}"? Esta acción no se puede deshacer.`,
-    );
+    const confirmed = window.confirm(`¿Borrar para siempre a "${character.name}"? Esta acción no se puede deshacer.`);
     if (!confirmed) return;
     await deleteForever(character.id);
   }
@@ -71,6 +70,8 @@ export default function SettingsPage() {
         )}
       </div>
 
+      <ContentPacksPanel />
+
       <InstallPanel />
 
       <BackupPanel />
@@ -78,14 +79,14 @@ export default function SettingsPage() {
       <div className="panel">
         <h2>Créditos y licencias</h2>
         <p>
-          Grimorio es una herramienta personal, gratuita y no oficial, compatible con quinta edición. No está
-          afiliada ni respaldada por Wizards of the Coast.
+          Grimorio es una herramienta personal, gratuita y no oficial, compatible con quinta edición. No está afiliada
+          ni respaldada por Wizards of the Coast.
         </p>
         <p className="muted">
-          This work includes material from the System Reference Document 5.1 ("SRD 5.1") and the System
-          Reference Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at
-          https://www.dndbeyond.com/srd. The SRD 5.1 and SRD 5.2.1 are licensed under the Creative Commons
-          Attribution 4.0 International License, available at https://creativecommons.org/licenses/by/4.0/legalcode.
+          This work includes material from the System Reference Document 5.1 ("SRD 5.1") and the System Reference
+          Document 5.2.1 ("SRD 5.2.1") by Wizards of the Coast LLC, available at https://www.dndbeyond.com/srd. The SRD
+          5.1 and SRD 5.2.1 are licensed under the Creative Commons Attribution 4.0 International License, available at
+          https://creativecommons.org/licenses/by/4.0/legalcode.
         </p>
       </div>
     </section>

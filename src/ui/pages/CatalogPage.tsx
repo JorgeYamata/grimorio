@@ -193,7 +193,8 @@ export default function CatalogPage() {
 
       <p className="hint">
         Muestra inicial basada en el SRD 5.1 y el SRD 5.2.1 (CC-BY-4.0). Las descripciones del SRD son resúmenes.
-        Los hechizos personalizados se guardan solo en este dispositivo.
+        Tus hechizos personalizados y los de tus paquetes de contenido se guardan en este dispositivo y, si iniciaste
+        sesión, en tu cuenta (solo los ves tú).
       </p>
     </section>
   );

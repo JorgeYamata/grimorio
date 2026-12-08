@@ -1,0 +1,198 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
+import {
+  packTemplateCsv,
+  packTemplateJson,
+  parsePackCsv,
+  parsePackJson,
+  type ParsedPack,
+} from "../../content/packs/packFormat";
+import { db } from "../../db/database";
+import { countCharactersUsingPack, importPack, installedPacks, removePack } from "../../db/packRepository";
+import type { Edition } from "../../models/character";
+import { downloadText } from "../download";
+
+// Ajustes → Paquetes de contenido: importar hechizos de tus libros desde un archivo privado.
+export default function ContentPacksPanel() {
+  const spells = useLiveQuery(() => db.spells.toArray(), []);
+  const packs = installedPacks(spells ?? []);
+  const [csv, setCsv] = useState<{ content: string; fileName: string } | null>(null);
+  const [csvName, setCsvName] = useState("");
+  const [csvEdition, setCsvEdition] = useState<Edition>("2024");
+  const [parsed, setParsed] = useState<ParsedPack | null>(null);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const [fileKey, setFileKey] = useState(0);
+
+  function reset() {
+    setCsv(null);
+    setParsed(null);
+    setFileKey((key) => key + 1);
+  }
+
+  async function handleFile(file: File | undefined) {
+    setError("");
+    setMessage("");
+    setParsed(null);
+    setCsv(null);
+    if (!file) return;
+    const content = await file.text();
+    try {
+      if (file.name.toLowerCase().endsWith(".json")) {
+        setParsed(parsePackJson(content));
+      } else {
+        setCsv({ content, fileName: file.name });
+        setCsvName(file.name.replace(/\.[^.]+$/, ""));
+      }
+    } catch (fileError) {
+      setError(fileError instanceof Error ? fileError.message : "No se pudo leer el archivo.");
+    }
+  }
+
+  function readCsv() {
+    if (!csv) return;
+    setError("");
+    try {
+      setParsed(parsePackCsv(csv.content, csvName, csvEdition));
+    } catch (csvError) {
+      setError(csvError instanceof Error ? csvError.message : "No se pudo leer la hoja.");
+    }
+  }
+
+  async function handleImport() {
+    if (!parsed) return;
+    try {
+      const replacing = packs.some((pack) => pack.slug === parsed.slug);
+      const { added, removed } = await importPack(parsed);
+      setMessage(
+        `${replacing ? "Paquete actualizado" : "Paquete importado"}: ${added} hechizos${removed > 0 ? `, ${removed} quitados` : ""}.`,
+      );
+      reset();
+    } catch (importError) {
+      setError(importError instanceof Error ? importError.message : "No se pudo importar.");
+    }
+  }
+
+  async function handleRemove(slug: string, name: string) {
+    const used = await countCharactersUsingPack(slug);
+    const warning = used > 0 ? ` ${used} personaje(s) tienen hechizos de este paquete y los perderán de su lista.` : "";
+    if (!window.confirm(`¿Quitar el paquete «${name}»?${warning}`)) return;
+    const removed = await removePack(slug);
+    setMessage(`Paquete quitado (${removed} hechizos).`);
+  }
+
+  return (
+    <div className="panel">
+      <h2>Paquetes de contenido</h2>
+      <p className="hint">
+        Carga hechizos de tus libros desde un archivo tuyo: una hoja de cálculo (CSV) o un JSON. Quedan solo en tu
+        cuenta y en tus dispositivos; no se publican en la app.
+      </p>
+
+      <div className="sheet-actions pack-templates">
+        <button
+          type="button"
+          className="button small"
+          onClick={() => downloadText("plantilla-paquete.csv", packTemplateCsv(), "text/csv")}
+        >
+          Plantilla de hoja (CSV)
+        </button>
+        <button
+          type="button"
+          className="button small"
+          onClick={() => downloadText("plantilla-paquete.json", packTemplateJson(), "application/json")}
+        >
+          Plantilla JSON
+        </button>
+      </div>
+
+      <label className="field">
+        <span>Archivo del paquete (.csv o .json)</span>
+        <input
+          key={fileKey}
+          type="file"
+          accept=".csv,.json,text/csv,application/json"
+          onChange={(event) => void handleFile(event.target.files?.[0])}
+        />
+      </label>
+
+      {csv && !parsed && (
+        <div className="edit-grid">
+          <label className="field">
+            <span>Nombre del paquete</span>
+            <input value={csvName} onChange={(event) => setCsvName(event.target.value)} />
+          </label>
+          <label className="field">
+            <span>Reglas (si una fila no dice su edición)</span>
+            <select value={csvEdition} onChange={(event) => setCsvEdition(event.target.value as Edition)}>
+              <option value="2024">2024</option>
+              <option value="2014">2014</option>
+            </select>
+          </label>
+          <button type="button" className="button" onClick={readCsv}>
+            Revisar hoja
+          </button>
+        </div>
+      )}
+
+      {parsed && (
+        <div className="pack-preview">
+          <p>
+            <strong>{parsed.name}</strong>: {parsed.spells.length} hechizos listos
+            {parsed.errors.length > 0 && `, ${parsed.errors.length} con errores (no se importan)`}.
+          </p>
+          {parsed.errors.length > 0 && (
+            <ul className="pack-errors">
+              {parsed.errors.slice(0, 20).map((problem) => (
+                <li key={problem}>{problem}</li>
+              ))}
+              {parsed.errors.length > 20 && <li>… y {parsed.errors.length - 20} más.</li>}
+            </ul>
+          )}
+          <div className="sheet-actions">
+            <button
+              type="button"
+              className="button button-primary"
+              disabled={parsed.spells.length === 0}
+              onClick={() => void handleImport()}
+            >
+              {packs.some((pack) => pack.slug === parsed.slug) ? "Actualizar paquete" : "Importar"}
+            </button>
+            <button type="button" className="button" onClick={reset}>
+              Cancelar
+            </button>
+          </div>
+        </div>
+      )}
+
+      {error && <p className="field-error">{error}</p>}
+      {message && <p className="hint">{message}</p>}
+
+      {packs.length > 0 && (
+        <ul className="pack-list">
+          {packs.map((pack) => (
+            <li key={pack.slug}>
+              <div>
+                <strong>{pack.name}</strong>
+                <p className="muted">
+                  {pack.spellCount} hechizos · reglas {pack.editions.sort().join(" y ")}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="button small button-danger"
+                onClick={() => void handleRemove(pack.slug, pack.name)}
+              >
+                Quitar
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="hint">
+        Para actualizar un paquete, vuelve a importarlo con el mismo nombre. Los hechizos aparecen en el buscador de
+        cada personaje (según su edición) y en el Catálogo.
+      </p>
+    </div>
+  );
+}

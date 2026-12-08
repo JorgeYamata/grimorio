@@ -2000,3 +2000,36 @@ textarea:disabled {
     right: 22rem; /* no rodar bajo la columna de dados */
   }
 }
+
+/* Etapa 15: paquetes de contenido */
+.pack-templates {
+  margin: 0.5rem 0 0.9rem;
+}
+.pack-preview {
+  margin-top: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+.pack-errors {
+  margin: 0.5rem 0;
+  padding-left: 1.2rem;
+  color: var(--danger, #e08a8a);
+  font-size: 0.9rem;
+}
+.pack-list {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+}
+.pack-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.pack-list p {
+  margin: 0.2rem 0 0;
+}
