@@ -1,13 +1,15 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
 import { exportCharacter } from "../../db/backupRepository";
-import { duplicateCharacter, getCharacter, moveToTrash } from "../../db/characterRepository";
+import { duplicateCharacter, getCharacter, moveToTrash, updateCharacter } from "../../db/characterRepository";
 import { backupFileName } from "../../models/backup";
 import type { Character } from "../../models/character";
 import { setDiceContext } from "../dice/diceStore";
 import { downloadJson } from "../download";
+import Portrait from "../components/Portrait";
 import { characterSubtitle } from "../labels";
+import { imageFileToPortrait } from "../portraitImage";
 
 const tabs = [
   { to: "resumen", label: "Resumen" },
@@ -24,6 +26,7 @@ const tabs = [
 export default function CharacterSheetPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const [portraitError, setPortraitError] = useState("");
 
   // undefined = todavía cargando; null = no existe.
   const character = useLiveQuery(
@@ -45,6 +48,16 @@ export default function CharacterSheetPage() {
   async function handleExport(target: Character) {
     const file = await exportCharacter(target.id);
     downloadJson(backupFileName("character", file.exportedAt, target.name), file);
+  }
+
+  async function handlePortrait(target: Character, file: File | undefined) {
+    setPortraitError("");
+    if (!file) return;
+    try {
+      await updateCharacter(target.id, { portrait: await imageFileToPortrait(file) });
+    } catch (error) {
+      setPortraitError(error instanceof Error ? error.message : "No se pudo guardar el retrato.");
+    }
   }
 
   async function handleTrash(target: Character) {
@@ -74,9 +87,35 @@ export default function CharacterSheetPage() {
   return (
     <section className="sheet">
       <header className="sheet-header">
-        <div>
-          <h1>{character.name}</h1>
-          <p>{characterSubtitle(character)}</p>
+        <div className="sheet-identity">
+          <label className="portrait-picker" title="Cambiar retrato">
+            <Portrait character={character} size="large" />
+            <span className="portrait-edit">Cambiar</span>
+            <input
+              type="file"
+              accept="image/*"
+              className="visually-hidden"
+              aria-label="Cambiar retrato"
+              onChange={(event) => {
+                void handlePortrait(character, event.target.files?.[0]);
+                event.target.value = "";
+              }}
+            />
+          </label>
+          <div>
+            <h1>{character.name}</h1>
+            <p>{characterSubtitle(character)}</p>
+            {character.portrait && (
+              <button
+                type="button"
+                className="link-button portrait-remove"
+                onClick={() => void updateCharacter(character.id, { portrait: null })}
+              >
+                Quitar retrato
+              </button>
+            )}
+            {portraitError && <p className="field-error">{portraitError}</p>}
+          </div>
         </div>
         <div className="sheet-actions">
           <span className={`edition-badge edition-${character.edition}`}>Reglas {character.edition}</span>

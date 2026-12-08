@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
 import { listMyTables } from "../cloud/tablesApi";
+import NavIcon from "./components/NavIcon";
 import DiceTray from "./dice/DiceTray";
 import { setRollContext } from "./dice/diceStore";
 import { startRollFeed } from "./dice/rollFeed";
@@ -36,6 +37,7 @@ export default function AppLayout() {
     <div className="app">
       <header className="app-header">
         <Link to="/" className="brand">
+          <img src={`${import.meta.env.BASE_URL}arte/logo-64.webp`} alt="" width="32" height="32" />
           Grimorio
         </Link>
         <nav className="main-nav">
@@ -57,6 +59,26 @@ export default function AppLayout() {
       <main className="app-main">
         <Outlet />
       </main>
+
+      {/* En el teléfono, la navegación va abajo, al alcance del pulgar. */}
+      <nav className="bottom-nav" aria-label="Navegación principal">
+        <NavLink to="/" end>
+          <NavIcon name="characters" />
+          Personajes
+        </NavLink>
+        <NavLink to="/mesas">
+          <NavIcon name="tables" />
+          Mesas
+        </NavLink>
+        <NavLink to="/catalogo">
+          <NavIcon name="catalog" />
+          Catálogo
+        </NavLink>
+        <NavLink to="/ajustes">
+          <NavIcon name="settings" />
+          Ajustes
+        </NavLink>
+      </nav>
 
       <footer className="app-footer">
         Herramienta personal no oficial, compatible con 5E. Incluye material del SRD 5.1 y

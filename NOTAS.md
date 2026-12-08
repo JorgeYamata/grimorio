@@ -68,10 +68,11 @@ Hechas (1 a 12.4):
 - 13: el DM da inspiración y elige si su mesa sube por experiencia o por hitos; con hitos otorga "Subir de nivel" y al jugador se le desbloquea el asistente (SQL: supabase/dm-mejoras.sql).
 - 14: dados 3D con three.js (se cargan aparte; interruptor en Ajustes → Dados). Buscador de hechizos: muestra los de tus clases, casilla "Ver todos" y etiqueta "Otra lista".
 - 15: paquetes de contenido: hechizos de tus libros desde un CSV (hoja de cálculo) o JSON privado; Ajustes → Paquetes de contenido (plantillas, revisar errores por fila, actualizar, quitar). Se guardan como hechizos "pack:" y se sincronizan con tu cuenta.
+- 16.1: estilo del boceto (paleta morado noche/oro/pergamino/vino, Cinzel + Alegreya Sans, filigrana en paneles), barra inferior en el teléfono, retratos (subir imagen; si no, inicial), lista de personajes con PG y buscador, ilustraciones de "vacío". Originales en arte/, versiones ligeras en public/arte/.
 
 Pendientes:
 
-- **Siguiente — 16:** rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Claude dirá qué imágenes se necesitan.
+- **Siguiente — 16.2 y 16.3:** hoja del personaje con el estilo del boceto; bienvenida, icono nuevo y pulido. (Etapa 16: rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Ilustraciones ya hechas con IA en arte/.)
 - 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
 

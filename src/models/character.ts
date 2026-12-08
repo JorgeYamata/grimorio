@@ -249,6 +249,13 @@ export const characterSchema = z.object({
     .default(null),
   // Subidas de nivel que el DM otorgó por hito y aún no se usan.
   levelUpsAvailable: z.number().int().min(0).default(0),
+  // Retrato: imagen pequeña (data URL WebP o JPEG) que sube el jugador. null = se muestra la inicial.
+  portrait: z
+    .string()
+    .max(300_000, "El retrato es demasiado grande")
+    .refine((value) => /^data:image\/(webp|jpeg|png);base64,/.test(value), "El retrato debe ser una imagen")
+    .nullable()
+    .default(null),
   abilityScores: z.object({
     str: abilityScore,
     dex: abilityScore,
@@ -360,6 +367,7 @@ export function defaultCharacterData(): Pick<
   | "levelMode"
   | "dmTable"
   | "levelUpsAvailable"
+  | "portrait"
   | "speciesId"
   | "backgroundId"
   | "abilityBonuses"
@@ -381,6 +389,7 @@ export function defaultCharacterData(): Pick<
     levelMode: "xp",
     dmTable: null,
     levelUpsAvailable: 0,
+    portrait: null,
     speciesId: null,
     backgroundId: null,
     abilityBonuses: [],

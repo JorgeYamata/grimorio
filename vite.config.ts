@@ -31,7 +31,7 @@ export default defineConfig({
       },
       workbox: {
         // Todo lo que la app necesita se guarda en el dispositivo la primera vez que se abre.
-        globPatterns: ["**/*.{js,css,html,svg,png,woff,woff2}"],
+        globPatterns: ["**/*.{js,css,html,svg,png,webp,woff,woff2}"],
         // El catálogo de hechizos del SRD hace que el archivo principal pese más de 2 MB.
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         cleanupOutdatedCaches: true,

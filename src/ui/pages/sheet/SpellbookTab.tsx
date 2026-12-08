@@ -492,7 +492,10 @@ export default function SpellbookTab() {
         </div>
 
         {myEntries.length === 0 ? (
-          <p className="muted">Todavía no tienes hechizos. Agrégalos desde el buscador de abajo.</p>
+          <div className="empty-inline">
+            <img src={`${import.meta.env.BASE_URL}arte/vacio-hechizos.webp`} alt="" width="160" height="136" loading="lazy" />
+            <p className="muted">Todavía no tienes hechizos. Agrégalos desde el buscador de abajo.</p>
+          </div>
         ) : (
           <div className="spell-list">
             {myEntries.map(({ entry, spell }) =>

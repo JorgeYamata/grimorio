@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import EmptyState from "../../components/EmptyState";
 import { Link, useNavigate } from "react-router";
 import { useCloudState } from "../../../cloud/cloudSync";
 import { createGameTable, joinGameTable, listMyTables, type MyTables } from "../../../cloud/tablesApi";
@@ -60,12 +61,17 @@ function TablesContent() {
       {tables === null && !error ? (
         <p className="muted">Cargando tus mesas…</p>
       ) : (
-        tables && (
+        tables &&
+        (tables.asDm.length === 0 && tables.asPlayer.length === 0 ? (
+          <EmptyState image="vacio-mesas.webp" title="Aún no tienes mesas">
+            <p>Únete a la mesa de tu DM con su código de invitación, o crea una si tú diriges la partida.</p>
+          </EmptyState>
+        ) : (
           <>
             <TableList title="Mesas que diriges (DM)" tables={tables.asDm} empty="Todavía no diriges ninguna mesa." />
             <TableList title="Mesas donde juegas" tables={tables.asPlayer} empty="Todavía no te unes a ninguna mesa." />
           </>
-        )
+        ))
       )}
 
       <div className="columns">
@@ -86,7 +92,7 @@ function TableList({ title, tables, empty }: { title: string; tables: GameTable[
         <ul className="card-grid">
           {tables.map((table) => (
             <li key={table.id}>
-              <Link to={`/mesa/${table.id}`} className="card character-card">
+              <Link to={`/mesa/${table.id}`} className="card table-card">
                 <span className={`edition-badge edition-${table.edition}`}>{tableEditionLabel(table.edition)}</span>
                 <h2>{table.name}</h2>
                 <p>DM: {table.dm_name}</p>
