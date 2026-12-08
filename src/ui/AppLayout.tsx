@@ -1,15 +1,20 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
 import { listMyTables } from "../cloud/tablesApi";
 import DiceTray from "./dice/DiceTray";
 import { setRollContext } from "./dice/diceStore";
 import { startRollFeed } from "./dice/rollFeed";
+import { useDice3dEnabled } from "./dice3d/settings";
 import UpdatePrompt from "./pwa/UpdatePrompt";
 import { useOnlineStatus } from "./pwa/connection";
 
+// Los dados 3D (con three.js) se descargan aparte, solo si están encendidos.
+const Dice3DOverlay = lazy(() => import("./dice3d/Dice3DOverlay"));
+
 export default function AppLayout() {
   const online = useOnlineStatus();
+  const dice3d = useDice3dEnabled();
   const { received, userId } = useCloudState();
 
   // Arranca la sincronización con la nube (si está configurada y hay sesión iniciada).
@@ -79,6 +84,11 @@ export default function AppLayout() {
       )}
 
       <DiceTray />
+      {dice3d && (
+        <Suspense fallback={null}>
+          <Dice3DOverlay />
+        </Suspense>
+      )}
 
       <UpdatePrompt />
     </div>

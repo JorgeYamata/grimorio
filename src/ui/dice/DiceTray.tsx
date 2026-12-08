@@ -5,7 +5,7 @@ import { criticalKind, describeBreakdown, type RollMode } from "../../rules/dice
 import { useOnlineStatus } from "../pwa/connection";
 import { closeTray, dismissIncoming, openTray, roll, setMode, useDice } from "./diceStore";
 
-const QUICK_DICE = [4, 6, 8, 10, 12, 20, 100];
+const QUICK_DICE = [4, 6, 8, 10, 12, 20];
 const MODES: RollMode[] = ["normal", "advantage", "disadvantage"];
 
 // Bandeja de dados: botón flotante, panel para tirar y avisos de tiradas de otros jugadores.
@@ -68,7 +68,7 @@ export default function DiceTray() {
             {character && ` Personaje: ${character.name}.`}
           </p>
 
-          <div className="mode-toggle" role="group" aria-label="Ventaja o desventaja">
+          <div className="mode-toggle" role="group" aria-label="Ventaja, desventaja o porcentual">
             {MODES.map((mode) => (
               <button
                 key={mode}
@@ -80,6 +80,15 @@ export default function DiceTray() {
                 {rollModeLabels[mode]}
               </button>
             ))}
+            <button
+              type="button"
+              className="button small"
+              disabled={dice.busy}
+              title="Tira 1d100 con dos d10: decenas y unidades"
+              onClick={() => rollNow("1d100", "Porcentual")}
+            >
+              Porcentual
+            </button>
           </div>
 
           <div className="quick-dice">

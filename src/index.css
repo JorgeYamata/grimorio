@@ -1977,3 +1977,26 @@ textarea:disabled {
 .cast-undo {
   margin: 0.5rem 0 0;
 }
+.item-tag.off-list {
+  border-color: var(--gold);
+  color: var(--gold);
+  margin-right: 0.3rem;
+}
+
+/* Etapa 14: dados 3D */
+.dice3d-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+.dice3d-overlay canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 1200px) {
+  body.dice-open .dice3d-overlay {
+    right: 22rem; /* no rodar bajo la columna de dados */
+  }
+}

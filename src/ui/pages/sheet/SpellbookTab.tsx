@@ -183,6 +183,7 @@ export default function SpellbookTab() {
   const [onlyPrepared, setOnlyPrepared] = useState(false);
   const [search, setSearch] = useState("");
   const [classFilter, setClassFilter] = useState<SpellClass | "all">("all");
+  const [showAll, setShowAll] = useState(false); // ver también hechizos de otras listas
   // Último espacio gastado: se puede deshacer durante unos segundos (los espacios solo vuelven con descanso).
   const [lastSpend, setLastSpend] = useState<{
     slot: number | "pact";
@@ -303,15 +304,26 @@ export default function SpellbookTab() {
     );
 
   const ownedIds = new Set(spellcasting.spells.map((entry) => entry.spellId));
-  const searching = search.trim() !== "" || classFilter !== "all";
+  // Listas de conjuros de las clases del personaje. Un hechizo sin clases (personalizado) cuenta como de cualquiera.
+  const myLists = new Set<string>(
+    character.classes.flatMap((characterClass) =>
+      characterClass.classId && (spellClassSchema.options as string[]).includes(characterClass.classId)
+        ? [characterClass.classId]
+        : [],
+    ),
+  );
+  const inMyLists = (spell: Spell) =>
+    myLists.size === 0 || spell.classes.length === 0 || spell.classes.some((spellClass) => myLists.has(spellClass));
+  const onlyMine = !showAll && classFilter === "all" && myLists.size > 0;
+  const searching = search.trim() !== "" || classFilter !== "all" || onlyMine;
   const searchResults = searching
     ? filterSpells(catalog.forEdition(character.edition), {
         ...emptySpellFilters,
         text: search,
         spellClass: classFilter,
       })
-        .filter((spell) => !ownedIds.has(spell.id))
-        .slice(0, 20)
+        .filter((spell) => !ownedIds.has(spell.id) && (!onlyMine || inMyLists(spell)))
+        .slice(0, 30)
     : [];
 
   const concentrationSpell = spellcasting.concentration ? catalog.find(spellcasting.concentration) : undefined;
@@ -488,7 +500,19 @@ export default function SpellbookTab() {
                 <SpellCard
                   key={entry.spellId}
                   spell={spell}
-                  aside={<span className="item-tag">{statusLabels[entry.status]}</span>}
+                  aside={
+                    <>
+                      {!inMyLists(spell) && (
+                        <span
+                          className="item-tag off-list"
+                          title="No es de la lista de tus clases (dote o permiso del DM)"
+                        >
+                          Otra lista
+                        </span>
+                      )}
+                      <span className="item-tag">{statusLabels[entry.status]}</span>
+                    </>
+                  }
                   actions={
                     <SpellActions
                       spell={spell}
@@ -534,12 +558,16 @@ export default function SpellbookTab() {
             aria-label="Buscar hechizos para agregar"
             onChange={(event) => setSearch(event.target.value)}
           />
+          <label className="checkbox">
+            <input type="checkbox" checked={showAll} onChange={(event) => setShowAll(event.target.checked)} />
+            Ver todos (también de otras listas)
+          </label>
           <select
             value={classFilter}
             aria-label="Lista de conjuros de la clase"
             onChange={(event) => setClassFilter(event.target.value as SpellClass | "all")}
           >
-            <option value="all">Todas las clases</option>
+            <option value="all">{onlyMine ? "Mis clases" : "Todas las clases"}</option>
             {spellClassSchema.options.map((spellClass) => (
               <option key={spellClass} value={spellClass}>
                 {spellClassLabels[spellClass]}
@@ -548,6 +576,12 @@ export default function SpellbookTab() {
           </select>
         </div>
 
+        {onlyMine && (
+          <p className="hint">
+            Se muestran los hechizos de tus clases. Si una dote o tu DM te deja aprender uno de otra lista, marca "Ver
+            todos".
+          </p>
+        )}
         {!searching ? (
           <p className="muted">Escribe un nombre o elige una clase para ver hechizos.</p>
         ) : searchResults.length === 0 ? (

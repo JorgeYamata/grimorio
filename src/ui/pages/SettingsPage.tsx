@@ -3,11 +3,13 @@ import { deleteForever, listTrash, restoreFromTrash } from "../../db/characterRe
 import type { Character } from "../../models/character";
 import AccountPanel from "../components/AccountPanel";
 import BackupPanel from "../components/BackupPanel";
+import { setDice3dEnabled, useDice3dEnabled } from "../dice3d/settings";
 import InstallPanel from "../pwa/InstallPanel";
 import { characterSubtitle } from "../labels";
 
 export default function SettingsPage() {
   const trash = useLiveQuery(listTrash, []);
+  const dice3d = useDice3dEnabled();
 
   async function handleDeleteForever(character: Character) {
     const confirmed = window.confirm(
@@ -22,6 +24,18 @@ export default function SettingsPage() {
       <h1>Ajustes</h1>
 
       <AccountPanel />
+
+      <div className="panel">
+        <h2>Dados</h2>
+        <label className="checkbox">
+          <input type="checkbox" checked={dice3d} onChange={(event) => setDice3dEnabled(event.target.checked)} />
+          Dados 3D animados
+        </label>
+        <p className="hint">
+          Al tirar, los dados ruedan por la pantalla y caen en el resultado. Si tu teléfono va lento, apágalos: el
+          resultado es el mismo.
+        </p>
+      </div>
 
       <div className="panel">
         <h2>Papelera</h2>

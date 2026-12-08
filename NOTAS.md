@@ -42,6 +42,7 @@ PWA de hojas de personaje de D&D 5e con reglas 2014 y 2024, para jugar con amigo
 - Recursos de clase y espacios de conjuro: se gastan con botones (o tocando un espacio disponible) y solo se recuperan con descansos o con rasgos que lo permiten (Recuperación arcana, Fuente de magia, Astucia mágica, Maestro sobrenatural); "Deshacer" disponible 15 segundos para un toque por error (contra trampas).
 - Hechizos preparados: no se puede preparar más del límite; en 2014, las clases de hechizos conocidos no pueden aprender más del límite (en multiclase mixta solo se informa).
 - PG extra de dotes y especie: se suman y restan solos a los PG máximos (campo hpBonusApplied guarda lo ya sumado).
+- Hechizos de otras listas (dotes como Iniciado en la magia, permiso del DM): se permiten con "Ver todos" y se marcan "Otra lista"; lo normal es ponerlos "Siempre preparado".
 - Subir de nivel sin experiencia no se permite; en una mesa el DM controla el modo de nivel y la experiencia.
 - Mejora de característica al subir de nivel: sin opción elegida por defecto (no todos la quieren).
 - Bandeja de dados: columna fija a la derecha en pantallas anchas; hoja inferior deslizable en el teléfono.
@@ -65,18 +66,17 @@ Hechas (1 a 12.4):
 - 12.4b: espacios de conjuro que solo se recuperan con descanso o rasgos (Recuperación arcana, Fuente de magia, Astucia mágica).
 - 12.5: límite de hechizos preparados (2024 por tabla; 2014 modificador + nivel o hechizos conocidos) y PG extra de dotes ("PG máximos" y "PG por nivel") y Dureza enana, sumados solos.
 - 13: el DM da inspiración y elige si su mesa sube por experiencia o por hitos; con hitos otorga "Subir de nivel" y al jugador se le desbloquea el asistente (SQL: supabase/dm-mejoras.sql).
+- 14: dados 3D con three.js (se cargan aparte; interruptor en Ajustes → Dados). Buscador de hechizos: muestra los de tus clases, casilla "Ver todos" y etiqueta "Otra lista".
 
 Pendientes:
 
-- **Siguiente — 14:** dados 3D.
-- 15: paquetes de contenido (JSON privado con contenido de los libros de Jorge).
+- **Siguiente — 15:** paquetes de contenido (JSON privado con contenido de los libros de Jorge).
 - 16: rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Claude dirá qué imágenes se necesitan.
 - 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
 
 ## Pendientes pequeños
 
-- Pregunta pendiente: ¿el buscador de hechizos solo debe ofrecer los de las clases del personaje (con casilla "Ver todos")?
 - Ampliar el catálogo de hechizos: hoy solo hay 11 del SRD; agregar el resto con sus tiradas (posible etapa propia o junto con la 15).
 - Rasgos de subclase: hoy solo aparece "Tu subclase te da un rasgo nuevo".
 - Instalar Node 22 LTS en la PC de Jorge.
