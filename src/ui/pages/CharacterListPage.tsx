@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { normalizeText } from "../../content/spellFilters";
 import { listCharacters } from "../../db/characterRepository";
-import EmptyState from "../components/EmptyState";
+import Welcome from "../components/Welcome";
 import Portrait from "../components/Portrait";
 import { characterSubtitle } from "../labels";
 
@@ -19,31 +19,19 @@ export default function CharacterListPage() {
 
   return (
     <section>
-      <div className="page-title">
-        <h1>Mis personajes</h1>
-        <Link to="/personaje/nuevo" className="button button-primary">
-          + Nuevo
-        </Link>
-      </div>
+      {characters !== undefined && characters.length > 0 && (
+        <div className="page-title">
+          <h1>Mis personajes</h1>
+          <Link to="/personaje/nuevo" className="button button-primary">
+            + Nuevo
+          </Link>
+        </div>
+      )}
 
       {characters === undefined ? (
         <p className="muted">Cargando personajes…</p>
       ) : characters.length === 0 ? (
-        <EmptyState
-          image="vacio-personajes.webp"
-          title="Aún no tienes personajes"
-          action={
-            <Link to="/personaje/nuevo" className="button button-primary">
-              Crear mi primer personaje
-            </Link>
-          }
-        >
-          <p>Crea uno con dados, compra de puntos o el conjunto estándar.</p>
-          <p className="muted">
-            ¿Ya tienes personajes en otro dispositivo? Inicia sesión o importa una copia en{" "}
-            <Link to="/ajustes">Ajustes</Link>.
-          </p>
-        </EmptyState>
+        <Welcome />
       ) : (
         <>
           {characters.length > 3 && (

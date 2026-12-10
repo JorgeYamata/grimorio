@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, useNavigate, useParams } from "react-router";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from "react-router";
 import { exportCharacter } from "../../db/backupRepository";
 import { duplicateCharacter, getCharacter, moveToTrash, updateCharacter } from "../../db/characterRepository";
 import { backupFileName } from "../../models/backup";
@@ -36,6 +36,13 @@ export default function CharacterSheetPage() {
     setDiceContext({ character: character ?? null, table: null, secret: false });
     return () => setDiceContext({ character: null });
   }, [character]);
+
+  // En el teléfono las pestañas se desplazan: la activa se centra para que no quede cortada.
+  const tabBar = useRef<HTMLElement>(null);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    tabBar.current?.querySelector(".active")?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [pathname, character?.id]);
 
   async function handleDuplicate(target: Character) {
     const copy = await duplicateCharacter(target.id);
@@ -142,7 +149,7 @@ export default function CharacterSheetPage() {
         </div>
       </header>
 
-      <nav className="sheet-tabs">
+      <nav className="sheet-tabs" ref={tabBar}>
         {tabs.map((tab) => (
           <NavLink key={tab.to} to={tab.to}>
             {tab.label}

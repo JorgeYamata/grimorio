@@ -11,14 +11,14 @@ export default defineConfig({
     // Convierte Grimorio en una PWA: se puede instalar y funciona sin internet.
     VitePWA({
       registerType: "prompt", // cuando haya versión nueva, se pregunta antes de actualizar
-      includeAssets: ["favicon.svg", "apple-touch-icon.png"],
+      includeAssets: ["favicon.png", "favicon.ico", "apple-touch-icon.png"],
       manifest: {
         name: "Grimorio",
         short_name: "Grimorio",
         description: "Hojas de personaje de D&D 5e (reglas 2014 y 2024) que funcionan sin internet.",
         lang: "es",
-        theme_color: "#14110f",
-        background_color: "#14110f",
+        theme_color: "#120b19",
+        background_color: "#120b19",
         display: "standalone",
         orientation: "any",
         start_url: "./",

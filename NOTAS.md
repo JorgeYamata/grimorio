@@ -69,11 +69,12 @@ Hechas (1 a 12.4):
 - 14: dados 3D con three.js (se cargan aparte; interruptor en Ajustes → Dados). Buscador de hechizos: muestra los de tus clases, casilla "Ver todos" y etiqueta "Otra lista".
 - 15: paquetes de contenido: hechizos de tus libros desde un CSV (hoja de cálculo) o JSON privado; Ajustes → Paquetes de contenido (plantillas, revisar errores por fila, actualizar, quitar). Se guardan como hechizos "pack:" y se sincronizan con tu cuenta.
 - 16.1: estilo del boceto (paleta morado noche/oro/pergamino/vino, Cinzel + Alegreya Sans, filigrana en paneles), barra inferior en el teléfono, retratos (subir imagen; si no, inicial), lista de personajes con PG y buscador, ilustraciones de "vacío". Originales en arte/, versiones ligeras en public/arte/.
+- 16.2: hoja del personaje como el boceto (CA en escudo, iniciativa en rombo, PG en rojo vino, características con modificador en círculo que tira, menú ⋯, pestañas en Cinzel).
+- 16.3: bienvenida con la ilustración (cuando no hay personajes), iconos nuevos de la app (pwa, maskable, apple, favicon) desde arte/icono.jpg, pestaña activa centrada en el teléfono.
 
 Pendientes:
 
-- **Siguiente — 16.2 y 16.3:** hoja del personaje con el estilo del boceto; bienvenida, icono nuevo y pulido. (Etapa 16: rediseño visual (sistema de diseño con variables, pantallas, primera impresión, ilustraciones). Referencia: el boceto morado oscuro con dorado de Jorge. Ilustraciones ya hechas con IA en arte/.)
-- 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
+- **Siguiente — 17:** lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
 
 ## Pendientes pequeños
