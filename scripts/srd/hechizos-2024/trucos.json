@@ -1,0 +1,186 @@
+{
+  "acid-splash": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Creas una burbuja ácida en un punto dentro del alcance, donde estalla en una esfera de 1,5 m de radio. Cada criatura que esté en esa esfera debe superar una tirada de salvación de Destreza o recibirá 1d6 de daño de ácido.",
+    "higherLevels": "El daño aumenta en 1d6 cuando alcanzas los niveles 5 (2d6), 11 (3d6) y 17 (4d6)."
+  },
+  "chill-touch": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Instantáneo",
+    "description": "Canalizando el frío de la tumba, haz un ataque de conjuro cuerpo a cuerpo contra un objetivo a tu alcance. Si impacta, el objetivo recibe 1d10 de daño necrótico y no puede recuperar puntos de golpe hasta el final de tu siguiente turno.",
+    "higherLevels": "El daño aumenta en 1d10 cuando alcanzas los niveles 5 (2d10), 11 (3d10) y 17 (4d10)."
+  },
+  "dancing-lights": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "material": "un poco de fósforo",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Creas hasta cuatro luces del tamaño de una antorcha dentro del alcance y les das la apariencia de antorchas, linternas u orbes luminosos que flotan mientras dure el conjuro. También puedes combinar las cuatro luces en una sola forma luminosa de tamaño Mediano y aspecto vagamente humanoide. Sea cual sea la forma que elijas, cada luz emite luz tenue en un radio de 3 m.\n\nComo acción adicional, puedes mover las luces hasta 18 m a un espacio dentro del alcance. Cada luz debe estar a 6 m o menos de otra luz creada por este conjuro, y una luz se desvanece si sale del alcance del conjuro."
+  },
+  "druidcraft": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "Instantáneo",
+    "description": "Susurrando a los espíritus de la naturaleza, creas uno de los siguientes efectos dentro del alcance.\n\nSensor del clima. Creas un efecto sensorial diminuto e inofensivo que predice el clima que habrá en tu ubicación durante las siguientes 24 horas. El efecto puede manifestarse como un orbe dorado para los cielos despejados, una nube para la lluvia, copos de nieve que caen para la nieve, etc. Este efecto persiste durante 1 asalto.\n\nFloración. Haces que, al instante, una flor florezca, una vaina de semillas se abra o el brote de una hoja germine.\n\nEfecto sensorial. Creas un efecto sensorial inofensivo, como la caída de unas hojas, hadas espectrales que bailan, una brisa suave, el sonido de un animal o un tenue olor a mofeta. El efecto debe caber en un cubo de 1,5 m de lado.\n\nJuego de fuego. Enciendes o apagas una vela, una antorcha o una hoguera."
+  },
+  "eldritch-blast": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "duration": "Instantáneo",
+    "description": "Lanzas un rayo de energía crepitante. Haz un ataque de conjuro a distancia contra una criatura u objeto dentro del alcance. Si impacta, el objetivo recibe 1d10 de daño de fuerza.",
+    "higherLevels": "El conjuro crea dos rayos en el nivel 5, tres rayos en el nivel 11 y cuatro rayos en el nivel 17. Puedes dirigir los rayos al mismo objetivo o a objetivos distintos. Haz una tirada de ataque por separado para cada rayo."
+  },
+  "elementalism": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "Instantáneo",
+    "description": "Ejerces control sobre los elementos y creas uno de los siguientes efectos dentro del alcance.\n\nInvocar aire. Creas una brisa lo bastante fuerte para ondear la tela, levantar polvo, agitar las hojas y cerrar puertas y postigos abiertos, todo ello en un cubo de 1,5 m de lado. Las puertas y los postigos que alguien o algo mantenga abiertos no se ven afectados.\n\nInvocar tierra. Creas una fina capa de polvo o arena que cubre las superficies de un área cuadrada de 1,5 m de lado, o haces que aparezca una sola palabra, con tu letra, en un trozo de tierra o arena.\n\nInvocar fuego. Creas una tenue nube de ascuas inofensivas y humo de color y aromático en un cubo de 1,5 m de lado. Tú eliges el color y el aroma, y las ascuas pueden encender velas, antorchas o lámparas en esa área. El aroma del humo permanece durante 1 minuto.\n\nInvocar agua. Creas una rociada de bruma fresca que humedece ligeramente a las criaturas y objetos que estén en un cubo de 1,5 m de lado. También puedes crear 1 taza de agua limpia en un recipiente abierto o sobre una superficie; el agua se evapora en 1 minuto.\n\nModelar elemento. Haces que la tierra, la arena, el fuego, el humo, la bruma o el agua que quepan en un cubo de 30 cm de lado adopten una forma tosca (como la de una criatura) durante 1 hora."
+  },
+  "fire-bolt": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "duration": "Instantáneo",
+    "description": "Arrojas una mota de fuego a una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 1d10 de daño de fuego. Un objeto inflamable al que impacte este conjuro empieza a arder si nadie lo lleva puesto ni lo transporta.",
+    "higherLevels": "El daño aumenta en 1d10 cuando alcanzas los niveles 5 (2d10), 11 (3d10) y 17 (4d10)."
+  },
+  "guidance": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Tocas a una criatura voluntaria y eliges una habilidad. Hasta que termine el conjuro, la criatura suma 1d4 a cualquier prueba de característica que haga usando la habilidad elegida."
+  },
+  "light": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "una luciérnaga o musgo fosforescente",
+    "duration": "1 hora",
+    "description": "Tocas un objeto de tamaño Grande o menor que nadie más lleve puesto ni transporte. Hasta que termine el conjuro, el objeto emite luz brillante en un radio de 6 m y luz tenue otros 6 m más allá. La luz puede tener el color que quieras.\n\nCubrir el objeto con algo opaco bloquea la luz. El conjuro termina si lo vuelves a lanzar."
+  },
+  "mage-hand": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "1 minuto",
+    "description": "Aparece una mano espectral flotante en un punto que elijas dentro del alcance. La mano permanece mientras dure el conjuro, y desaparece si en algún momento está a más de 9 m de ti o si vuelves a lanzar este conjuro.\n\nCuando lanzas el conjuro, puedes usar la mano para manipular un objeto, abrir una puerta o un recipiente que no estén cerrados con llave, guardar un objeto en un recipiente abierto o sacarlo de él, o verter el contenido de un vial.\n\nComo acción de Magia en tus turnos posteriores, puedes volver a controlar la mano de esta manera. Como parte de esa acción, puedes mover la mano hasta 9 m.\n\nLa mano no puede atacar, activar objetos mágicos ni llevar más de 5 kg."
+  },
+  "mending": {
+    "castingTime": "1 minuto",
+    "range": "Toque",
+    "material": "dos imanes naturales",
+    "duration": "Instantáneo",
+    "description": "Este conjuro repara una sola rotura o desgarrón en un objeto que toques, como el eslabón roto de una cadena, las dos mitades de una llave partida, una capa rasgada o una bota de vino que gotea. Siempre que la rotura o el desgarrón no mida más de 30 cm en ninguna dimensión, lo reparas sin dejar rastro del daño.\n\nEste conjuro puede reparar físicamente un objeto mágico, pero no puede devolverle la magia."
+  },
+  "message": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "material": "un alambre de cobre",
+    "duration": "1 asalto",
+    "description": "Señalas a una criatura dentro del alcance y susurras un mensaje. El objetivo (y únicamente el objetivo) escucha el mensaje y puede responder con un susurro que solo tú puedes oír.\n\nPuedes lanzar este conjuro a través de objetos sólidos si conoces al objetivo y sabes que está detrás de la barrera. El silencio mágico, 30 cm de piedra, metal o madera, o una lámina fina de plomo bloquean el conjuro."
+  },
+  "minor-illusion": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "un poco de vellón",
+    "duration": "1 minuto",
+    "description": "Creas un sonido o la imagen de un objeto dentro del alcance que permanece mientras dure el conjuro. Consulta las descripciones siguientes para ver los efectos de cada uno. La ilusión termina si vuelves a lanzar este conjuro.\n\nSi una criatura realiza la acción de Estudiar para examinar el sonido o la imagen, puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si una criatura descubre que se trata de una ilusión, esta se vuelve tenue para esa criatura.\n\nSonido. Si creas un sonido, su volumen puede ir de un susurro a un grito. Puede ser tu voz, la voz de otra persona, el rugido de un león, un redoble de tambores o cualquier otro sonido que elijas. El sonido continúa sin cesar mientras dure el conjuro, o puedes producir sonidos distintos en diferentes momentos antes de que el conjuro termine.\n\nImagen. Si creas la imagen de un objeto (como una silla, unas huellas embarradas o un cofre pequeño), no puede ser mayor que un cubo de 1,5 m de lado. La imagen no puede generar sonido, luz, olor ni ningún otro efecto sensorial. La interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla."
+  },
+  "poison-spray": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "Instantáneo",
+    "description": "Rocías una niebla tóxica sobre una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 1d12 de daño de veneno.",
+    "higherLevels": "El daño aumenta en 1d12 cuando alcanzas los niveles 5 (2d12), 11 (3d12) y 17 (4d12)."
+  },
+  "prestidigitation": {
+    "castingTime": "Acción",
+    "range": "3 m",
+    "duration": "Hasta 1 hora",
+    "description": "Creas un efecto mágico dentro del alcance. Elige el efecto entre las opciones siguientes. Si lanzas este conjuro varias veces, puedes tener activos a la vez hasta tres de sus efectos no instantáneos.\n\nEfecto sensorial. Creas un efecto sensorial instantáneo e inofensivo, como una lluvia de chispas, una ráfaga de viento, unas tenues notas musicales o un olor extraño.\n\nJuego de fuego. Enciendes o apagas al instante una vela, una antorcha o una hoguera pequeña.\n\nLimpiar o ensuciar. Limpias o ensucias al instante un objeto de hasta 0,03 m³.\n\nSensación menor. Enfrías, calientas o das sabor a hasta 0,03 m³ de material inerte durante 1 hora.\n\nMarca mágica. Haces que aparezca una mancha de color, una pequeña marca o un símbolo en un objeto o una superficie durante 1 hora.\n\nCreación menor. Creas un abalorio no mágico o una imagen ilusoria que te cabe en la mano. Dura hasta el final de tu siguiente turno. Un abalorio no puede causar daño y no tiene valor monetario."
+  },
+  "produce-flame": {
+    "castingTime": "Acción adicional",
+    "range": "Lanzador",
+    "duration": "10 minutos",
+    "description": "Aparece una llama titilante en tu mano y permanece allí mientras dure el conjuro. Mientras está allí, la llama no emite calor ni prende nada, y emite luz brillante en un radio de 6 m y luz tenue otros 6 m más allá. El conjuro termina si lo vuelves a lanzar.\n\nHasta que termine el conjuro, puedes realizar una acción de Magia para lanzar fuego a una criatura u objeto que esté a 18 m o menos de ti. Haz un ataque de conjuro a distancia. Si impacta, el objetivo recibe 1d8 de daño de fuego.",
+    "higherLevels": "El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+  },
+  "ray-of-frost": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Un rayo gélido de luz blanquiazul sale disparado hacia una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, recibe 1d8 de daño de frío y su velocidad se reduce en 3 m hasta el principio de tu siguiente turno.",
+    "higherLevels": "El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+  },
+  "resistance": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Tocas a una criatura voluntaria y eliges un tipo de daño: ácido, contundente, frío, fuego, relámpago, necrótico, perforante, veneno, radiante, cortante o trueno. Cuando la criatura recibe daño del tipo elegido antes de que termine el conjuro, reduce el daño total recibido en 1d4. Una criatura solo puede beneficiarse de este conjuro una vez por turno."
+  },
+  "sacred-flame": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Un fulgor como de llamas desciende sobre una criatura que puedas ver dentro del alcance. El objetivo debe superar una tirada de salvación de Destreza o recibirá 1d8 de daño radiante. El objetivo no obtiene ningún beneficio de la cobertura media ni de la de tres cuartos en esta tirada de salvación.",
+    "higherLevels": "El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+  },
+  "shillelagh": {
+    "castingTime": "Acción adicional",
+    "range": "Lanzador",
+    "material": "muérdago",
+    "duration": "1 minuto",
+    "description": "Un garrote o un bastón que sostengas se impregna del poder de la naturaleza. Mientras dure el conjuro, puedes usar tu aptitud mágica en lugar de tu Fuerza para las tiradas de ataque y de daño de los ataques cuerpo a cuerpo con esa arma, y su dado de daño pasa a ser un d8. Si el ataque causa daño, puede ser daño de fuerza o del tipo normal del arma (tú eliges).\n\nEl conjuro termina antes si lo vuelves a lanzar o si sueltas el arma.",
+    "higherLevels": "El dado de daño cambia cuando alcanzas los niveles 5 (d10), 11 (d12) y 17 (2d6)."
+  },
+  "shocking-grasp": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Instantáneo",
+    "description": "Un relámpago salta de ti hacia una criatura que intentas tocar. Haz un ataque de conjuro cuerpo a cuerpo contra el objetivo. Si impacta, el objetivo recibe 1d8 de daño de relámpago y no puede realizar ataques de oportunidad hasta el principio de su siguiente turno.",
+    "higherLevels": "El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+  },
+  "sorcerous-burst": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "duration": "Instantáneo",
+    "description": "Lanzas energía hechicera contra una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 1d8 de daño del tipo que elijas: ácido, frío, fuego, relámpago, veneno, psíquico o trueno.\n\nSi sacas un 8 en un d8 de este conjuro, puedes tirar otro d8 y sumarlo al daño. Cuando lanzas este conjuro, el número máximo de estos d8 que puedes sumar al daño es igual a tu modificador por aptitud mágica.",
+    "higherLevels": "El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+  },
+  "spare-the-dying": {
+    "castingTime": "Acción",
+    "range": "4,5 m",
+    "duration": "Instantáneo",
+    "description": "Elige una criatura dentro del alcance que tenga 0 puntos de golpe y no esté muerta. La criatura pasa a estar estable.",
+    "higherLevels": "El alcance se duplica cuando alcanzas los niveles 5 (9 m), 11 (18 m) y 17 (36 m)."
+  },
+  "starry-wisp": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Lanzas una mota de luz contra una criatura u objeto dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 1d8 de daño radiante y, hasta el final de tu siguiente turno, emite luz tenue en un radio de 3 m y no puede beneficiarse del estado invisible.",
+    "higherLevels": "El daño aumenta en 1d8 cuando alcanzas los niveles 5 (2d8), 11 (3d8) y 17 (4d8)."
+  },
+  "thaumaturgy": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "Hasta 1 minuto",
+    "description": "Manifiestas un pequeño prodigio dentro del alcance. Creas uno de los efectos siguientes dentro del alcance. Si lanzas este conjuro varias veces, puedes tener activos a la vez hasta tres de sus efectos de 1 minuto.\n\nOjos alterados. Cambias el aspecto de tus ojos durante 1 minuto.\n\nVoz atronadora. Tu voz resuena hasta tres veces más alto de lo normal durante 1 minuto. Mientras dure, tienes ventaja en las pruebas de Carisma (Intimidación).\n\nJuego de fuego. Haces que las llamas parpadeen, brillen más, se atenúen o cambien de color durante 1 minuto.\n\nMano invisible. Haces que una puerta o ventana que no esté cerrada con llave se abra o se cierre de golpe al instante.\n\nSonido fantasma. Creas un sonido instantáneo que procede de un punto de tu elección dentro del alcance, como el retumbar de un trueno, el graznido de un cuervo o unos susurros de mal agüero.\n\nTemblores. Provocas temblores inofensivos en el suelo durante 1 minuto."
+  },
+  "true-strike": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "un arma con la que tengas competencia y que valga al menos 1 pc",
+    "duration": "Instantáneo",
+    "description": "Guiado por un destello de intuición mágica, realizas un ataque con el arma usada para lanzar el conjuro. El ataque usa tu aptitud mágica para las tiradas de ataque y de daño en lugar de la Fuerza o la Destreza. Si el ataque causa daño, puede ser daño radiante o del tipo normal del arma (tú eliges).",
+    "higherLevels": "Tanto si causas daño radiante como del tipo normal del arma, el ataque causa daño radiante adicional cuando alcanzas los niveles 5 (1d6), 11 (2d6) y 17 (3d6)."
+  },
+  "vicious-mockery": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Lanzas una sarta de insultos mezclados con encantamientos sutiles contra una criatura que puedas ver u oír dentro del alcance. El objetivo debe superar una tirada de salvación de Sabiduría o recibirá 1d6 de daño psíquico y tendrá desventaja en la siguiente tirada de ataque que haga antes del final de su siguiente turno.",
+    "higherLevels": "El daño aumenta en 1d6 cuando alcanzas los niveles 5 (2d6), 11 (3d6) y 17 (4d6)."
+  }
+}

@@ -1,4 +1,7 @@
+import type { Edition } from "../../models/character";
 import { spellEffectSchema, type Spell, type SpellEffect, type SpellEffectInput } from "../../models/spell";
+import generatedData from "./data/hechizos-srd.json";
+import { srdSpellEffect } from "./spellEffects";
 
 type SpellData = Omit<Spell, "id" | "edition" | "source" | "effect"> & {
   effect?: SpellEffect | null;
@@ -38,8 +41,9 @@ const VS = {
   materialDescription: "",
 };
 
-// Muestra inicial. Las descripciones son resúmenes de las reglas, no el texto completo del SRD.
-export const SRD_SPELLS: Spell[] = [
+// Muestra inicial escrita a mano (resúmenes). Cada hechizo se reemplaza por su versión
+// con el texto oficial cuando entra en data/hechizos-srd.json (se agregan por lotes).
+const HAND_WRITTEN_SPELLS: Spell[] = [
   ...bothEditions("fire-bolt", {
     name: "Descarga de fuego",
     level: 0,
@@ -334,4 +338,29 @@ export const SRD_SPELLS: Spell[] = [
       upcastDice: "1d6",
     }),
   }),
+];
+
+// Registro de data/hechizos-srd.json (lo genera scripts/srd/build_spells.py).
+type GeneratedSpell = Omit<Spell, "id" | "edition" | "source" | "effect" | "updatedAt"> & {
+  key: string;
+  edition: Edition;
+};
+
+const GENERATED = generatedData as unknown as GeneratedSpell[];
+
+// 2014: texto oficial del SRD 5.1 en español. 2024: traducción fiel del SRD 5.2.1.
+// Ambos con licencia CC-BY-4.0 (ver la pantalla de Créditos).
+const generatedSpells: Spell[] = GENERATED.map(({ key, edition, ...data }) => ({
+  ...data,
+  id: `${edition === "2014" ? "srd51" : "srd521"}:${key}`,
+  edition,
+  source: edition === "2014" ? "SRD 5.1" : "SRD 5.2.1",
+  effect: srdSpellEffect(key, edition),
+}));
+
+const generatedIds = new Set(generatedSpells.map((spell) => spell.id));
+
+export const SRD_SPELLS: Spell[] = [
+  ...generatedSpells,
+  ...HAND_WRITTEN_SPELLS.filter((spell) => !generatedIds.has(spell.id)),
 ];

@@ -88,6 +88,17 @@ export default function SettingsPage() {
           5.1 and SRD 5.2.1 are licensed under the Creative Commons Attribution 4.0 International License, available at
           https://creativecommons.org/licenses/by/4.0/legalcode.
         </p>
+        <p className="muted">
+          Esta obra incluye materiales extraídos del Documento de referencia del sistema 5.1 (“SRD 5.1”) de Wizards of
+          the Coast LLC, que está disponible en https://dnd.wizards.com/es/resources/systems-reference-document. El SRD
+          5.1 tiene la licencia Creative Commons Atribución/Reconocimiento 4.0 Licencia Pública Internacional, que está
+          disponible en https://creativecommons.org/licenses/by/4.0/legalcode.es.
+        </p>
+        <p className="muted">
+          Los hechizos de 2014 usan el texto oficial del SRD 5.1 en español. Los de 2024 son una traducción al español
+          del SRD 5.2.1 hecha para Grimorio (obra modificada: traducida). Los datos de nivel, escuela y clases se
+          tomaron del proyecto 5e-bits/5e-database (licencia MIT).
+        </p>
       </div>
     </section>
   );

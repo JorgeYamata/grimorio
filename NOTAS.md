@@ -46,8 +46,12 @@ PWA de hojas de personaje de D&D 5e con reglas 2014 y 2024, para jugar con amigo
 - Subir de nivel sin experiencia no se permite; en una mesa el DM controla el modo de nivel y la experiencia.
 - Mejora de característica al subir de nivel: sin opción elegida por defecto (no todos la quieren).
 - Bandeja de dados: columna fija a la derecha en pantallas anchas; hoja inferior deslizable en el teléfono.
+- Una sola app (no versión privada aparte): la pública trae el SRD completo; el contenido de los libros comprados viaja en paquetes privados (cuenta o mesa). Nunca se mete texto de los libros en el código, porque el repositorio y la página son públicos.
 - Play Store: solo contenido SRD. El contenido de libros propios va en paquetes privados (etapa 15): el usuario los escribe y los importa; la app no los trae.
 - Diseños por clase, imagen de perfil con IA e inglés van al final (versión Pro).
+- Descripciones de hechizos: las oficiales. 2014 = texto del SRD 5.1 oficial en español (PDF de Wizards en fuentes/, fuera de Git); 2024 = traducción fiel del SRD 5.2.1 en inglés, con los términos del SRD 5.1 en español. Ambos son CC-BY-4.0: la app lleva una pantalla de Créditos con la atribución.
+- DM: una sola cuenta con "Modo DM" (cambia entre Jugador y DM; cada modo con su inicio y su barra). No hay cuentas de DM separadas.
+- Videollamada: no va dentro de la app; botón "Unirse a la llamada" con un enlace de llamada de WhatsApp que pega el DM. El video propio queda como idea para Pro.
 
 ## Plan de etapas
 
@@ -74,12 +78,25 @@ Hechas (1 a 12.4):
 
 Pendientes:
 
-- **Siguiente — 17:** lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
+- **Siguiente — 16.5: catálogo SRD completo** (antes del lanzamiento), por lotes:
+  - Hecho: lote 1, trucos (24 de 2014 y 27 de 2024) con descripción oficial.
+  - Cómo se genera: `python3 scripts/srd/build_spells.py fuentes/SRD_CC_v5.1_ES.pdf /tmp/srd-db` (necesita `pip install pymupdf` y clonar 5e-bits/5e-database en /tmp/srd-db). Escribe src/content/srd/data/hechizos-srd.json.
+  - 2014: el script lee el PDF oficial en español (scripts/srd/parse_srd51_es.py). 2024: traducciones en scripts/srd/hechizos-2024/*.json. Nombres: scripts/srd/nombres.json (solo entran los hechizos que tengan nombre ahí). Tiradas: src/content/srd/spellEffects.ts.
+  - Los hechizos escritos a mano en spells.ts se reemplazan solos cuando su versión oficial entra al JSON.
+  - Siguientes lotes: nivel 1, nivel 2… Después: rasgos de subclase del SRD y dotes del SRD 2024.
+  - Pendiente de decidir: los hechizos oficiales usan metros y la hoja usa pies para la velocidad.
+- **Jugar a distancia y Modo DM** (antes del lanzamiento):
+  - Modo DM: interruptor Jugador/DM; en DM, inicio con sus mesas y sin sus personajes.
+  - Invitación con enlace: el DM la comparte por WhatsApp; al abrirla se entra directo a la mesa (sin escribir el código).
+  - Sala de la mesa: quién está conectado (presencia en tiempo real), historial de tiradas en grande y, para el DM, PG y CA de todos.
+  - Orden de iniciativa: todos tiran, la app ordena y el DM marca el turno actual (visible para todos).
+  - Botón "Unirse a la llamada": el DM pega el enlace de llamada de WhatsApp y todos entran con un toque.
+- **Paquetes compartidos en la mesa** (antes del lanzamiento): el DM importa un paquete en la mesa y todos sus miembros ven esos hechizos (y dotes) mientras pertenezcan a ella; se guarda en Supabase con reglas de mesa. Los paquetes también deben poder traer dotes.
+- 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
 
 ## Pendientes pequeños
 
-- Ampliar el catálogo de hechizos: hoy solo hay 11 del SRD; agregar el resto con sus tiradas (posible etapa propia o junto con la 15).
 - Rasgos de subclase: hoy solo aparece "Tu subclase te da un rasgo nuevo".
 - Instalar Node 22 LTS en la PC de Jorge.
 - Vientoalto: ligarlo al Brujo del catálogo y repartir los bonos del trasfondo.

@@ -56,10 +56,12 @@ export default function SpellCard({ spell, actions, aside }: SpellCardProps) {
               <dd>{spell.duration}</dd>
             </div>
           </dl>
-          <p>{spell.description}</p>
+          {spell.description.split(/\n{2,}/).map((paragraph, index) => (
+            <p key={index}>{paragraph}</p>
+          ))}
           {spell.higherLevels && (
             <p>
-              <strong>A niveles superiores.</strong> {spell.higherLevels}
+              <strong>{spell.level === 0 ? "Mejora de truco." : "A niveles superiores."}</strong> {spell.higherLevels}
             </p>
           )}
           <p className="hint">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { spellSchema } from "../../models/spell";
+import { SRD_EFFECT_KEYS } from "./spellEffects";
 import { SRD_SPELLS } from "./spells";
 
 describe("hechizos del SRD incluidos", () => {
@@ -34,5 +35,47 @@ describe("hechizos del SRD incluidos", () => {
     expect(find("srd51:spiritual-weapon")?.effect?.upcastEvery).toBe(2);
     expect(find("srd521:spiritual-weapon")?.effect?.upcastEvery).toBe(1);
     expect(find("srd51:light")?.effect).toBeNull();
+  });
+});
+
+describe("catálogo SRD generado (texto oficial)", () => {
+  const cantrips = (edition: "2014" | "2024") =>
+    SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === 0);
+
+  it("trae todos los trucos de las dos ediciones", () => {
+    expect(cantrips("2014")).toHaveLength(24);
+    expect(cantrips("2024")).toHaveLength(27);
+  });
+
+  it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");
+    expect(find("srd51:fire-bolt")?.range).toBe("36 m");
+    expect(find("srd51:fire-bolt")?.higherLevels).toContain("nivel 5 (2d10)");
+    expect(find("srd521:vicious-mockery")?.effect).toMatchObject({ save: "wis", dice: "1d6" });
+    expect(find("srd51:vicious-mockery")?.effect).toMatchObject({ save: "wis", dice: "1d4" });
+  });
+
+  it("los trucos que hacen daño traen tiradas que mejoran con el nivel", () => {
+    for (const spell of [...cantrips("2014"), ...cantrips("2024")]) {
+      if (spell.effect) expect(spell.effect.cantripScaling, spell.id).not.toBe("none");
+    }
+  });
+
+  it("cada tirada configurada corresponde a un hechizo del catálogo", () => {
+    for (const key of SRD_EFFECT_KEYS) {
+      expect(
+        SRD_SPELLS.some((spell) => spell.id.endsWith(`:${key}`)),
+        key,
+      ).toBe(true);
+    }
+  });
+
+  it("cada truco tiene descripción, alcance y clases", () => {
+    for (const spell of [...cantrips("2014"), ...cantrips("2024")]) {
+      expect(spell.description.length, spell.id).toBeGreaterThan(40);
+      expect(spell.classes.length, spell.id).toBeGreaterThan(0);
+      if (spell.components.material) expect(spell.components.materialDescription, spell.id).not.toBe("");
+    }
   });
 });

@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Fuentes para generar el catálogo (PDF del SRD); no se suben
+fuentes/
