@@ -22,12 +22,14 @@ import { ABILITIES } from "../../../rules/core/skills";
 import EditableField from "../../components/EditableField";
 import { abilityLabels, sizeLabels } from "../../labels";
 import { casterTypeLabels } from "../../spellLabels";
+import { formatSpeed, useDistanceUnits } from "../../units";
 
 const CUSTOM = "__custom";
 const hitDice: HitDie[] = [6, 8, 10, 12];
 
 export default function DetailsTab() {
   const character = useOutletContext<Character>();
+  const units = useDistanceUnits();
   const save = (changes: Parameters<typeof updateCharacter>[1]) => updateCharacter(character.id, changes);
 
   const saveClass = (index: number, changes: Partial<CharacterClass>) =>
@@ -238,9 +240,7 @@ export default function DetailsTab() {
               <option value={CUSTOM}>Otra (escribir)</option>
             </select>
           </label>
-          {!species && (
-            <EditableField label="Nombre" value={character.species} onSave={(v) => save({ species: v })} />
-          )}
+          {!species && <EditableField label="Nombre" value={character.species} onSave={(v) => save({ species: v })} />}
           <label className="field">
             <span>Trasfondo</span>
             <select value={character.backgroundId ?? CUSTOM} onChange={(e) => chooseBackground(e.target.value)}>
@@ -253,13 +253,17 @@ export default function DetailsTab() {
             </select>
           </label>
           {!background && (
-            <EditableField label="Nombre del trasfondo" value={character.background} onSave={(v) => save({ background: v })} />
+            <EditableField
+              label="Nombre del trasfondo"
+              value={character.background}
+              onSave={(v) => save({ background: v })}
+            />
           )}
           <EditableField label="Alineamiento" value={character.alignment} onSave={(v) => save({ alignment: v })} />
         </div>
         {species && (
           <p className="hint">
-            Tamaño {sizeLabels[species.size]} · Velocidad {species.speed} pies
+            Tamaño {sizeLabels[species.size]} · Velocidad {formatSpeed(species.speed, units)}
             {species.note && ` · ${species.note}`}
           </p>
         )}
@@ -277,8 +281,8 @@ export default function DetailsTab() {
       />
 
       <p className="muted">
-        Reglas {character.edition}. La edición no se cambia después de crear el personaje, para no mezclar
-        reglas. Para jugarlo con la otra edición, crea un personaje nuevo.
+        Reglas {character.edition}. La edición no se cambia después de crear el personaje, para no mezclar reglas. Para
+        jugarlo con la otra edición, crea un personaje nuevo.
       </p>
     </div>
   );

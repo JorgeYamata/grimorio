@@ -13,9 +13,11 @@ import {
 import { addFeat, featFromDefinition, removeFeat } from "../../../models/traits";
 import ClassFeaturesPanel from "../../components/ClassFeaturesPanel";
 import { describeEffect, effectTargetLabels, featCategoryLabels } from "../../labels";
+import { convertDistances, useDistanceUnits } from "../../units";
 
 export default function FeatsTab() {
   const character = useOutletContext<Character>();
+  const units = useDistanceUnits();
   const [catalogId, setCatalogId] = useState("");
   const [catalogSource, setCatalogSource] = useState("");
   const [showCustom, setShowCustom] = useState(false);
@@ -52,7 +54,9 @@ export default function FeatsTab() {
                   {feat.source && <p className="muted">{feat.source}</p>}
                   {feat.description && <p>{feat.description}</p>}
                   {feat.effects.length > 0 && (
-                    <p className="hint">Se aplica solo: {feat.effects.map(describeEffect).join(" · ")}</p>
+                    <p className="hint">
+                      Se aplica solo: {convertDistances(feat.effects.map(describeEffect).join(" · "), units)}
+                    </p>
                   )}
                 </div>
                 <button
@@ -113,8 +117,8 @@ export default function FeatsTab() {
           </button>
         </div>
         <p className="hint">
-          Para dotes de tus libros o rasgos de clase. Si suman a la CA, la iniciativa o la velocidad, agrega un efecto
-          y la app lo aplicará sola.
+          Para dotes de tus libros o rasgos de clase. Si suman a la CA, la iniciativa o la velocidad, agrega un efecto y
+          la app lo aplicará sola.
         </p>
         {showCustom && (
           <CustomFeatForm
@@ -182,7 +186,11 @@ function CustomFeatForm({ onSave }: CustomFeatFormProps) {
         </label>
         <label className="field">
           <span>De dónde viene</span>
-          <input value={source} onChange={(e) => setSource(e.target.value)} placeholder="Ej. Nivel 8, Manual del jugador" />
+          <input
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+            placeholder="Ej. Nivel 8, Manual del jugador"
+          />
         </label>
       </div>
       <label className="field">

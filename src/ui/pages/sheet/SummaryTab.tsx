@@ -6,6 +6,7 @@ import { gainInspiration, spendInspiration } from "../../../rules/core/inspirati
 import { ABILITIES } from "../../../rules/core/skills";
 import RollButton from "../../dice/RollButton";
 import { abilityLabels, formatModifier } from "../../labels";
+import { formatSpeed, useDistanceUnits } from "../../units";
 
 // Con un máximo pequeño se muestran estrellas (★ = disponible, ☆ = vacía); con uno grande, el número.
 function inspirationDisplay(current: number, max: number): string {
@@ -15,6 +16,7 @@ function inspirationDisplay(current: number, max: number): string {
 
 export default function SummaryTab() {
   const character = useOutletContext<Character>();
+  const units = useDistanceUnits();
   const stats = computeStats(character);
   const { inspiration } = character;
   const maxInspiration = character.houseRules.maxInspiration;
@@ -110,7 +112,7 @@ export default function SummaryTab() {
         </li>
         <li>
           <span>Velocidad</span>
-          <strong>{stats.speed} pies</strong>
+          <strong>{formatSpeed(stats.speed, units)}</strong>
         </li>
         <li>
           <Link to="../atributos">Salvaciones y habilidades</Link>

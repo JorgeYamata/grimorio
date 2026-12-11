@@ -14,12 +14,14 @@ import { startingData } from "../../rules/core/startingCharacter";
 import type { AbilityScores } from "../../rules/core/abilityGeneration";
 import AbilityGenerator from "../components/AbilityGenerator";
 import { abilityLabels, formatModifier, skillLabels } from "../labels";
+import { formatSpeed, useDistanceUnits } from "../units";
 
 const CUSTOM = "__custom"; // opción "Otra (escribir)"
 const editions: Edition[] = ["2014", "2024"];
 
 export default function NewCharacterPage() {
   const navigate = useNavigate();
+  const units = useDistanceUnits();
   const [edition, setEdition] = useState<Edition>("2024");
   const [name, setName] = useState("");
   const [classChoice, setClassChoice] = useState("");
@@ -59,7 +61,7 @@ export default function NewCharacterPage() {
 
   async function handleSubmit() {
     if (!abilityScores) {
-      setErrors(["Completa las características (o elige \"A mano\" para dejarlas en 10)."]);
+      setErrors(['Completa las características (o elige "A mano" para dejarlas en 10).']);
       return;
     }
     const extras = startingData(choices);
@@ -201,7 +203,7 @@ export default function NewCharacterPage() {
                   {classDefinition.savingThrows.map((ability) => abilityLabels[ability].short).join(", ")}
                 </li>
               )}
-              {species && <li>Velocidad {species.speed} pies</li>}
+              {species && <li>Velocidad {formatSpeed(species.speed, units)}</li>}
               {preview.abilityBonuses.length > 0 && (
                 <li>
                   Aumentos:{" "}

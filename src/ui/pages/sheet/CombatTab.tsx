@@ -13,12 +13,14 @@ import { hpBonusParts } from "../../../rules/core/hitPointBonus";
 import ClassResourcesPanel from "../../components/ClassResourcesPanel";
 import EditableField from "../../components/EditableField";
 import { conditionLabels, formatModifier } from "../../labels";
+import { convertDistances, feetToMeters, formatSpeed, metersToFeet, useDistanceUnits } from "../../units";
 
 type Combat = Character["combat"];
 type DeathSaveKind = "successes" | "failures";
 
 export default function CombatTab() {
   const character = useOutletContext<Character>();
+  const units = useDistanceUnits();
   const { combat } = character;
   const [amount, setAmount] = useState("");
   const stats = computeStats(character);
@@ -137,11 +139,12 @@ export default function CombatTab() {
             onSave={(v) => saveCombat({ ...combat, hpTemp: Number(v) })}
           />
           <EditableField
-            label="Velocidad base (pies)"
+            label={units === "m" ? "Velocidad base (m)" : "Velocidad base (pies)"}
             kind="number"
             min={0}
-            value={combat.speed}
-            onSave={(v) => saveCombat({ ...combat, speed: Number(v) })}
+            step={units === "m" ? 0.5 : 5}
+            value={units === "m" ? feetToMeters(combat.speed) : combat.speed}
+            onSave={(v) => saveCombat({ ...combat, speed: units === "m" ? metersToFeet(Number(v)) : Number(v) })}
           />
         </div>
         {hpParts.length > 0 && (
@@ -152,7 +155,9 @@ export default function CombatTab() {
           </p>
         )}
 
-        {stats.speed !== combat.speed && <p className="hint">Velocidad final con dotes: {stats.speed} pies.</p>}
+        {stats.speed !== combat.speed && (
+          <p className="hint">Velocidad final con dotes: {formatSpeed(stats.speed, units)}.</p>
+        )}
 
         <div className="rest-buttons">
           <button type="button" className="button" onClick={handleShortRest}>
@@ -272,7 +277,7 @@ export default function CombatTab() {
         {effects.length > 0 ? (
           <ul className="effects">
             {effects.map((effect) => (
-              <li key={effect}>{effect}</li>
+              <li key={effect}>{convertDistances(effect, units)}</li>
             ))}
           </ul>
         ) : (

@@ -6,11 +6,13 @@ import BackupPanel from "../components/BackupPanel";
 import ContentPacksPanel from "../components/ContentPacksPanel";
 import { setDice3dEnabled, useDice3dEnabled } from "../dice3d/settings";
 import InstallPanel from "../pwa/InstallPanel";
+import { setDistanceUnits, useDistanceUnits, type DistanceUnits } from "../units";
 import { characterSubtitle } from "../labels";
 
 export default function SettingsPage() {
   const trash = useLiveQuery(listTrash, []);
   const dice3d = useDice3dEnabled();
+  const units = useDistanceUnits();
 
   async function handleDeleteForever(character: Character) {
     const confirmed = window.confirm(`¿Borrar para siempre a "${character.name}"? Esta acción no se puede deshacer.`);
@@ -33,6 +35,21 @@ export default function SettingsPage() {
         <p className="hint">
           Al tirar, los dados ruedan por la pantalla y caen en el resultado. Si tu teléfono va lento, apágalos: el
           resultado es el mismo.
+        </p>
+      </div>
+
+      <div className="panel">
+        <h2>Unidades</h2>
+        <label className="field">
+          <span>Distancias</span>
+          <select value={units} onChange={(event) => setDistanceUnits(event.target.value as DistanceUnits)}>
+            <option value="ft">Pies (30 pies)</option>
+            <option value="m">Metros (9 m)</option>
+          </select>
+        </label>
+        <p className="hint">
+          Cambia la velocidad, el alcance y las distancias de los hechizos en toda la app. Se usa la equivalencia de los
+          libros: 1,5 m = 5 pies.
         </p>
       </div>
 

@@ -159,7 +159,7 @@ export default function CustomSpellForm({ spell, onDone }: CustomSpellFormProps)
           <span>Alcance *</span>
           <input
             value={form.range}
-            placeholder="Ej. 60 pies, Toque, Personal"
+            placeholder="Ej. 18 m o 60 pies, Toque, Lanzador"
             onChange={(event) => update({ range: event.target.value })}
           />
         </label>

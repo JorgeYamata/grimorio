@@ -51,6 +51,7 @@ PWA de hojas de personaje de D&D 5e con reglas 2014 y 2024, para jugar con amigo
 - Diseños por clase, imagen de perfil con IA e inglés van al final (versión Pro).
 - Descripciones de hechizos: las oficiales. 2014 = texto del SRD 5.1 oficial en español (PDF de Wizards en fuentes/, fuera de Git); 2024 = traducción fiel del SRD 5.2.1 en inglés, con los términos del SRD 5.1 en español. Ambos son CC-BY-4.0: la app lleva una pantalla de Créditos con la atribución.
 - DM: una sola cuenta con "Modo DM" (cambia entre Jugador y DM; cada modo con su inicio y su barra). No hay cuentas de DM separadas.
+- Unidades: Ajustes → Unidades (pies o metros, por defecto pies). Se guarda en el navegador; la velocidad se guarda siempre en pies y los textos se convierten al mostrarlos (1,5 m = 5 pies), en los dos sentidos (src/ui/units.ts).
 - Videollamada: no va dentro de la app; botón "Unirse a la llamada" con un enlace de llamada de WhatsApp que pega el DM. El video propio queda como idea para Pro.
 
 ## Plan de etapas
@@ -84,7 +85,6 @@ Pendientes:
   - 2014: el script lee el PDF oficial en español (scripts/srd/parse_srd51_es.py). 2024: traducciones en scripts/srd/hechizos-2024/*.json. Nombres: scripts/srd/nombres.json (solo entran los hechizos que tengan nombre ahí). Tiradas: src/content/srd/spellEffects.ts.
   - Los hechizos escritos a mano en spells.ts se reemplazan solos cuando su versión oficial entra al JSON.
   - Siguientes lotes: nivel 1, nivel 2… Después: rasgos de subclase del SRD y dotes del SRD 2024.
-  - Pendiente de decidir: los hechizos oficiales usan metros y la hoja usa pies para la velocidad.
 - **Jugar a distancia y Modo DM** (antes del lanzamiento):
   - Modo DM: interruptor Jugador/DM; en DM, inicio con sus mesas y sin sus personajes.
   - Invitación con enlace: el DM la comparte por WhatsApp; al abrirla se entra directo a la mesa (sin escribir el código).

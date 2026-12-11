@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import type { Spell } from "../../models/spell";
 import { componentsLabel, schoolLabels, spellClassLabels, spellLevelLabel } from "../spellLabels";
+import { convertDistances, useDistanceUnits } from "../units";
 
 interface SpellCardProps {
   spell: Spell;
@@ -10,6 +11,7 @@ interface SpellCardProps {
 
 export default function SpellCard({ spell, actions, aside }: SpellCardProps) {
   const [open, setOpen] = useState(false);
+  const units = useDistanceUnits();
 
   return (
     <article className="spell-card">
@@ -45,7 +47,7 @@ export default function SpellCard({ spell, actions, aside }: SpellCardProps) {
             </div>
             <div>
               <dt>Alcance</dt>
-              <dd>{spell.range}</dd>
+              <dd>{convertDistances(spell.range, units)}</dd>
             </div>
             <div>
               <dt>Componentes</dt>
@@ -56,12 +58,15 @@ export default function SpellCard({ spell, actions, aside }: SpellCardProps) {
               <dd>{spell.duration}</dd>
             </div>
           </dl>
-          {spell.description.split(/\n{2,}/).map((paragraph, index) => (
-            <p key={index}>{paragraph}</p>
-          ))}
+          {convertDistances(spell.description, units)
+            .split(/\n{2,}/)
+            .map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
           {spell.higherLevels && (
             <p>
-              <strong>{spell.level === 0 ? "Mejora de truco." : "A niveles superiores."}</strong> {spell.higherLevels}
+              <strong>{spell.level === 0 ? "Mejora de truco." : "A niveles superiores."}</strong>{" "}
+              {convertDistances(spell.higherLevels, units)}
             </p>
           )}
           <p className="hint">

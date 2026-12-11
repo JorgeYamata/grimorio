@@ -26,12 +26,14 @@ import { currencyInGold } from "../../../rules/core/equipment";
 import EditableField from "../../components/EditableField";
 import ItemEditor from "../../components/ItemEditor";
 import { coinLabels, encumbranceRuleLabels, formatNumber, itemCategoryLabels, loadStatusLabels } from "../../labels";
+import { convertDistances, useDistanceUnits } from "../../units";
 
 const coinOrder: (keyof Currency)[] = ["cp", "sp", "ep", "gp", "pp"];
 const equippableCategories: ItemCategory[] = ["weapon", "armor", "shield", "magic", "other"];
 
 export default function InventoryTab() {
   const character = useOutletContext<Character>();
+  const units = useDistanceUnits();
   const stats = computeStats(character);
   const [newName, setNewName] = useState("");
   const [newCategory, setNewCategory] = useState<ItemCategory>("gear");
@@ -110,7 +112,9 @@ export default function InventoryTab() {
           {stats.load.capacity !== null && ` de ${stats.load.capacity} lb`}
         </p>
         {character.houseRules.encumbrance !== "off" && (
-          <p className={stats.load.status === "ok" ? "hint" : "field-error"}>{loadStatusLabels[stats.load.status]}</p>
+          <p className={stats.load.status === "ok" ? "hint" : "field-error"}>
+            {convertDistances(loadStatusLabels[stats.load.status], units)}
+          </p>
         )}
         <label className="field">
           <span>Regla de carga</span>
