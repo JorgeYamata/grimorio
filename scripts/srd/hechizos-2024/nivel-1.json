@@ -1,0 +1,402 @@
+{
+  "alarm": {
+    "castingTime": "1 minuto",
+    "range": "9 m",
+    "material": "una campanilla y un alambre de plata",
+    "duration": "8 horas",
+    "description": "Colocas una alarma contra intrusos. Elige una puerta, una ventana o un área dentro del alcance que no sea mayor que un cubo de 6 m de lado. Hasta que termine el conjuro, una alarma te avisa cada vez que una criatura toca la zona protegida o entra en ella. Cuando lanzas el conjuro, puedes designar criaturas que no activarán la alarma. También eliges si la alarma es audible o mental:\n\nAlarma audible. La alarma produce el sonido de una campanilla durante 10 segundos que se oye a 18 m o menos de la zona protegida.\n\nAlarma mental. Recibes un aviso mental si estás a 1,5 km o menos de la zona protegida. Este aviso te despierta si estás dormido."
+  },
+  "animal-friendship": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "un bocado de comida",
+    "duration": "24 horas",
+    "description": "Elige como objetivo a una bestia que puedas ver dentro del alcance. El objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado hechizado mientras dure el conjuro. Si tú o uno de tus aliados le causáis daño al objetivo, el conjuro termina.",
+    "higherLevels": "Puedes elegir como objetivo a una bestia adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "bane": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "una gota de sangre",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Hasta tres criaturas de tu elección que puedas ver dentro del alcance deben hacer una tirada de salvación de Carisma cada una. Siempre que un objetivo que haya fallado esta salvación haga una tirada de ataque o una tirada de salvación antes de que termine el conjuro, debe restar 1d4 a esa tirada.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "bless": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "un símbolo sagrado que valga al menos 5 po",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Bendices a hasta tres criaturas dentro del alcance. Siempre que un objetivo haga una tirada de ataque o una tirada de salvación antes de que termine el conjuro, suma 1d4 a esa tirada.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "burning-hands": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Instantáneo",
+    "description": "Una fina lámina de llamas brota de ti. Cada criatura que esté en un cono de 4,5 m hace una tirada de salvación de Destreza; recibe 3d6 de daño de fuego si la falla o la mitad de ese daño si la supera.\n\nLos objetos inflamables que estén en el cono y que nadie lleve puestos ni transporte empiezan a arder.",
+    "higherLevels": "El daño aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "charm-person": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "1 hora",
+    "description": "Un humanoide que puedas ver dentro del alcance hace una tirada de salvación de Sabiduría. La hace con ventaja si tú o tus aliados estáis luchando contra él. Si la falla, el objetivo tiene el estado hechizado hasta que termine el conjuro o hasta que tú o tus aliados le causéis daño. La criatura hechizada es amistosa contigo. Cuando el conjuro termina, el objetivo sabe que lo hechizaste.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "chromatic-orb": {
+    "castingTime": "Acción",
+    "range": "27 m",
+    "material": "un diamante que valga al menos 50 po",
+    "duration": "Instantáneo",
+    "description": "Arrojas un orbe de energía a un objetivo dentro del alcance. Elige ácido, frío, fuego, relámpago, veneno o trueno como el tipo de orbe que creas y luego haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 3d8 de daño del tipo elegido.\n\nSi sacas el mismo número en dos o más de los d8, el orbe salta a otro objetivo de tu elección que esté a 9 m o menos del objetivo. Haz una tirada de ataque contra el nuevo objetivo y una nueva tirada de daño. El orbe no puede volver a saltar a menos que lances el conjuro con un espacio de nivel 2 o superior.",
+    "higherLevels": "El daño aumenta en 1d8 por cada nivel del espacio de conjuro por encima de 1. El orbe puede saltar un número máximo de veces igual al nivel del espacio usado, y una criatura solo puede ser objetivo una vez por cada lanzamiento de este conjuro."
+  },
+  "color-spray": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una pizca de arena de colores",
+    "duration": "Instantáneo",
+    "description": "Lanzas un despliegue deslumbrante de luces destellantes de colores. Cada criatura que esté en un cono de 4,5 m que sale de ti debe superar una tirada de salvación de Constitución o tendrá el estado cegado hasta el final de tu siguiente turno."
+  },
+  "command": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Das una orden de una sola palabra a una criatura que puedas ver dentro del alcance. El objetivo debe superar una tirada de salvación de Sabiduría o seguirá la orden en su siguiente turno. Elige la orden entre estas opciones:\n\nAcércate. El objetivo se mueve hacia ti por la ruta más corta y directa, y su turno termina si se sitúa a 1,5 m o menos de ti.\n\nSuelta. El objetivo suelta lo que esté sujetando y luego termina su turno.\n\nHuye. El objetivo emplea su turno en alejarse de ti por el medio más rápido disponible.\n\nPóstrate. El objetivo tiene el estado derribado y luego termina su turno.\n\nDetente. En su turno, el objetivo no se mueve ni realiza ninguna acción ni acción adicional.",
+    "higherLevels": "Puedes afectar a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "comprehend-languages": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una pizca de hollín y sal",
+    "duration": "1 hora",
+    "description": "Mientras dure el conjuro, entiendes el significado literal de cualquier idioma que oigas o que veas expresado por señas. También entiendes cualquier idioma escrito que veas, pero debes estar tocando la superficie sobre la que están escritas las palabras. Se tarda aproximadamente 1 minuto en leer una página de texto. Este conjuro no descifra símbolos ni mensajes secretos."
+  },
+  "create-or-destroy-water": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "una mezcla de agua y arena",
+    "duration": "Instantáneo",
+    "description": "Haces una de las siguientes cosas:\n\nCrear agua. Creas hasta 40 l de agua limpia dentro del alcance en un recipiente abierto. Como alternativa, el agua cae en forma de lluvia en un cubo de 9 m de lado dentro del alcance y apaga las llamas expuestas de la zona.\n\nDestruir agua. Destruyes hasta 40 l de agua dentro del alcance que haya en un recipiente abierto. Como alternativa, destruyes la niebla de un cubo de 9 m de lado dentro del alcance.",
+    "higherLevels": "Creas o destruyes 40 l más de agua, o el tamaño del cubo aumenta en 1,5 m, por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "cure-wounds": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Instantáneo",
+    "description": "Una criatura que toques recupera un número de puntos de golpe igual a 2d8 más tu modificador por aptitud mágica.",
+    "higherLevels": "La curación aumenta en 2d8 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "detect-evil-and-good": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Mientras dure el conjuro, percibes la ubicación de cualquier aberración, celestial, elemental, feérico, infernal o muerto viviente que esté a 9 m o menos de ti. También percibes si el conjuro consagrar está activo allí y, en ese caso, dónde.\n\nEl conjuro queda bloqueado por 30 cm de piedra, tierra o madera, 2,5 cm de metal o una lámina fina de plomo."
+  },
+  "detect-magic": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Mientras dure el conjuro, percibes la presencia de efectos mágicos a 9 m o menos de ti. Si percibes tales efectos, puedes realizar la acción de Magia para ver un aura tenue alrededor de cualquier criatura u objeto visible de la zona que porte la magia, y si un efecto fue creado por un conjuro, averiguas la escuela de magia de ese conjuro.\n\nEl conjuro queda bloqueado por 30 cm de piedra, tierra o madera, 2,5 cm de metal o una lámina fina de plomo."
+  },
+  "detect-poison-and-disease": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una hoja de tejo",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Mientras dure el conjuro, percibes la ubicación de venenos, criaturas venenosas o ponzoñosas y contagios mágicos a 9 m o menos de ti. En cada caso, percibes el tipo de veneno, criatura o contagio.\n\nEl conjuro queda bloqueado por 30 cm de piedra, tierra o madera, 2,5 cm de metal o una lámina fina de plomo."
+  },
+  "disguise-self": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "1 hora",
+    "description": "Haces que tu aspecto (incluidos tu ropa, tu armadura, tus armas y demás pertenencias que lleves encima) cambie hasta que termine el conjuro. Puedes parecer 30 cm más bajo o más alto, y más pesado o más ligero. Debes adoptar una forma que tenga la misma disposición básica de extremidades que tú. Aparte de eso, el alcance de la ilusión depende de ti.\n\nLos cambios que produce este conjuro no resisten una inspección física. Por ejemplo, si usas este conjuro para añadir un sombrero a tu atuendo, los objetos atraviesan el sombrero y cualquiera que lo toque no notará nada.\n\nPara descubrir que estás disfrazado, una criatura debe realizar la acción de Estudiar para inspeccionar tu aspecto y superar una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros."
+  },
+  "dissonant-whispers": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Una criatura de tu elección que puedas ver dentro del alcance oye una melodía discordante en su mente. El objetivo hace una tirada de salvación de Sabiduría. Si la falla, recibe 3d6 de daño psíquico y debe usar de inmediato su reacción, si la tiene disponible, para alejarse de ti tanto como pueda por la ruta más segura. Si la supera, el objetivo solo recibe la mitad del daño.",
+    "higherLevels": "El daño aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "divine-favor": {
+    "castingTime": "Acción adicional",
+    "range": "Lanzador",
+    "duration": "1 minuto",
+    "description": "Hasta que termine el conjuro, tus ataques con armas causan 1d4 de daño radiante adicional cuando impactan."
+  },
+  "divine-smite": {
+    "castingTime": "Acción adicional, que realizas inmediatamente después de impactar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas",
+    "range": "Lanzador",
+    "duration": "Instantáneo",
+    "description": "El objetivo recibe 2d8 de daño radiante adicional del ataque. El daño aumenta en 1d8 si el objetivo es un infernal o un muerto viviente.",
+    "higherLevels": "El daño aumenta en 1d8 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "ensnaring-strike": {
+    "castingTime": "Acción adicional, que realizas inmediatamente después de impactar a una criatura con un arma",
+    "range": "Lanzador",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Al impactar al objetivo, aparecen sobre él unas enredaderas que lo atrapan, y hace una tirada de salvación de Fuerza. Una criatura de tamaño Grande o mayor tiene ventaja en esta salvación. Si la falla, el objetivo tiene el estado apresado hasta que termine el conjuro. Si la supera, las enredaderas se marchitan y el conjuro termina.\n\nMientras esté apresado, el objetivo recibe 1d6 de daño perforante al principio de cada uno de sus turnos. El objetivo o una criatura que esté a su alcance puede realizar una acción para hacer una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros. Si la supera, el conjuro termina.",
+    "higherLevels": "El daño aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "entangle": {
+    "castingTime": "Acción",
+    "range": "27 m",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Brotan del suelo plantas que atrapan, en un cuadrado de 6 m de lado dentro del alcance. Mientras dure el conjuro, estas plantas convierten el suelo de la zona en terreno difícil. Desaparecen cuando el conjuro termina.\n\nCada criatura (salvo tú) que esté en la zona cuando lanzas el conjuro debe superar una tirada de salvación de Fuerza o tendrá el estado apresado hasta que termine el conjuro. Una criatura apresada puede realizar una acción para hacer una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros. Si la supera, se libera de las plantas y deja de estar apresada por ellas."
+  },
+  "expeditious-retreat": {
+    "castingTime": "Acción adicional",
+    "range": "Lanzador",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Realizas la acción de Correr y, hasta que termine el conjuro, puedes volver a realizar esa acción como acción adicional."
+  },
+  "faerie-fire": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Los objetos que estén en un cubo de 6 m de lado dentro del alcance quedan perfilados por una luz azul, verde o violeta (tú eliges). Cada criatura que esté en el cubo también queda perfilada si falla una tirada de salvación de Destreza. Mientras dure el conjuro, los objetos y las criaturas afectadas emiten luz tenue en un radio de 3 m y no pueden beneficiarse del estado invisible.\n\nLas tiradas de ataque contra una criatura u objeto afectado tienen ventaja si el atacante puede verlo."
+  },
+  "false-life": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una gota de alcohol",
+    "duration": "Instantáneo",
+    "description": "Obtienes 2d4 + 4 puntos de golpe temporales.",
+    "higherLevels": "Obtienes 5 puntos de golpe temporales adicionales por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "feather-fall": {
+    "castingTime": "Reacción, que realizas cuando tú o una criatura que puedas ver a 18 m o menos de ti caéis",
+    "range": "18 m",
+    "material": "una pluma pequeña o un poco de plumón",
+    "duration": "1 minuto",
+    "description": "Elige hasta cinco criaturas que estén cayendo dentro del alcance. La velocidad de descenso de una criatura que cae se reduce a 18 m por asalto hasta que termine el conjuro. Si una criatura aterriza antes de que termine el conjuro, no recibe daño por la caída y el conjuro termina para ella."
+  },
+  "find-familiar": {
+    "castingTime": "1 hora",
+    "range": "3 m",
+    "material": "incienso encendido que valga al menos 10 po, que el conjuro consume",
+    "duration": "Instantáneo",
+    "description": "Obtienes el servicio de un familiar, un espíritu que adopta la forma de animal que elijas: murciélago, gato, rana, halcón, lagarto, pulpo, búho, rata, cuervo, araña, comadreja u otra bestia que tenga un valor de desafío de 0. El familiar aparece en un espacio sin ocupar dentro del alcance y tiene el perfil de la forma elegida, aunque es un celestial, un feérico o un infernal (a tu elección) en vez de una bestia. Tu familiar actúa con independencia de ti, pero obedece tus órdenes.\n\nConexión telepática. Mientras tu familiar esté a 30 m o menos de ti, puedes comunicarte con él telepáticamente. Además, como acción adicional, puedes ver a través de sus ojos y oír lo que oye hasta el principio de tu siguiente turno, y obtienes los beneficios de cualquier sentido especial que tenga.\n\nPor último, cuando lanzas un conjuro con un alcance de toque, tu familiar puede transmitir el toque. Tu familiar debe estar a 30 m o menos de ti y debe usar su reacción para transmitir el toque cuando lanzas el conjuro.\n\nCombate. El familiar es aliado tuyo y de tus aliados. Tira su propia iniciativa y actúa en su propio turno. Un familiar no puede atacar, pero puede realizar otras acciones con normalidad.\n\nDesaparición del familiar. Cuando los puntos de golpe del familiar se reducen a 0, desaparece. Reaparece después de que vuelvas a lanzar este conjuro. Como acción de Magia, puedes hacer que el familiar se retire temporalmente a una dimensión de bolsillo. Como alternativa, puedes despedirlo para siempre. Como acción de Magia mientras está retirado temporalmente, puedes hacer que reaparezca en un espacio sin ocupar a 9 m o menos de ti. Siempre que los puntos de golpe del familiar se reduzcan a 0 o desaparezca en la dimensión de bolsillo, deja en su espacio todo lo que llevara puesto o transportara.\n\nUn solo familiar. No puedes tener más de un familiar a la vez. Si lanzas este conjuro mientras tienes un familiar, en su lugar haces que adopte una nueva forma válida."
+  },
+  "floating-disk": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "una gota de mercurio",
+    "duration": "1 hora",
+    "description": "Este conjuro crea un plano de fuerza horizontal y circular de 90 cm de diámetro y 2,5 cm de grosor que flota 90 cm por encima del suelo en un espacio sin ocupar de tu elección que puedas ver dentro del alcance. El disco permanece mientras dure el conjuro y puede soportar hasta 250 kg. Si se le pone más peso, el conjuro termina y todo lo que hay sobre el disco cae al suelo.\n\nEl disco permanece inmóvil mientras estés a 6 m o menos de él. Si te alejas a más de 6 m, el disco te sigue para mantenerse a 6 m o menos de ti. Puede moverse por terreno irregular, subir o bajar escaleras, pendientes y similares, pero no puede superar un cambio de elevación de 3 m o más. Por ejemplo, el disco no puede cruzar un pozo de 3 m de profundidad, ni podría salir de él si se hubiera creado en el fondo.\n\nSi te alejas más de 30 m del disco (normalmente porque no puede rodear un obstáculo para seguirte), el conjuro termina."
+  },
+  "fog-cloud": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "duration": "Concentración, hasta 1 hora",
+    "description": "Creas una esfera de niebla de 6 m de radio centrada en un punto dentro del alcance. La esfera está muy oscura. Dura mientras dure el conjuro o hasta que un viento fuerte (como el que crea el conjuro ráfaga de viento) la disperse.",
+    "higherLevels": "El radio de la niebla aumenta en 6 m por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "goodberry": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una ramita de muérdago",
+    "duration": "24 horas",
+    "description": "Aparecen diez bayas en tu mano, imbuidas de magia mientras dure el conjuro. Una criatura puede realizar una acción adicional para comerse una baya. Comerse una baya restablece 1 punto de golpe, y la baya proporciona alimento suficiente para sustentar a una criatura durante un día. Las bayas que no se hayan comido desaparecen cuando el conjuro termina."
+  },
+  "grease": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "un poco de corteza de cerdo o de mantequilla",
+    "duration": "1 minuto",
+    "description": "Una grasa no inflamable cubre el suelo de un cuadrado de 3 m de lado centrado en un punto dentro del alcance y lo convierte en terreno difícil mientras dure el conjuro.\n\nCuando aparece la grasa, cada criatura que esté de pie en la zona debe superar una tirada de salvación de Destreza o tendrá el estado derribado. Una criatura que entre en la zona o termine su turno en ella también debe superar esa salvación o caerá derribada."
+  },
+  "guiding-bolt": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "duration": "1 asalto",
+    "description": "Arrojas un haz de luz hacia una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, recibe 4d6 de daño radiante, y la siguiente tirada de ataque que se haga contra él antes del final de tu siguiente turno tiene ventaja.",
+    "higherLevels": "El daño aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "healing-word": {
+    "castingTime": "Acción adicional",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Una criatura de tu elección que puedas ver dentro del alcance recupera un número de puntos de golpe igual a 2d4 más tu modificador por aptitud mágica.",
+    "higherLevels": "La curación aumenta en 2d4 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "hellish-rebuke": {
+    "castingTime": "Reacción, que realizas en respuesta a recibir daño de una criatura que puedas ver a 18 m o menos de ti",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "La criatura que te ha causado daño queda envuelta momentáneamente en llamas verdes. Hace una tirada de salvación de Destreza; recibe 2d10 de daño de fuego si la falla o la mitad de ese daño si la supera.",
+    "higherLevels": "El daño aumenta en 1d10 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "heroism": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Una criatura voluntaria que toques se llena de valor. Hasta que termine el conjuro, la criatura es inmune al estado asustado y obtiene, al principio de cada uno de sus turnos, puntos de golpe temporales iguales a tu modificador por aptitud mágica.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "hex": {
+    "castingTime": "Acción adicional",
+    "range": "27 m",
+    "material": "el ojo petrificado de un tritón",
+    "duration": "Concentración, hasta 1 hora",
+    "description": "Lanzas una maldición sobre una criatura que puedas ver dentro del alcance. Hasta que termine el conjuro, le causas 1d6 de daño necrótico adicional al objetivo cada vez que lo impactas con una tirada de ataque. Además, elige una característica cuando lanzas el conjuro. El objetivo tiene desventaja en las pruebas de característica que haga con la característica elegida.\n\nSi los puntos de golpe del objetivo se reducen a 0 antes de que termine este conjuro, puedes realizar una acción adicional en un turno posterior para maldecir a una nueva criatura.",
+    "higherLevels": "Tu concentración puede durar más con un espacio de conjuro de nivel 2 (hasta 4 horas), de nivel 3 o 4 (hasta 8 horas) o de nivel 5 o superior (24 horas)."
+  },
+  "hideous-laughter": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "material": "una tarta y una pluma",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Una criatura de tu elección que puedas ver dentro del alcance hace una tirada de salvación de Sabiduría. Si la falla, tiene los estados derribado e incapacitado mientras dure el conjuro. Durante ese tiempo, se ríe sin control si es capaz de reír, y no puede poner fin por sí misma al estado derribado.\n\nAl final de cada uno de sus turnos y cada vez que recibe daño, hace otra tirada de salvación de Sabiduría. El objetivo tiene ventaja en la salvación si esta se produce por recibir daño. Si la supera, el conjuro termina.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "hunters-mark": {
+    "castingTime": "Acción adicional",
+    "range": "27 m",
+    "duration": "Concentración, hasta 1 hora",
+    "description": "Marcas mágicamente como tu presa a una criatura que puedas ver dentro del alcance. Hasta que termine el conjuro, le causas 1d6 de daño de fuerza adicional al objetivo cada vez que lo impactas con una tirada de ataque. También tienes ventaja en cualquier prueba de Sabiduría (Percepción o Supervivencia) que hagas para encontrarlo.\n\nSi los puntos de golpe del objetivo se reducen a 0 antes de que termine este conjuro, puedes realizar una acción adicional para trasladar la marca a una nueva criatura que puedas ver dentro del alcance.",
+    "higherLevels": "Tu concentración puede durar más con un espacio de conjuro de nivel 3 o 4 (hasta 8 horas) o de nivel 5 o superior (hasta 24 horas)."
+  },
+  "ice-knife": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "una gota de agua o un trozo de hielo",
+    "duration": "Instantáneo",
+    "description": "Creas una esquirla de hielo y la lanzas contra una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 1d10 de daño perforante. Tanto si impacta como si falla, la esquirla estalla después. El objetivo y cada criatura que esté a 1,5 m o menos de él deben superar una tirada de salvación de Destreza o recibirán 2d6 de daño de frío.",
+    "higherLevels": "El daño de frío aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "identify": {
+    "castingTime": "1 minuto",
+    "range": "Toque",
+    "material": "una perla que valga al menos 100 po",
+    "duration": "Instantáneo",
+    "description": "Tocas un objeto durante todo el lanzamiento del conjuro. Si es un objeto mágico o algún otro objeto imbuido de magia, averiguas sus propiedades y cómo usarlas, si requiere sintonización y cuántas cargas tiene, si las tiene. Averiguas si hay conjuros activos que afecten al objeto y cuáles son. Si el objeto fue creado por un conjuro, averiguas el nombre de ese conjuro.\n\nSi en cambio tocas a una criatura durante todo el lanzamiento, averiguas qué conjuros activos la afectan en ese momento, si hay alguno."
+  },
+  "illusory-script": {
+    "castingTime": "1 minuto",
+    "range": "Toque",
+    "material": "tinta que valga al menos 10 po, que el conjuro consume",
+    "duration": "10 días",
+    "description": "Escribes sobre pergamino, papel u otro material adecuado y lo imbuyes de una ilusión que permanece mientras dure el conjuro. Para ti y para cualquier criatura que designes cuando lanzas el conjuro, la escritura parece normal, parece escrita con tu letra y transmite el significado que pretendías al escribir el texto. Para todos los demás, la escritura parece estar en una escritura desconocida o mágica que resulta ininteligible. Como alternativa, la ilusión puede alterar el significado, la letra y el idioma del texto, aunque el idioma debe ser uno que conozcas.\n\nSi se disipa el conjuro, desaparecen tanto el texto original como la ilusión.\n\nUna criatura que tenga visión verdadera puede leer el mensaje oculto."
+  },
+  "inflict-wounds": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "Instantáneo",
+    "description": "Una criatura que toques hace una tirada de salvación de Constitución; recibe 2d10 de daño necrótico si la falla o la mitad de ese daño si la supera.",
+    "higherLevels": "El daño aumenta en 1d10 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "jump": {
+    "castingTime": "Acción adicional",
+    "range": "Toque",
+    "material": "la pata trasera de un saltamontes",
+    "duration": "1 minuto",
+    "description": "Tocas a una criatura voluntaria. Una vez en cada uno de sus turnos hasta que termine el conjuro, esa criatura puede saltar hasta 9 m gastando 3 m de movimiento.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "longstrider": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "una pizca de tierra",
+    "duration": "1 hora",
+    "description": "Tocas a una criatura. La velocidad del objetivo aumenta en 3 m hasta que termine el conjuro.",
+    "higherLevels": "Puedes elegir como objetivo a una criatura adicional por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "mage-armor": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "un trozo de cuero curtido",
+    "duration": "8 horas",
+    "description": "Tocas a una criatura voluntaria que no lleve armadura. Hasta que termine el conjuro, la CA base del objetivo pasa a ser 13 más su modificador por Destreza. El conjuro termina antes si el objetivo se pone una armadura."
+  },
+  "magic-missile": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "duration": "Instantáneo",
+    "description": "Creas tres dardos brillantes de fuerza mágica. Cada dardo impacta a una criatura de tu elección que puedas ver dentro del alcance. Un dardo causa 1d4 + 1 de daño de fuerza a su objetivo. Todos los dardos impactan a la vez, y puedes dirigirlos contra una sola criatura o contra varias.",
+    "higherLevels": "El conjuro crea un dardo más por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "protection-from-evil-and-good": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "un frasco de agua bendita que valga al menos 25 po, que el conjuro consume",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Hasta que termine el conjuro, una criatura voluntaria que toques está protegida contra las criaturas que sean aberraciones, celestiales, elementales, feéricos, infernales o muertos vivientes. La protección otorga varios beneficios. Las criaturas de esos tipos tienen desventaja en las tiradas de ataque contra el objetivo. Además, el objetivo no puede ser poseído por ellas ni recibir de ellas los estados hechizado o asustado. Si el objetivo ya está poseído, hechizado o asustado por una criatura así, tiene ventaja en cualquier nueva tirada de salvación contra el efecto correspondiente."
+  },
+  "purify-food-and-drink": {
+    "castingTime": "Acción",
+    "range": "3 m",
+    "duration": "Instantáneo",
+    "description": "Eliminas el veneno y la podredumbre de la comida y la bebida no mágicas que haya en una esfera de 1,5 m de radio centrada en un punto dentro del alcance."
+  },
+  "ray-of-sickness": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Disparas un rayo verdoso contra una criatura dentro del alcance. Haz un ataque de conjuro a distancia contra el objetivo. Si impacta, el objetivo recibe 2d8 de daño de veneno y tiene el estado envenenado hasta el final de tu siguiente turno.",
+    "higherLevels": "El daño aumenta en 1d8 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "sanctuary": {
+    "castingTime": "Acción adicional",
+    "range": "9 m",
+    "material": "una esquirla de cristal de un espejo",
+    "duration": "1 minuto",
+    "description": "Proteges a una criatura dentro del alcance. Hasta que termine el conjuro, cualquier criatura que elija como objetivo a la criatura protegida con una tirada de ataque o con un conjuro que cause daño debe superar una tirada de salvación de Sabiduría o tendrá que elegir un nuevo objetivo o perderá el ataque o el conjuro. Este conjuro no protege a la criatura de las áreas de efecto. El conjuro termina si la criatura protegida hace una tirada de ataque, lanza un conjuro o causa daño."
+  },
+  "searing-smite": {
+    "castingTime": "Acción adicional, que realizas inmediatamente después de impactar a un objetivo con un arma cuerpo a cuerpo o un ataque sin armas",
+    "range": "Lanzador",
+    "duration": "1 minuto",
+    "description": "Al impactar al objetivo, este recibe 1d6 de daño de fuego adicional del ataque. Al principio de cada uno de sus turnos hasta que termine el conjuro, el objetivo recibe 1d6 de daño de fuego y luego hace una tirada de salvación de Constitución. Si la falla, el conjuro continúa. Si la supera, el conjuro termina.",
+    "higherLevels": "Todo el daño aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "shield": {
+    "castingTime": "Reacción, que realizas cuando te impacta una tirada de ataque o eres objetivo del conjuro proyectil mágico",
+    "range": "Lanzador",
+    "duration": "1 asalto",
+    "description": "Una barrera imperceptible de fuerza mágica te protege. Hasta el principio de tu siguiente turno, tienes un bonificador de +5 a la CA, incluso contra el ataque que ha provocado el conjuro, y no recibes daño de proyectil mágico."
+  },
+  "shield-of-faith": {
+    "castingTime": "Acción adicional",
+    "range": "18 m",
+    "material": "un pergamino con una oración",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Un campo resplandeciente rodea a una criatura de tu elección dentro del alcance y le otorga un bonificador de +2 a la CA mientras dure el conjuro."
+  },
+  "silent-image": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "un poco de vellón",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Creas la imagen de un objeto, una criatura u otro fenómeno visible que no sea mayor que un cubo de 4,5 m de lado. La imagen aparece en un lugar dentro del alcance y permanece mientras dure el conjuro. La imagen es puramente visual; no va acompañada de sonido, olor ni otros efectos sensoriales.\n\nComo acción de Magia, puedes hacer que la imagen se mueva a cualquier lugar dentro del alcance. Mientras la imagen cambia de ubicación, puedes alterar su aspecto para que sus movimientos parezcan naturales. Por ejemplo, si creas la imagen de una criatura y la mueves, puedes alterarla para que parezca que camina.\n\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Una criatura que realice la acción de Estudiar para examinar la imagen puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si una criatura descubre que se trata de una ilusión, puede ver a través de la imagen."
+  },
+  "sleep": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "una pizca de arena o pétalos de rosa",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Cada criatura de tu elección que esté en una esfera de 1,5 m de radio centrada en un punto dentro del alcance debe superar una tirada de salvación de Sabiduría o tendrá el estado incapacitado hasta el final de su siguiente turno, momento en el que debe repetir la salvación. Si el objetivo falla la segunda salvación, tiene el estado inconsciente mientras dure el conjuro. El conjuro termina para un objetivo si recibe daño o si alguien que esté a 1,5 m o menos de él realiza una acción para sacarlo del efecto del conjuro sacudiéndolo.\n\nLas criaturas que no duermen, como los elfos, o que tienen inmunidad al estado de agotamiento superan automáticamente las salvaciones contra este conjuro."
+  },
+  "speak-with-animals": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "10 minutos",
+    "description": "Mientras dure el conjuro, puedes entender a las bestias y comunicarte verbalmente con ellas, y puedes usar con ellas cualquiera de las opciones de habilidad de la acción de Influir.\n\nLa mayoría de las bestias tienen poco que decir sobre temas que no tengan que ver con la supervivencia o la compañía, pero como mínimo una bestia puede darte información sobre lugares y monstruos cercanos, incluido todo lo que haya percibido durante el último día."
+  },
+  "thunderwave": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Instantáneo",
+    "description": "Liberas una onda de energía atronadora. Cada criatura que esté en un cubo de 4,5 m de lado que sale de ti hace una tirada de salvación de Constitución. Si la falla, recibe 2d8 de daño de trueno y es empujada 3 m en dirección contraria a ti. Si la supera, solo recibe la mitad del daño.\n\nAdemás, los objetos que no estén sujetos y que estén completamente dentro del cubo son empujados 3 m en dirección contraria a ti, y se oye un estruendo atronador a 90 m o menos.",
+    "higherLevels": "El daño aumenta en 1d8 por cada nivel del espacio de conjuro por encima de 1."
+  },
+  "unseen-servant": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "un trozo de cuerda y un pedazo de madera",
+    "duration": "1 hora",
+    "description": "Este conjuro crea una fuerza invisible, sin mente, sin forma y de tamaño Mediano que realiza tareas sencillas bajo tus órdenes hasta que termine el conjuro. El sirviente surge en un espacio sin ocupar en el suelo dentro del alcance. Tiene CA 10, 1 punto de golpe y una Fuerza de 2, y no puede atacar. Si sus puntos de golpe se reducen a 0, el conjuro termina.\n\nUna vez en cada uno de tus turnos, como acción adicional, puedes ordenar mentalmente al sirviente que se mueva hasta 4,5 m e interactúe con un objeto. El sirviente puede realizar tareas sencillas que podría hacer un humano, como traer cosas, limpiar, remendar, doblar ropa, encender fuegos, servir comida y escanciar bebidas. En cuanto le das la orden, el sirviente realiza la tarea lo mejor que puede hasta completarla y luego espera tu siguiente orden.\n\nSi le ordenas al sirviente una tarea que lo alejaría más de 18 m de ti, el conjuro termina."
+  }
+}

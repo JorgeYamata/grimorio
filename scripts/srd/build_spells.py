@@ -125,7 +125,13 @@ def build(pdf, db):
             problems.append(f"{key}: no existe en los datos del SRD")
 
     # Algunos registros de 5e-database vienen sin componentes; se corrigen aquí.
-    fixes24 = {"guidance": "VS", "resistance": "VS", "sorcerous-burst": "VS"}
+    fixes24 = {
+        "guidance": "VS",
+        "resistance": "VS",
+        "sorcerous-burst": "VS",
+        "divine-smite": "V",
+        "searing-smite": "V",
+    }
     for spell in spells:
         if spell["edition"] == "2024" and spell["key"] in fixes24:
             letters = fixes24[spell["key"]]

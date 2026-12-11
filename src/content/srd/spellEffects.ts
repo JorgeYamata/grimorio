@@ -36,6 +36,57 @@ const ENTRIES: Record<string, EffectEntry> = {
     "2014": { resolution: "save", save: "wis", dice: "1d4", damageType: "psychic", cantripScaling: "dice" },
     "2024": { resolution: "save", save: "wis", dice: "1d6", damageType: "psychic", cantripScaling: "dice" },
   },
+  // Nivel 1
+  "burning-hands": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "3d6", damageType: "fire", upcastDice: "1d6" },
+  },
+  // El tipo de daño lo elige quien lanza el conjuro.
+  "chromatic-orb": { "2024": { resolution: "attack", dice: "3d8", upcastDice: "1d8" } },
+  "cure-wounds": {
+    "2014": { resolution: "heal", dice: "1d8", addModifier: true, upcastDice: "1d8" },
+    "2024": { resolution: "heal", dice: "2d8", addModifier: true, upcastDice: "2d8" },
+  },
+  "dissonant-whispers": {
+    "2024": {
+      resolution: "save",
+      save: "wis",
+      halfOnSave: true,
+      dice: "3d6",
+      damageType: "psychic",
+      upcastDice: "1d6",
+    },
+  },
+  // Daño extra al impactar con el arma: se tira sin ataque.
+  "divine-smite": { "2024": { resolution: "auto", dice: "2d8", damageType: "radiant", upcastDice: "1d8" } },
+  "guiding-bolt": { both: { resolution: "attack", dice: "4d6", damageType: "radiant", upcastDice: "1d6" } },
+  "healing-word": {
+    "2014": { resolution: "heal", dice: "1d4", addModifier: true, upcastDice: "1d4" },
+    "2024": { resolution: "heal", dice: "2d4", addModifier: true, upcastDice: "2d4" },
+  },
+  "hellish-rebuke": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "2d10", damageType: "fire", upcastDice: "1d10" },
+  },
+  // Solo el daño perforante del impacto; la explosión de frío se tira aparte.
+  "ice-knife": { "2024": { resolution: "attack", dice: "1d10", damageType: "piercing" } },
+  "inflict-wounds": {
+    "2014": { resolution: "attack", dice: "3d10", damageType: "necrotic", upcastDice: "1d10" },
+    "2024": {
+      resolution: "save",
+      save: "con",
+      halfOnSave: true,
+      dice: "2d10",
+      damageType: "necrotic",
+      upcastDice: "1d10",
+    },
+  },
+  "magic-missile": {
+    both: { resolution: "auto", dice: "1d4", bonus: 1, damageType: "force", instances: 3, upcastInstances: 1 },
+  },
+  "ray-of-sickness": { "2024": { resolution: "attack", dice: "2d8", damageType: "poison", upcastDice: "1d8" } },
+  "searing-smite": { "2024": { resolution: "auto", dice: "1d6", damageType: "fire", upcastDice: "1d6" } },
+  thunderwave: {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "2d8", damageType: "thunder", upcastDice: "1d8" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {
