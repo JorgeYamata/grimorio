@@ -76,6 +76,7 @@ def find_start(doc):
 def clean(text):
     text = text.replace("­", "").replace("‑", "-")
     text = re.sub(r"\s+", " ", text).strip()
+    text = re.sub(r"(\d) m2\b", r"\1 m²", text)
     return re.sub(r"(\d) m3\b", r"\1 m³", text)
 
 

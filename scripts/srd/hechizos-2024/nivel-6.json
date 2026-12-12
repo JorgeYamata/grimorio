@@ -1,0 +1,221 @@
+{
+  "blade-barrier": {
+    "castingTime": "Acción",
+    "range": "27 m",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Creas un muro de cuchillas giratorias hechas de energía mágica. El muro aparece dentro del alcance y dura mientras dure el conjuro. Creas un muro recto de hasta 30 m de largo, 6 m de alto y 1,5 m de grosor, o un muro circular de hasta 18 m de diámetro, 6 m de alto y 1,5 m de grosor. El muro proporciona cobertura de tres cuartos, y su espacio es terreno difícil.\n\nCualquier criatura que esté en el espacio del muro hace una tirada de salvación de Destreza; recibe 6d10 de daño de fuerza si la falla o la mitad de ese daño si la supera. Una criatura también hace esa salvación si entra en el espacio del muro o termina su turno allí. Una criatura solo hace esa salvación una vez por turno."
+  },
+  "chain-lightning": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "material": "tres alfileres de plata",
+    "duration": "Instantáneo",
+    "description": "Lanzas un relámpago hacia un objetivo que puedas ver dentro del alcance. Después, tres rayos saltan de ese objetivo a hasta otros tres objetivos de tu elección, cada uno de los cuales debe estar a 9 m o menos del primero. Un objetivo puede ser una criatura o un objeto, y solo puede recibir uno de los rayos.\n\nCada objetivo hace una tirada de salvación de Destreza; recibe 10d8 de daño de relámpago si la falla o la mitad de ese daño si la supera.",
+    "higherLevels": "Un rayo adicional salta del primer objetivo a otro objetivo por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "circle-of-death": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "material": "el polvo de una perla negra machacada que valga al menos 500 po",
+    "duration": "Instantáneo",
+    "description": "Una oleada de energía negativa se extiende en una esfera de 18 m de radio desde un punto que elijas dentro del alcance. Cada criatura que esté en esa área hace una tirada de salvación de Constitución; recibe 8d8 de daño necrótico si la falla o la mitad de ese daño si la supera.",
+    "higherLevels": "El daño aumenta en 2d8 por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "conjure-fey": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Conjuras un espíritu Mediano de los Parajes Feéricos en un espacio sin ocupar que puedas ver dentro del alcance. El espíritu dura mientras dure el conjuro y parece una criatura feérica de tu elección. Cuando aparece el espíritu, puedes hacer un ataque de conjuro cuerpo a cuerpo contra una criatura que esté a 1,5 m o menos de él. Si impacta, el objetivo recibe un daño psíquico igual a 3d12 más tu modificador por aptitud mágica, y tiene el estado asustado hasta el principio de tu siguiente turno, siendo tanto tú como el espíritu la fuente del miedo.\n\nComo acción adicional en tus turnos posteriores, puedes teletransportar al espíritu a un espacio sin ocupar que puedas ver a 9 m o menos del espacio que dejó y hacer el ataque contra una criatura que esté a 1,5 m o menos de él.",
+    "higherLevels": "El daño aumenta en 2d12 por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "contingency": {
+    "castingTime": "10 minutos",
+    "range": "Lanzador",
+    "material": "una estatuilla de ti mismo con gemas incrustadas que valga al menos 1500 po",
+    "duration": "10 días",
+    "description": "Elige un conjuro de nivel 5 o inferior que puedas lanzar, cuyo tiempo de lanzamiento sea una acción y que pueda tenerte como objetivo. Lanzas ese conjuro (llamado conjuro contingente) como parte del lanzamiento de contingencia, gastando espacios de conjuro para ambos, pero el conjuro contingente no surte efecto. En su lugar, surte efecto cuando se produce cierta circunstancia, que describes al lanzar los dos conjuros. Por ejemplo, una contingencia lanzada con respirar bajo el agua podría estipular que respirar bajo el agua surta efecto cuando quedes sumergido en agua o en un líquido similar.\n\nEl conjuro contingente surte efecto inmediatamente después de que se produzca la circunstancia por primera vez, lo quieras o no, y luego contingencia termina.\n\nEl conjuro contingente solo surte efecto sobre ti, aunque normalmente pueda tener como objetivo a otros. Solo puedes usar un conjuro de contingencia a la vez. Si vuelves a lanzar este conjuro, el efecto de cualquier otro conjuro de contingencia sobre ti termina. Además, contingencia termina para ti si en algún momento no llevas encima su componente material."
+  },
+  "create-undead": {
+    "castingTime": "1 minuto",
+    "range": "3 m",
+    "material": "una piedra de ónice negro que valga al menos 150 po por cada cadáver",
+    "duration": "Instantáneo",
+    "description": "Solo puedes lanzar este conjuro de noche. Elige hasta tres cadáveres de humanoides Medianos o Pequeños que estén dentro del alcance. Cada uno se convierte en un necrófago bajo tu control (consulta «Monstruos» para ver su perfil).\n\nComo acción adicional en cada uno de tus turnos, puedes dar una orden mental a cualquier criatura que hayas animado con este conjuro si está a 36 m o menos de ti (si controlas varias criaturas, puedes darles una orden a cualquiera de ellas a la vez, la misma a cada una). Decides qué acción realizará la criatura y adónde se moverá en su siguiente turno, o puedes darle una orden general, como vigilar un lugar concreto. Si no das ninguna orden, la criatura realiza la acción de Esquivar y solo se mueve para evitar el peligro. Una vez recibida una orden, la criatura sigue cumpliéndola hasta completar su tarea.\n\nLa criatura está bajo tu control durante 24 horas, tras las cuales deja de obedecer cualquier orden que le hayas dado. Para mantener el control de la criatura otras 24 horas, debes lanzar este conjuro sobre ella antes de que termine el periodo de 24 horas en curso. Este uso del conjuro reafirma tu control sobre hasta tres criaturas que hayas animado con este conjuro en lugar de animar a otras nuevas.",
+    "higherLevels": "Si usas un espacio de conjuro de nivel 7, puedes animar o reafirmar tu control sobre cuatro necrófagos. Si usas un espacio de nivel 8, puedes animar o reafirmar tu control sobre cinco necrófagos o dos ghasts o tumularios. Si usas un espacio de nivel 9, puedes animar o reafirmar tu control sobre seis necrófagos, tres ghasts o tumularios, o dos momias."
+  },
+  "disintegrate": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "un imán natural y polvo",
+    "duration": "Instantáneo",
+    "description": "Lanzas un rayo verde contra un objetivo que puedas ver dentro del alcance. El objetivo puede ser una criatura, un objeto no mágico o una creación de fuerza mágica, como el muro que crea muro de fuerza.\n\nUna criatura que sea objetivo de este conjuro hace una tirada de salvación de Destreza. Si la falla, recibe 10d6 + 40 de daño de fuerza. Si este daño reduce sus puntos de golpe a 0, la criatura y todo lo no mágico que lleve puesto y transporte se desintegran en un polvo gris. El objetivo solo puede revivir mediante un conjuro de resurrección verdadera o de deseo.\n\nEste conjuro desintegra automáticamente un objeto no mágico Grande o menor o una creación de fuerza mágica. Si un objetivo así es Enorme o mayor, este conjuro desintegra una parte de él del tamaño de un cubo de 3 m de lado.",
+    "higherLevels": "El daño aumenta en 3d6 por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "eyebite": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Mientras dure el conjuro, tus ojos se convierten en un vacío negro como la tinta. Una criatura de tu elección que puedas ver a 18 m o menos de ti debe superar una tirada de salvación de Sabiduría o sufrirá uno de los siguientes efectos, a tu elección, mientras dure el conjuro.\n\nEn cada uno de tus turnos hasta que termine el conjuro, puedes realizar una acción de Magia para elegir como objetivo a otra criatura, pero no puedes volver a elegir a una criatura que haya superado una salvación contra este lanzamiento del conjuro.\n\nDormido. El objetivo tiene el estado inconsciente. Se despierta si recibe cualquier daño o si otra criatura realiza una acción para despertarlo sacudiéndolo.\n\nAterrado. El objetivo tiene el estado asustado. En cada uno de sus turnos, el objetivo asustado debe realizar la acción de Correr y alejarse de ti por la ruta más segura y corta disponible. Si el objetivo se mueve a un espacio a 18 m o más de ti desde el que no pueda verte, este efecto termina.\n\nEnfermo. El objetivo tiene el estado envenenado."
+  },
+  "find-the-path": {
+    "castingTime": "1 minuto",
+    "range": "Lanzador",
+    "material": "un juego de herramientas de adivinación (como cartas o runas) que valga al menos 100 po",
+    "duration": "Concentración, hasta 1 día",
+    "description": "Percibes mágicamente la ruta física más directa hacia un lugar que nombres. Debes conocer el lugar, y el conjuro falla si nombras un destino en otro plano de existencia, un destino en movimiento (como una fortaleza móvil) o un destino poco concreto (como «la guarida de un dragón verde»).\n\nMientras dure el conjuro, siempre que estés en el mismo plano de existencia que el destino, sabes a qué distancia está y en qué dirección. Cada vez que tengas que elegir entre varios caminos durante el trayecto, sabes cuál es el más directo."
+  },
+  "flesh-to-stone": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "una pluma de cocatriz",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Intentas convertir en piedra a una criatura que puedas ver dentro del alcance. El objetivo hace una tirada de salvación de Constitución. Si la falla, tiene el estado apresado mientras dure el conjuro. Si la supera, su velocidad es 0 hasta el principio de tu siguiente turno. Los autómatas superan la salvación automáticamente.\n\nUn objetivo apresado hace otra tirada de salvación de Constitución al final de cada uno de sus turnos. Si supera la salvación contra este conjuro tres veces, el conjuro termina. Si falla la salvación tres veces, se convierte en piedra y tiene el estado petrificado mientras dure el conjuro. Los éxitos y los fallos no tienen por qué ser consecutivos; lleva la cuenta de ambos hasta que el objetivo acumule tres de un tipo.\n\nSi mantienes la concentración en este conjuro durante toda su duración posible, el objetivo queda petrificado hasta que restablecimiento mayor o una magia similar ponga fin al estado."
+  },
+  "forbiddance": {
+    "castingTime": "10 minutos",
+    "range": "Toque",
+    "material": "polvo de rubí que valga al menos 1000 po",
+    "duration": "1 día",
+    "description": "Creas una protección contra los viajes mágicos que cubre hasta 3600 m² de suelo hasta una altura de 9 m por encima de él. Mientras dure el conjuro, las criaturas no pueden teletransportarse al área ni usar portales, como los que crea el conjuro portal, para entrar en ella. El conjuro protege el área contra el viaje planar y, por tanto, impide que las criaturas accedan a ella a través del plano Astral, el plano Etéreo, los Parajes Feéricos, el Páramo Sombrío o el conjuro desplazamiento entre planos.\n\nAdemás, el conjuro daña a los tipos de criaturas que elijas al lanzarlo. Elige uno o más de los siguientes: aberraciones, celestiales, elementales, feéricos, infernales y muertos vivientes. Cuando una criatura de un tipo elegido entra en el área del conjuro por primera vez en un turno o termina su turno en ella, recibe 5d10 de daño radiante o necrótico (tú eliges al lanzar este conjuro).\n\nPuedes establecer una contraseña al lanzar el conjuro. Una criatura que diga la contraseña al entrar en el área no recibe daño del conjuro.\n\nEl área del conjuro no puede solaparse con el área de otro conjuro de prohibición. Si lanzas prohibición todos los días durante 30 días en el mismo lugar, el conjuro dura hasta que se disipe, y los componentes materiales se consumen en el último lanzamiento."
+  },
+  "freezing-sphere": {
+    "castingTime": "Acción",
+    "range": "90 m",
+    "material": "una esfera de cristal en miniatura",
+    "duration": "Instantáneo",
+    "description": "Un globo gélido sale disparado de ti hacia un punto de tu elección dentro del alcance, donde estalla en una esfera de 18 m de radio. Cada criatura que esté en esa área hace una tirada de salvación de Constitución; recibe 10d6 de daño de frío si la falla o la mitad de ese daño si la supera.\n\nSi el globo golpea una masa de agua, congela el agua hasta una profundidad de 15 cm en un área cuadrada de 9 m de lado. Este hielo dura 1 minuto. Las criaturas que estuvieran nadando en la superficie del agua congelada quedan atrapadas en el hielo y tienen el estado apresado. Una criatura atrapada puede realizar una acción para hacer una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros para liberarse.\n\nPuedes abstenerte de lanzar el globo después de terminar el lanzamiento del conjuro. Si lo haces, aparece en tu mano un globo del tamaño aproximado de una bala de honda, frío al tacto. En cualquier momento, tú o una criatura a la que le des el globo podéis arrojarlo (a una distancia de 12 m) o lanzarlo con una honda (al alcance normal de la honda). Se hace añicos al impactar, con el mismo efecto que un lanzamiento normal del conjuro. También puedes dejar el globo en el suelo sin romperlo. Pasado 1 minuto, si el globo no se ha roto ya, estalla.",
+    "higherLevels": "El daño aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "globe-of-invulnerability": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una cuenta de cristal",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Una barrera inmóvil y resplandeciente aparece en una emanación de 3 m a tu alrededor y permanece mientras dure el conjuro.\n\nCualquier conjuro de nivel 5 o inferior lanzado desde fuera de la barrera no puede afectar a nada que esté dentro. Un conjuro así puede tener como objetivo a criaturas y objetos que estén dentro de la barrera, pero no tiene ningún efecto sobre ellos. Del mismo modo, el área dentro de la barrera queda excluida de las áreas de efecto creadas por esos conjuros.",
+    "higherLevels": "La barrera bloquea conjuros de un nivel más por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "guards-and-wards": {
+    "castingTime": "1 hora",
+    "range": "Toque",
+    "material": "una varilla de plata que valga al menos 10 po",
+    "duration": "24 horas",
+    "description": "Creas una protección que cubre hasta 225 m² de suelo. La zona protegida puede tener hasta 6 m de altura, y le das la forma de un cuadrado de 15 m de lado, de cien cuadrados contiguos de 1,5 m de lado o de veinticinco cuadrados contiguos de 3 m de lado.\n\nCuando lanzas este conjuro, puedes especificar individuos a los que no afecten sus efectos. También puedes especificar una contraseña que, al pronunciarse en voz alta a 1,5 m o menos de la zona protegida, hace que quien la dice sea inmune a sus efectos.\n\nEl conjuro crea los siguientes efectos dentro de la zona protegida. Disipar magia no tiene efecto sobre guardas y guardias en sí, pero cada uno de los siguientes efectos puede disiparse. Si se disipan los cuatro, guardas y guardias termina. Si lanzas el conjuro todos los días durante 365 días sobre la misma zona, a partir de entonces el conjuro dura hasta que se disipen todos sus efectos.\n\nPasillos. La niebla llena todos los pasillos protegidos, que quedan muy oscuros. Además, en cada intersección o bifurcación que ofrezca una elección de dirección, hay un 50 % de probabilidad de que una criatura que no seas tú crea que va en la dirección opuesta a la que elige.\n\nPuertas. Todas las puertas de la zona protegida quedan cerradas mágicamente, como si estuvieran selladas por el conjuro cerradura arcana. Además, puedes cubrir hasta diez puertas con una ilusión para que parezcan secciones normales de pared.\n\nEscaleras. Las telarañas llenan todas las escaleras de la zona protegida de arriba abajo, como el conjuro telaraña. Estos hilos vuelven a crecer en 10 minutos si se destruyen mientras dure guardas y guardias.\n\nOtro efecto de conjuro. Coloca uno de los siguientes efectos mágicos dentro de la zona protegida:\n\n• Luces danzantes en cuatro pasillos, con un programa sencillo que las luces repiten mientras dure guardas y guardias.\n\n• Boca mágica en dos lugares.\n\n• Nube apestosa en dos lugares (los vapores vuelven en 10 minutos si se dispersan mientras dure guardas y guardias).\n\n• Ráfaga de viento en un pasillo o una sala (el viento sopla sin cesar mientras dura el conjuro).\n\n• Sugestión en un cuadrado de 1,5 m de lado; cualquier criatura que entre en ese cuadrado recibe la sugestión mentalmente."
+  },
+  "harm": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Liberas una magia virulenta sobre una criatura que puedas ver dentro del alcance. El objetivo hace una tirada de salvación de Constitución. Si la falla, recibe 14d6 de daño necrótico, y sus puntos de golpe máximos se reducen en una cantidad igual al daño necrótico recibido. Si la supera, solo recibe la mitad de ese daño. Este conjuro no puede reducir los puntos de golpe máximos de un objetivo por debajo de 1."
+  },
+  "heal": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Elige a una criatura que puedas ver dentro del alcance. Una oleada de energía positiva recorre al objetivo y le restablece 70 puntos de golpe. Este conjuro también pone fin a los estados cegado, ensordecido y envenenado del objetivo.",
+    "higherLevels": "La curación aumenta en 10 por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "heroes-feast": {
+    "castingTime": "10 minutos",
+    "range": "Lanzador",
+    "material": "un cuenco con gemas incrustadas que valga al menos 1000 po, que el conjuro consume",
+    "duration": "Instantáneo",
+    "description": "Conjuras un festín que aparece sobre una superficie en un cubo de 3 m de lado sin ocupar junto a ti. Se tarda 1 hora en consumir el festín, que desaparece al final de ese tiempo, y sus efectos beneficiosos no empiezan hasta que termina esa hora. Hasta doce criaturas pueden participar del festín.\n\nUna criatura que participe obtiene varios beneficios, que duran 24 horas. La criatura tiene resistencia al daño de veneno e inmunidad a los estados asustado y envenenado. Sus puntos de golpe máximos también aumentan en 2d10, y obtiene ese mismo número de puntos de golpe."
+  },
+  "instant-summons": {
+    "castingTime": "1 minuto",
+    "range": "Toque",
+    "material": "un zafiro que valga al menos 1000 po",
+    "duration": "Hasta que se disipe",
+    "description": "Tocas el zafiro usado en el lanzamiento y un objeto que pese 5 kg o menos y cuya dimensión más larga sea de 1,8 m o menos. El conjuro deja una marca invisible en ese objeto e inscribe de forma invisible el nombre del objeto en el zafiro. Cada vez que lances este conjuro, debes usar un zafiro distinto.\n\nA partir de entonces, puedes realizar una acción de Magia para pronunciar el nombre del objeto y aplastar el zafiro. El objeto aparece al instante en tu mano sin importar las distancias físicas o planares, y el conjuro termina.\n\nSi otra criatura sostiene o transporta el objeto, aplastar el zafiro no lo transporta, sino que averiguas quién es esa criatura y dónde se encuentra en ese momento."
+  },
+  "irresistible-dance": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Una criatura que puedas ver dentro del alcance debe hacer una tirada de salvación de Sabiduría. Si la supera, el objetivo baila de forma cómica hasta el final de su siguiente turno, durante el cual debe gastar todo su movimiento en bailar en el sitio.\n\nSi la falla, el objetivo tiene el estado hechizado mientras dure el conjuro. Mientras está hechizado, el objetivo baila de forma cómica, debe usar todo su movimiento para bailar en el sitio y tiene desventaja en las tiradas de salvación de Destreza y en las tiradas de ataque, y las demás criaturas tienen ventaja en las tiradas de ataque contra él. En cada uno de sus turnos, el objetivo puede realizar una acción para recomponerse y repetir la salvación; si la supera, el conjuro termina para él."
+  },
+  "magic-jar": {
+    "castingTime": "1 minuto",
+    "range": "Lanzador",
+    "material": "una gema, un cristal o un relicario que valga al menos 500 po",
+    "duration": "Hasta que se disipe",
+    "description": "Tu cuerpo cae en un estado catatónico mientras tu alma lo abandona y entra en el recipiente que usaste como componente material del conjuro. Mientras tu alma habita el recipiente, eres consciente de lo que te rodea como si estuvieras en el espacio del recipiente. No puedes moverte ni realizar reacciones. La única acción que puedes realizar es proyectar tu alma hasta 30 m fuera del recipiente, ya sea para volver a tu cuerpo vivo (y poner fin al conjuro) o para intentar poseer el cuerpo de un humanoide.\n\nPuedes intentar poseer a cualquier humanoide que puedas ver a 30 m o menos de ti (las criaturas protegidas por un conjuro de protección contra el bien y el mal o de círculo mágico no pueden ser poseídas). El objetivo hace una tirada de salvación de Carisma. Si la falla, tu alma entra en el cuerpo del objetivo, y el alma del objetivo queda atrapada en el recipiente. Si la supera, el objetivo resiste tus intentos de poseerlo, y no puedes volver a intentarlo durante 24 horas.\n\nUna vez que posees el cuerpo de una criatura, lo controlas. Tus puntos de golpe, dados de golpe, Fuerza, Destreza, Constitución, velocidad y sentidos se sustituyen por los de la criatura. Por lo demás, conservas tus atributos de juego.\n\nMientras tanto, el alma de la criatura poseída puede percibir desde el recipiente usando sus propios sentidos, pero no puede moverse y está incapacitada.\n\nMientras posees un cuerpo, puedes realizar una acción de Magia para volver del cuerpo anfitrión al recipiente si está a 30 m o menos de ti, lo que devuelve el alma de la criatura anfitriona a su cuerpo. Si el cuerpo anfitrión muere mientras estás en él, la criatura muere, y haces una tirada de salvación de Carisma contra tu propia CD de lanzamiento de conjuros. Si la superas, vuelves al recipiente si está a 30 m o menos de ti. Si no, mueres.\n\nSi el recipiente se destruye o el conjuro termina, tu alma regresa a tu cuerpo. Si tu cuerpo está a más de 30 m de ti o si está muerto, mueres. Si el alma de otra criatura está en el recipiente cuando se destruye, el alma de esa criatura regresa a su cuerpo si este está vivo y a 30 m o menos. Si no, esa criatura muere. Cuando el conjuro termina, el recipiente se destruye."
+  },
+  "mass-suggestion": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "material": "una lengua de serpiente",
+    "duration": "24 horas",
+    "description": "Sugieres un curso de acción (descrito en no más de 25 palabras) a doce criaturas o menos que puedas ver dentro del alcance y que puedan oírte y entenderte. La sugerencia debe parecer posible de cumplir y no implicar nada que obviamente vaya a causar daño a ninguno de los objetivos o a sus aliados. Por ejemplo, podrías decir: «Id al pueblo que hay al final de ese camino y ayudad a sus habitantes a recoger la cosecha hasta el atardecer». O podrías decir: «No es momento para la violencia. ¡Soltad las armas y bailad! Parad dentro de una hora».\n\nCada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado hechizado mientras dure el conjuro o hasta que tú o tus aliados le causéis daño. Cada objetivo hechizado sigue la sugerencia lo mejor que puede. La actividad sugerida puede continuar durante toda la duración, pero si se puede completar en menos tiempo, el conjuro termina para el objetivo al completarla.",
+    "higherLevels": "La duración es mayor con un espacio de conjuro de nivel 7 (10 días), 8 (30 días) o 9 (366 días)."
+  },
+  "move-earth": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "material": "una pala en miniatura",
+    "duration": "Concentración, hasta 2 horas",
+    "description": "Elige un área de terreno de no más de 12 m de lado dentro del alcance. Mientras dure el conjuro, puedes remodelar la tierra, la arena o la arcilla del área como quieras. Puedes subir o bajar la elevación del área, crear o rellenar una zanja, levantar o derribar un muro o formar un pilar. La magnitud de estos cambios no puede superar la mitad de la dimensión más grande del área. Por ejemplo, si afectas a un cuadrado de 12 m de lado, puedes crear un pilar de hasta 6 m de alto, subir o bajar la elevación del cuadrado hasta 6 m, cavar una zanja de hasta 6 m de profundidad, etc. Estos cambios tardan 10 minutos en completarse. Como la transformación del terreno se produce despacio, normalmente las criaturas que estén en el área no pueden quedar atrapadas ni sufrir heridas por el movimiento del suelo.\n\nAl final de cada periodo de 10 minutos que pases concentrado en el conjuro, puedes elegir una nueva área de terreno dentro del alcance a la que afectar.\n\nEste conjuro no puede manipular la piedra natural ni las construcciones de piedra. Las rocas y las estructuras se desplazan para adaptarse al nuevo terreno. Si la forma en que modelas el terreno hiciera inestable una estructura, esta podría derrumbarse.\n\nDel mismo modo, este conjuro no afecta directamente al crecimiento de las plantas. La tierra que se mueve arrastra consigo las plantas que haya en ella."
+  },
+  "planar-ally": {
+    "castingTime": "10 minutos",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Imploras ayuda a una entidad de otro mundo. Debes conocer al ser: un dios, un príncipe demonio u otro ser de poder cósmico. Esa entidad te envía a un celestial, un elemental o un infernal que le sea leal para ayudarte, y hace que la criatura aparezca en un espacio sin ocupar dentro del alcance. Si conoces el nombre de una criatura concreta, puedes pronunciarlo al lanzar este conjuro para pedir a esa criatura, aunque podrías recibir otra igualmente (a elección del GM).\n\nCuando aparece la criatura, no está obligada a comportarse de ninguna manera concreta. Puedes pedirle que realice un servicio a cambio de un pago, pero no está obligada a aceptar. La tarea pedida puede ir desde algo sencillo (llévanos volando al otro lado del abismo o ayúdanos a librar una batalla) hasta algo complejo (espía a nuestros enemigos o protégenos durante nuestra incursión en la mazmorra). Debes poder comunicarte con la criatura para negociar sus servicios.\n\nEl pago puede adoptar muchas formas. Un celestial podría exigir una considerable donación de oro o de objetos mágicos a un templo aliado, mientras que un infernal podría exigir un sacrificio vivo o un regalo en forma de tesoro. Algunas criaturas podrían cambiar su servicio por una misión que lleves a cabo.\n\nUna tarea que pueda medirse en minutos requiere un pago que valga 100 po por minuto. Una tarea medida en horas requiere 1000 po por hora. Y una tarea medida en días (hasta 10 días) requiere 10 000 po por día. El GM puede ajustar estos pagos según las circunstancias en las que lances el conjuro. Si la tarea está en consonancia con los principios de la criatura, el pago podría reducirse a la mitad o incluso no exigirse. Las tareas sin peligro suelen requerir solo la mitad del pago sugerido, mientras que las tareas especialmente peligrosas podrían requerir un regalo mayor. Las criaturas rara vez aceptan tareas que parezcan suicidas.\n\nCuando la criatura completa la tarea, o cuando vence la duración acordada del servicio, regresa a su plano natal después de informarte si es posible. Si no llegáis a un acuerdo sobre el precio de su servicio, la criatura regresa de inmediato a su plano natal."
+  },
+  "programmed-illusion": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "material": "polvo de jade que valga al menos 25 po",
+    "duration": "Hasta que se disipe",
+    "description": "Creas la ilusión de un objeto, una criatura u otro fenómeno visible dentro del alcance que se activa cuando se produce una circunstancia concreta. Hasta entonces, la ilusión es imperceptible. No puede ser mayor que un cubo de 9 m de lado, y al lanzar el conjuro decides cómo se comporta la ilusión y qué sonidos emite. Esta actuación programada puede durar hasta 5 minutos.\n\nCuando se produce la circunstancia que especificaste, la ilusión aparece y actúa de la forma que describiste. Una vez que termina su actuación, desaparece y permanece inactiva durante 10 minutos, tras los cuales puede volver a activarse.\n\nLa circunstancia de activación puede ser tan general o tan detallada como quieras, aunque debe basarse en fenómenos visuales o audibles que ocurran a 9 m o menos del área. Por ejemplo, podrías crear una ilusión de ti mismo que aparezca y advierta a quien intente abrir una puerta con trampa.\n\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Una criatura que realice la acción de Estudiar para examinar la imagen puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si una criatura descubre que se trata de una ilusión, puede ver a través de la imagen, y cualquier ruido que emita le suena hueco."
+  },
+  "sunbeam": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "una lupa",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Lanzas un rayo de sol en una línea de 1,5 m de ancho y 18 m de largo. Cada criatura que esté en la línea hace una tirada de salvación de Constitución. Si la falla, recibe 6d8 de daño radiante y tiene el estado cegado hasta el principio de tu siguiente turno. Si la supera, solo recibe la mitad del daño.\n\nHasta que termine el conjuro, puedes realizar una acción de Magia para crear una nueva línea de luz radiante.\n\nMientras dure el conjuro, una mota de luz radiante brillante resplandece sobre ti. Emite luz brillante en un radio de 9 m y luz tenue otros 9 m más allá. Esta luz es luz solar."
+  },
+  "transport-via-plants": {
+    "castingTime": "Acción",
+    "range": "3 m",
+    "duration": "1 minuto",
+    "description": "Este conjuro crea un vínculo mágico entre una planta inanimada Grande o mayor que esté dentro del alcance y otra planta, a cualquier distancia, en el mismo plano de existencia. Debes haber visto o tocado la planta de destino al menos una vez. Mientras dure el conjuro, cualquier criatura puede entrar en la planta objetivo y salir por la planta de destino usando 1,5 m de movimiento."
+  },
+  "true-seeing": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "polvo de champiñón que valga al menos 25 po, que el conjuro consume",
+    "duration": "1 hora",
+    "description": "Mientras dure el conjuro, la criatura voluntaria que toques tiene visión verdadera con un alcance de 36 m."
+  },
+  "wall-of-ice": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "material": "un trozo de cuarzo",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Creas un muro de hielo sobre una superficie sólida dentro del alcance. Puedes darle forma de cúpula semiesférica o de globo con un radio de hasta 3 m, o de una superficie plana formada por diez paneles cuadrados de 3 m de lado. Cada panel debe estar unido a otro panel. Sea cual sea su forma, el muro tiene 30 cm de grosor y dura mientras dure el conjuro.\n\nSi el muro atraviesa el espacio de una criatura cuando aparece, la criatura es empujada a uno de los lados del muro (tú eliges cuál) y hace una tirada de salvación de Destreza; recibe 10d6 de daño de frío si la falla o la mitad de ese daño si la supera.\n\nEl muro es un objeto que puede sufrir daño y, por tanto, abrirse una brecha. Tiene CA 12 y 30 puntos de golpe por cada sección de 3 m, y tiene inmunidad al daño de frío, de veneno y psíquico, y vulnerabilidad al daño de fuego. Reducir a 0 los puntos de golpe de una sección de 3 m del muro la destruye y deja una capa de aire gélido en el espacio que ocupaba el muro.\n\nUna criatura que atraviese la capa de aire gélido por primera vez en un turno hace una tirada de salvación de Constitución; recibe 5d6 de daño de frío si la falla o la mitad de ese daño si la supera.",
+    "higherLevels": "El daño que causa el muro al aparecer aumenta en 2d6, y el daño por atravesar la capa de aire gélido aumenta en 1d6, por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "wall-of-thorns": {
+    "castingTime": "Acción",
+    "range": "36 m",
+    "material": "un puñado de espinas",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Creas un muro de maleza enmarañada erizada de espinas afiladas como agujas. El muro aparece dentro del alcance sobre una superficie sólida y dura mientras dure el conjuro. Eliges hacer el muro de hasta 18 m de largo, 3 m de alto y 1,5 m de grosor, o un círculo de 6 m de diámetro y hasta 6 m de alto y 1,5 m de grosor. El muro bloquea la línea de visión.\n\nCuando aparece el muro, cada criatura que esté en su área hace una tirada de salvación de Destreza; recibe 7d8 de daño perforante si la falla o la mitad de ese daño si la supera.\n\nUna criatura puede atravesar el muro, aunque de forma lenta y dolorosa. Por cada 30 cm que se mueva a través del muro, debe gastar 1,2 m de movimiento. Además, la primera vez que una criatura entra en un espacio del muro en un turno o termina su turno allí, hace una tirada de salvación de Destreza; recibe 7d8 de daño cortante si la falla o la mitad de ese daño si la supera. Una criatura solo hace esta salvación una vez por turno.",
+    "higherLevels": "Los dos tipos de daño aumentan en 1d8 por cada nivel del espacio de conjuro por encima de 6."
+  },
+  "wind-walk": {
+    "castingTime": "1 minuto",
+    "range": "9 m",
+    "material": "una vela",
+    "duration": "8 horas",
+    "description": "Tú y hasta diez criaturas voluntarias de tu elección que estén dentro del alcance adoptáis formas gaseosas mientras dure el conjuro, con el aspecto de jirones de nube. Mientras está en esta forma de nube, un objetivo tiene una velocidad volando de 90 m y puede levitar; tiene inmunidad al estado derribado, y tiene resistencia al daño contundente, perforante y cortante. Las únicas acciones que puede realizar un objetivo en esta forma son la acción de Correr o una acción de Magia para empezar a recuperar su forma normal. Recuperarla tarda 1 minuto, durante el cual el objetivo tiene el estado aturdido. Hasta que termine el conjuro, el objetivo puede volver a la forma de nube, lo que también requiere una acción de Magia seguida de una transformación de 1 minuto.\n\nSi un objetivo está en forma de nube y volando cuando termina el efecto, desciende 18 m por asalto durante 1 minuto hasta aterrizar, lo que hace sin sufrir daño. Si no puede aterrizar en ese minuto, cae la distancia restante."
+  },
+  "word-of-recall": {
+    "castingTime": "Acción",
+    "range": "1,5 m",
+    "duration": "Instantáneo",
+    "description": "Tú y hasta cinco criaturas voluntarias que estén a 1,5 m o menos de ti os teletransportáis al instante a un santuario designado con anterioridad. Tú y las criaturas que se teletransporten contigo aparecéis en el espacio sin ocupar más cercano al punto que designaste al preparar tu santuario (consulta más abajo). Si lanzas este conjuro sin haber preparado antes un santuario, el conjuro no tiene efecto.\n\nDebes designar un lugar, como un templo, como santuario lanzando este conjuro allí."
+  }
+}

@@ -99,6 +99,15 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd521:mass-cure-wounds")?.effect).toMatchObject({ resolution: "heal", dice: "5d8" });
   });
 
+  it("trae todos los hechizos de nivel 6 de las dos ediciones", () => {
+    const level6 = (edition: "2014" | "2024") =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === 6);
+    expect(level6("2014")).toHaveLength(31);
+    expect(level6("2024")).toHaveLength(31);
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd51:disintegrate")?.effect).toMatchObject({ dice: "10d6", bonus: 40 });
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");

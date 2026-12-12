@@ -259,6 +259,51 @@ const ENTRIES: Record<string, EffectEntry> = {
     "2014": { resolution: "heal", dice: "3d8", addModifier: true, upcastDice: "1d8" },
     "2024": { resolution: "heal", dice: "5d8", addModifier: true, upcastDice: "1d8" },
   },
+  // Nivel 6
+  "blade-barrier": {
+    "2014": { resolution: "save", save: "dex", halfOnSave: true, dice: "6d10", damageType: "slashing" },
+    "2024": { resolution: "save", save: "dex", halfOnSave: true, dice: "6d10", damageType: "force" },
+  },
+  "chain-lightning": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "10d8", damageType: "lightning" },
+  },
+  "circle-of-death": {
+    "2014": {
+      resolution: "save",
+      save: "con",
+      halfOnSave: true,
+      dice: "8d6",
+      damageType: "necrotic",
+      upcastDice: "2d6",
+    },
+    "2024": {
+      resolution: "save",
+      save: "con",
+      halfOnSave: true,
+      dice: "8d8",
+      damageType: "necrotic",
+      upcastDice: "2d8",
+    },
+  },
+  "conjure-fey": {
+    "2024": { resolution: "attack", dice: "3d12", addModifier: true, damageType: "psychic", upcastDice: "2d12" },
+  },
+  disintegrate: {
+    both: { resolution: "save", save: "dex", dice: "10d6", bonus: 40, damageType: "force", upcastDice: "3d6" },
+  },
+  // El tipo (radiante o necrótico) se elige al lanzar.
+  forbiddance: { both: { resolution: "auto", dice: "5d10" } },
+  "freezing-sphere": {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "10d6", damageType: "cold", upcastDice: "1d6" },
+  },
+  harm: { both: { resolution: "save", save: "con", halfOnSave: true, dice: "14d6", damageType: "necrotic" } },
+  sunbeam: { both: { resolution: "save", save: "con", halfOnSave: true, dice: "6d8", damageType: "radiant" } },
+  "wall-of-ice": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "10d6", damageType: "cold", upcastDice: "2d6" },
+  },
+  "wall-of-thorns": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "7d8", damageType: "piercing", upcastDice: "1d8" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {
