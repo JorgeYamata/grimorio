@@ -108,6 +108,17 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd51:disintegrate")?.effect).toMatchObject({ dice: "10d6", bonus: 40 });
   });
 
+  it("trae todos los hechizos de nivel 7 y 8 de las dos ediciones", () => {
+    const count = (edition: "2014" | "2024", level: number) =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === level).length;
+    expect(count("2014", 7)).toBe(20);
+    expect(count("2024", 7)).toBe(20);
+    expect(count("2014", 8)).toBe(16);
+    expect(count("2024", 8)).toBe(17);
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd521:finger-of-death")?.effect).toMatchObject({ dice: "7d8", bonus: 30 });
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");

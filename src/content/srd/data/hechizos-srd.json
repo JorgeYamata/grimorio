@@ -6554,6 +6554,885 @@
   "higherLevels": ""
  },
  {
+  "key": "delayed-blast-fireball",
+  "edition": "2014",
+  "name": "Bola de fuego de explosión retardada",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una pelotita de guano de murciélago y azufre"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Un rayo de luz amarilla surge de tu dedo índice, se condensa y espera en un punto elegido dentro del alcance en forma de una cuenta brillante hasta que termine el conjuro. Cuando el conjuro termine, bien porque pierdas la concentración o bien porque decidas ponerle fin, la cuenta estalla con un rugido sordo en una explosión de llamas que se extiende más allá de las esquinas. Todas las criaturas situadas en una esfera de 6 m de radio centrada en ese punto deberán hacer una tirada de salvación de Destreza. Sufrirán una cantidad de daño de fuego igual al daño total acumulado si fallan la tirada o la mitad del daño si la superan.\n\nEl daño base del conjuro es 12d6. Si al final de tu turno la cuenta aún no ha detonado, el daño aumenta en 1d6.\n\nSi una criatura toca esta cuenta luminosa antes de que acabe el intervalo, deberá realizar una tirada de salvación de Destreza. Si la falla, el conjuro terminará de inmediato y la cuenta estallará. Si la supera, podrá lanzar la cuenta a una distancia de 12 m o menos. Cuando golpee a una criatura o un objeto sólido, el conjuro terminará y la cuenta explotará.\n\nEl fuego dañará los objetos de la zona y hará que ardan los objetos inflamables que no lleve o vista alguien.",
+  "higherLevels": "Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 8 o superior, el daño base aumenta en 1d6 por cada nivel por encima de 7 que tenga el espacio que hayas empleado."
+ },
+ {
+  "key": "conjure-celestial",
+  "edition": "2014",
+  "name": "Conjurar celestial",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "1 minuto",
+  "range": "27 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 1 hora",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric"
+  ],
+  "description": "Invocas un celestial con un valor de desafío de 4 o menos, que aparece en un espacio sin ocupar que puedas ver dentro del alcance. El celestial desaparecerá si sus puntos de golpe se reducen a 0 o si el conjuro termina.\n\nEl celestial es amistoso contigo y tus compañeros hasta que termina el conjuro. Tira iniciativa por el celestial, que tiene sus propios turnos. Obedece las órdenes verbales que le des (no requiere acción), siempre que no sean contrarias a su alineamiento. Si no le das ninguna orden al celestial, se defiende de las criaturas hostiles, pero, por lo demás, no realiza ninguna acción.\n\nTu GM tiene el perfil del celestial.",
+  "higherLevels": "Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 9, invocas un celestial con un valor de desafío de 5 o menos."
+ },
+ {
+  "key": "finger-of-death",
+  "edition": "2014",
+  "name": "Dedo de la muerte",
+  "level": 7,
+  "school": "necromancy",
+  "castingTime": "1 acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Lanzas energía negativa a una criatura que puedas ver dentro del alcance, que la atraviesa y le provoca un daño abrasador. El objetivo deberá hacer una tirada de salvación de Constitución. Recibirá 7d8 + 30 de daño necrótico si la falla o la mitad del daño si la supera.\n\nSi un humanoide muere a causa de este conjuro, se alzará al principio de tu siguiente turno como un zombi que estará permanentemente bajo tu control y seguirá tus órdenes verbales lo mejor que pueda.",
+  "higherLevels": ""
+ },
+ {
+  "key": "plane-shift",
+  "edition": "2014",
+  "name": "Desplazamiento entre planos",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "1 acción",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una vara de metal con forma de horquilla que valga al menos 250 po, sintonizada con un plano de existencia concreto"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Tú y hasta ocho criaturas voluntarias que unan sus manos formando un círculo sois transportadas a un plano de existencia distinto. Puedes especificar un destino en términos generales, como la Ciudad de Oropel en el Plano Elemental del Fuego o el palacio de Dispater en el segundo nivel de los Nueve Infiernos, y apareceréis en ese destino o cerca de él. Si intentas llegar a la Ciudad de Oropel, por ejemplo, podrías llegar a su Calle de Acero, delante de su Puerta de Cenizas, o encontrarte mirando a la ciudad desde el Mar de Fuego, a discreción de tu GM.\n\nComo alternativa, si conoces la secuencia de sellos de un círculo de teletransportación en otro plano de existencia, este conjuro puede llevarte hasta dicho círculo. Si el círculo de teletransportación es demasiado pequeño como para que quepan todas las criaturas que has transportado, aparecerán en los espacios sin ocupar más cercanos a él.\n\nPuedes usar este conjuro para desterrar a una criatura no voluntaria a otro plano. Elige una criatura dentro de tu alcance y haz un ataque de conjuro cuerpo a cuerpo contra ella. Si impacta, la criatura deberá hacer una tirada de salvación de Carisma. Si la falla, será transportada a una ubicación aleatoria del plano de existencia que especifiques. Una criatura transportada de este modo deberá buscar su propio modo de regresar a tu plano de existencia actual.",
+  "higherLevels": ""
+ },
+ {
+  "key": "arcane-sword",
+  "edition": "2014",
+  "name": "Espada arcana",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una espada en miniatura de platino con empuñadura y pomo de cobre y zinc, con un valor de 250 po"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Creas un plano de fuerza con forma de espada que levitará dentro del alcance y durará hasta que termine el conjuro.\n\nCuando aparezca la espada, puedes realizar un ataque de conjuro cuerpo a cuerpo contra un objetivo de tu elección que se encuentre a 1,5 m o menos de ella. Si impacta, el objetivo recibe 3d10 de daño de fuerza. Hasta que el conjuro termine, podrás usar una acción adicional en cada uno de tus turnos para mover la espada hasta 6 m a un punto que puedas ver y repetir este ataque contra el mismo objetivo o contra uno distinto.",
+  "higherLevels": ""
+ },
+ {
+  "key": "mirage-arcane",
+  "edition": "2014",
+  "name": "Espejismo arcano",
+  "level": 7,
+  "school": "illusion",
+  "castingTime": "10 minutos",
+  "range": "Vista",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "10 días",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "druid",
+   "wizard"
+  ],
+  "description": "Haces que el terreno de una zona cuadrada de hasta 1,5 km de lado tenga el aspecto, los sonidos, los olores e incluso las sensaciones de otro tipo de terreno. Sin embargo, la forma general de este terreno no se modificará. Podrías hacer que un campo abierto o una carretera se parezcan a un pantano, una colina, una grieta u otro tipo de terreno difícil o infranqueable. Se puede hacer que un estanque parezca una pradera cubierta de hierba, que un precipicio se aparezca como una suave cuesta o que un barranco pedregoso y estrecho se presente como una carretera amplia y lisa.\n\nDe forma similar, puedes alterar el aspecto de las estructuras o añadir algunas donde no las hay. El conjuro no disfraza, oculta ni añade criaturas.\n\nLa ilusión incluye elementos sonoros, visuales, táctiles y olfativos, por lo que puede convertir un lugar despejado en un terreno difícil (o viceversa) o entorpecer de otra forma el movimiento por la zona. Cualquier parte del terreno ilusorio (como una piedra o un palo) que se saque de la zona desaparece de inmediato.\n\nLas criaturas con visión verdadera pueden ver a través de la ilusión y distinguir la verdadera forma del terreno. Sin embargo, todos los demás elementos de la ilusión permanecen, por lo que, aunque dichas criaturas serán conscientes de que se trata de una ilusión, podrán interactuar físicamente con ella.",
+  "higherLevels": ""
+ },
+ {
+  "key": "etherealness",
+  "edition": "2014",
+  "name": "Excursión etérea",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "1 acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Hasta 8 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Entras en las regiones fronterizas del Plano Etéreo, en la zona donde se superpone con tu plano actual. Permaneces en la Frontera Etérea hasta que termine el conjuro o hasta que uses tu acción para finalizarlo. Durante este tiempo, puedes moverte en cualquier dirección. Si te mueves hacia arriba o hacia abajo, cada metro de movimiento te cuesta 1 m adicional. Puedes ver y oír lo que sucede en el plano del que procedes, pero todo tiene un aspecto grisáceo y no puedes ver nada que esté a más de 18 m.\n\nMientras estés en el Plano Etéreo, solo puedes afectar a criaturas que estén en ese plano y solo estas criaturas te pueden afectar a ti. Las criaturas que no estén en el Plano Etéreo no podrán percibirte ni interactuar contigo, a menos que tengan una capacidad especial o algún tipo de magia que les confiera la posibilidad de hacerlo.\n\nIgnoras todos los objetos y efectos que no estén en el Plano Etéreo, lo que te permite atravesar los objetos que percibes en el plano del que procedes.\n\nCuando el conjuro termine, regresarás inmediatamente al plano del que procedes en el punto que ocupes en ese momento. Si ocupas el mismo punto que un objeto sólido o una criatura cuando esto suceda, te desplazarás inmediatamente al espacio sin ocupar más cercano que puedas ocupar y recibirás 2 de daño de fuerza por cada 30 cm que te hayas movido.\n\nEste conjuro no tiene efecto si lo lanzas mientras estás en el Plano Etéreo o en un plano que no tenga frontera con él, como alguno de los Planos Exteriores.",
+  "higherLevels": "Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 8 o superior, puedes elegir como objetivo a hasta tres criaturas voluntarias (incluida tú) por cada nivel por encima de 7 que tenga el espacio que hayas empleado. Estas criaturas deben estar a 3 m o menos de ti cuando lances este conjuro."
+ },
+ {
+  "key": "reverse-gravity",
+  "edition": "2014",
+  "name": "Invertir la gravedad",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "1 acción",
+  "range": "30 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un imán natural y virutas de hierro"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "druid",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Este conjuro invierte la gravedad en un cilindro de 15 m de radio y 30 m de alto centrado en un punto dentro del alcance. Todos los objetos y las criaturas que no estén fijados al suelo de la zona de alguna forma caerán hacia arriba y llegarán a la parte superior del área cuando lances este conjuro. Una criatura puede hacer una tirada de salvación de Destreza para agarrarse a un objeto fijo a su alcance y así evitar la caída.\n\nSi en esta caída se encuentran objetos sólidos (como un techo), los objetos y las criaturas que caen se golpearán contra ellos igual que sucedería en una caída hacia abajo normal. Si un objeto o una criatura llega a la parte superior de la zona sin golpearse contra nada, permanecerá allí hasta que termine el conjuro.\n\nAl final del conjuro, los objetos y las criaturas afectados volverán a caer, esta vez hacia abajo.",
+  "higherLevels": ""
+ },
+ {
+  "key": "forcecage",
+  "edition": "2014",
+  "name": "Jaula de fuerza",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "30 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "polvo de rubí con un valor de 1500 po"
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Una prisión inmóvil e invisible con forma de cubo y compuesta de fuerza mágica surge en una zona de tu elección dentro del alcance. Puede ser una jaula o una caja de paredes sólidas, según desees.\n\nUna prisión con forma de jaula puede tener hasta 6 m de lado y estar hecha de barrotes de 1,25 cm de diámetro separados 1,25 cm entre sí.\n\nUna prisión con forma de caja puede tener hasta 3 m de lado. Creará una barrera sólida que impida que cualquier materia la atraviese y bloqueará cualquier conjuro que se lance a esa zona o desde ella.\n\nCuando lances el conjuro, cualquier criatura que esté completamente dentro del área de la jaula quedará atrapada en ella. A las criaturas que se encuentren solo parcialmente dentro del área o sean demasiado grandes para caber en ella se las empujará lejos del centro de la jaula hasta estar completamente fuera de la zona.\n\nUna criatura que esté dentro de la jaula no puede salir de ella por medios que no sean mágicos. Si la criatura intenta usar el teletransporte o el viaje interplanar para huir de su prisión, primero deberá hacer una tirada de salvación de Carisma. Si la supera, podrá usar esa magia para salir de la jaula. Si la falla, no podrá salir de ella y se perderá el espacio de conjuro o el efecto. La jaula también se extiende hasta el Plano Etéreo e impide el viaje etéreo.\n\nEste conjuro no se puede eliminar mediante disipar magia.",
+  "higherLevels": ""
+ },
+ {
+  "key": "magnificent-mansion",
+  "edition": "2014",
+  "name": "Mansión magnífica",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "1 minuto",
+  "range": "90 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un portal en miniatura tallado en marfil, un trozo pequeño de mármol pulido y una cucharita de plata, cada uno que valga al menos 5 po"
+  },
+  "duration": "24 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Conjuras una morada extradimensional dentro del alcance que dura hasta que termine el conjuro. Eliges dónde se encuentra su única entrada, que brilla tenuemente y tiene 1,5 m de ancho y 3 m de alto. Tú y cualquier criatura que designes cuando lances el conjuro podréis entrar en la morada extradimensional mientras el portal permanezca abierto. Puedes abrir el portal si estás a 9 m o menos de él. Mientras está cerrado, el portal es invisible.\n\nAl otro lado del portal encuentras un fastuoso recibidor, tras el cual se hallan numerosas estancias. La atmósfera es limpia, fresca y cálida.\n\nPuedes crear cualquier plano de planta que desees, pero el espacio no puede superar los 50 cubos, cada uno de 3 m de lado. El lugar está amueblado y decorado como elijas. Contiene comida suficiente como para servir un banquete de 9 platos a hasta 100 personas. El personal de servicio está compuesto de 100 sirvientes casi transparentes que atienden a todos los que entran. Tú decides el aspecto visual de estos sirvientes y su atuendo, y estos obedecen tus órdenes al pie de la letra. Los sirvientes pueden realizar las tareas que haría un sirviente humano normal, pero no pueden atacar ni realizar ninguna acción que dañaría directamente a otra criatura. Por lo tanto, pueden traer y llevar cosas, limpiar, arreglar y plegar ropa, encender fuegos, servir comida y vino, etc. Los sirvientes pueden ir a cualquier parte de la mansión, pero no pueden salir de ella. Los muebles y otros objetos creados por este conjuro se convierten en humo si se sacan de la morada. Cuando el conjuro termina, todas las criaturas que estén en el espacio extradimensional son expulsadas a los espacios más cercanos a la entrada.",
+  "higherLevels": ""
+ },
+ {
+  "key": "divine-word",
+  "edition": "2014",
+  "name": "Palabra divina",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "1 acción adicional",
+  "range": "9 m",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric"
+  ],
+  "description": "Pronuncias una palabra divina impregnada del poder que dio forma al mundo en los albores de la creación. Elige cualquier cantidad de criaturas que puedas ver dentro del alcance. Cada criatura que pueda oírte deberá hacer una tirada de salvación de Carisma. Si la falla, sufrirá un efecto basado en sus puntos de golpe actuales:\n\n• 50 puntos de golpe o menos: ensordecida durante 1 minuto.\n\n• 40 puntos de golpe o menos: ensordecida y cegada durante 10 minutos.\n\n• 30 puntos de golpe o menos: ensordecida, cegada y aturdida durante 1 hora.\n\n• 20 puntos de golpe o menos: muerte instantánea.\n\nCon independencia de sus puntos de golpe actuales, cualquier celestial, feérico o infernal que falle su tirada de salvación se verá forzado a regresar a su plano de origen (si no está en él ya) y no podrá regresar a tu plano actual durante 24 horas por cualquier medio que no sea un conjuro deseo.",
+  "higherLevels": ""
+ },
+ {
+  "key": "project-image",
+  "edition": "2014",
+  "name": "Proyectar imagen",
+  "level": 7,
+  "school": "illusion",
+  "castingTime": "1 acción",
+  "range": "750 km",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una pequeña reproducción de ti hecha de materiales que valgan al menos 5 po"
+  },
+  "duration": "Concentración, hasta 1 día",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Creas una copia ilusoria de ti que dura hasta que termine el conjuro. La copia puede aparecer en cualquier lugar dentro del alcance que hayas visto antes, sin importar que haya obstáculos que se interpongan. La ilusión tiene tu aspecto y suena como tú, pero es intangible. Si recibe cualquier daño, desaparecerá y el conjuro terminará.\n\nPuedes usar tu acción para hacer que esta ilusión se mueva hasta el doble de tu velocidad y que realice gestos, hable y se comporte del modo que quieras. Imita tu gestualidad a la perfección.\n\nPuedes ver a través de sus ojos y oír con sus oídos como si estuvieras en su espacio. En tu turno como acción adicional, puedes cambiar de usar sus sentidos a usar los tuyos, o viceversa. Mientras uses sus sentidos, estarás cegado y ensordecido respecto a tu propio entorno.\n\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Si una criatura emplea su acción para examinar la imagen, puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si la criatura descubre que la imagen es una ilusión, no se dejará engañar por ella y los sonidos que emita le sonarán huecos.",
+  "higherLevels": ""
+ },
+ {
+  "key": "sequester",
+  "edition": "2014",
+  "name": "Recluir",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "1 acción",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un polvo de diamante, esmeralda, rubí y zafiro que valga al menos 5000 po y que se consume como parte del conjuro"
+  },
+  "duration": "Hasta que sea disipado",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Mediante este conjuro, es posible ocultar a una criatura voluntaria o un objeto e impedir su detección hasta que termine el conjuro. Cuando lanzas el conjuro y tocas al objetivo, este se vuelve invisible y no puede ser objetivo de conjuros de adivinación ni se puede percibir mediante sensores de escudriñamiento creados por conjuros de adivinación.\n\nSi el objetivo es una criatura, caerá en un estado de animación suspendida: el tiempo dejará de pasar para ella y no envejecerá.\n\nPuedes establecer una condición para que el conjuro termine antes de tiempo, que puede ser cualquier cosa que elijas, pero debe ocurrir o ser visible a 1,5 km o menos del objetivo. Por ejemplo, “cuando transcurran 1000 años” o “cuando se despierte la tarasca”. Este conjuro también termina si el objetivo recibe cualquier daño.",
+  "higherLevels": ""
+ },
+ {
+  "key": "regenerate",
+  "edition": "2014",
+  "name": "Regenerar",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "1 minuto",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una rueda de plegarias y agua bendita"
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric",
+   "druid"
+  ],
+  "description": "Tocas a una criatura y estimulas su capacidad natural de curación. El objetivo recupera 4d8 + 15 puntos de golpe. Hasta que termine el conjuro, recupera 1 punto de golpe al principio de cada uno de sus turnos (10 puntos de golpe por minuto).\n\nLos miembros mutilados del objetivo (dedos, piernas, colas, etc.), si los hubiera, se recuperan transcurridos 2 minutos. Si tienes el miembro cercenado y lo mantienes pegado al muñón, el conjuro hace que se unan inmediatamente.",
+  "higherLevels": ""
+ },
+ {
+  "key": "resurrection",
+  "edition": "2014",
+  "name": "Resurrección",
+  "level": 7,
+  "school": "necromancy",
+  "castingTime": "1 hora",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un diamante que valga al menos 1000 po y que se consume como parte del conjuro"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric"
+  ],
+  "description": "Tocas a una criatura muerta que no lleve más de un siglo fallecida, que no haya muerto de vieja y que no sea un muerto viviente. Si su alma está libre y lo desea, el objetivo vuelve a la vida con todos sus puntos de golpe.\n\nEste conjuro neutraliza cualquier veneno y cura las enfermedades normales que afectaran a la criatura cuando murió. Sin embargo, no acaba con las enfermedades mágicas, las maldiciones y similares; si estos efectos no se eliminan antes de lanzar el conjuro, vuelven a afectar al objetivo cuando regresa a la vida.\n\nEste conjuro cierra todas las heridas mortales y devuelve las partes del cuerpo que falten.\n\nRegresar de entre los muertos es una experiencia complicada. El objetivo sufre un penalizador de −4 en todas las tiradas de ataque, las tiradas de salvación y las pruebas de característica. Cada vez que finalice un descanso largo, el penalizador se reduce en 1 hasta desaparecer.\n\nLanzar este conjuro para devolver la vida a una criatura que lleve muerta un año o más te exige un gran esfuerzo. Hasta que finalices un descanso largo, no podrás volver a lanzar conjuros y tendrás desventaja en todas las tiradas de ataque, las pruebas de característica y las tiradas de salvación.",
+  "higherLevels": ""
+ },
+ {
+  "key": "prismatic-spray",
+  "edition": "2014",
+  "name": "Rociada prismática",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "Lanzador (cono de 18 m)",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "De tu mano surge un fogonazo de ocho rayos de luz multicolor. Cada uno de ellos es de un color distinto y tiene una finalidad y un poder diferentes. Todas las criaturas situadas en un cono de 18 m deberán hacer una tirada de salvación de Destreza. Para cada objetivo, tira 1d8 para determinar qué rayo de color le afecta.\n\n1. Rojo. El objetivo sufre 10d6 de daño de fuego si falla la tirada de salvación o la mitad del daño si la supera.\n\n2. Naranja. El objetivo sufre 10d6 de daño de ácido si falla la tirada de salvación o la mitad del daño si la supera.\n\n3. Amarillo. El objetivo sufre 10d6 de daño de relámpago si falla la tirada de salvación o la mitad del daño si la supera.\n\n4. Verde. El objetivo sufre 10d6 de daño de veneno si falla la tirada de salvación o la mitad del daño si la supera.\n\n5. Azul. El objetivo sufre 10d6 de daño de frío si falla la tirada de salvación o la mitad del daño si la supera.\n\n6. Añil. Si falla la tirada de salvación, el objetivo queda apresado. A continuación, deberá realizar una tirada de salvación de Constitución al final de cada uno de sus turnos. Si la supera tres veces, el conjuro terminará. Si la falla tres veces, se convertirá en piedra permanentemente y sufre el estado de petrificado. Los éxitos y los fallos no tienen por qué ser consecutivos: lleva la cuenta de ambos hasta que el objetivo tenga tres de un mismo tipo.\n\n7. Violeta. Si falla la tirada de salvación, el objetivo queda cegado. A continuación, deberá realizar una tirada de salvación de Sabiduría al principio de tu siguiente turno. Si la supera, la ceguera finalizará. Si la falla, la criatura será transportada a otro plano de existencia a elección de tu GM y ya no estará cegada. (Generalmente, una criatura que esté en un plano que no sea su plano natal es enviado a este, mientras que las demás criaturas son lanzadas al Plano Astral o al Plano Etéreo).\n\n8. Especial. El objetivo es alcanzado por dos rayos. Tira dos veces más y repite la tirada si el resultado es 8.",
+  "higherLevels": ""
+ },
+ {
+  "key": "simulacrum",
+  "edition": "2014",
+  "name": "Simulacro",
+  "level": 7,
+  "school": "illusion",
+  "castingTime": "12 horas",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "nieve o hielo en cantidad suficiente para hacer una copia a tamaño real de la criatura duplicada, algo de pelo, trozos de uña u otra parte del cuerpo de esa criatura colocadas dentro de la nieve o el hielo y polvo de rubí que valga al menos 1500 po, espolvoreado sobre el duplicado y que se consume como parte del conjuro"
+  },
+  "duration": "Hasta que sea disipado",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Das forma a un duplicado ilusorio de una bestia o un humanoide que esté dentro del alcance durante todo el tiempo de lanzamiento del conjuro. El duplicado es una criatura, parcialmente real y formada a partir de hielo o nieve, y puede realizar acciones y verse afectada de otras formas como una criatura normal. Su apariencia es igual que la de la criatura original, pero tiene la mitad de los puntos de golpe máximos de esta y se forma sin ningún equipo. Por lo demás, la ilusión emplea todo el perfil de la criatura a la que duplica.\n\nEl simulacro es amistoso contigo y con las criaturas que designes. Obedece tus órdenes verbales, se mueve y se comporta de acuerdo con tus deseos y actúa en tu turno durante el combate. El simulacro carece de capacidad de aprender o de hacerse más poderoso, por lo que su nivel y sus otras características nunca aumentan ni puede recuperar los espacios de conjuro utilizados.\n\nSi el simulacro recibe daño, puedes repararlo en un laboratorio de alquimia usando hierbas y minerales raros con un valor de 100 po por cada punto de golpe que recupere. El simulacro dura hasta que sus puntos de golpe se reducen a 0, momento en el que vuelve a convertirse en nieve o hielo y se derrite al instante.\n\nSi vuelves a lanzar este conjuro, todos los duplicados activos que hayas creado con él antes se destruyen al instante.",
+  "higherLevels": ""
+ },
+ {
+  "key": "symbol",
+  "edition": "2014",
+  "name": "Símbolo",
+  "level": 7,
+  "school": "abjuration",
+  "castingTime": "1 minuto",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "mercurio, fósforo y diamante y ópalo en polvo que valgan al menos 1000 po en total y que se consumen como parte del conjuro"
+  },
+  "duration": "Hasta que sea disipado o se active",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric",
+   "wizard"
+  ],
+  "description": "Cuando lanzas este conjuro, inscribes un glifo dañino bien en una superficie (como un trozo de un suelo, una pared o una mesa) o bien en un objeto que se pueda cerrar para ocultar dicho glifo (como un libro, un pergamino o un cofre del tesoro). Si eliges una superficie, el glifo puede abarcar una zona de hasta 3 m de diámetro. Si eliges un objeto, este debe permanecer en su sitio; si se mueve más de 3 m respecto al lugar donde lanzaste el conjuro, el glifo se romperá y el conjuro terminará sin activarse.\n\nEl glifo es casi invisible y requiere superar una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros para descubrirlo.\n\nCuando lances el conjuro, decide qué dispara el glifo. En el caso de los glifos inscritos en una superficie, las situaciones que suelen activarlos incluyen tocarlos o situarse sobre ellos, quitar otro objeto que los cubra, acercarse a cierta distancia de ellos o manipular el objeto en el que están. En el caso de los glifos inscritos en un objeto, suelen activarse al abrir ese objeto, al acercarse a una cierta distancia de él, al mirar el glifo o al leerlo.\n\nPuedes perfeccionar aún más el disparador para que el conjuro se active únicamente bajo ciertas circunstancias o según ciertas características físicas de una criatura (como un peso y una altura) o de acuerdo con un tipo físico (por ejemplo, la protección podría definirse para que afecte a las sagas o los cambiaformas). También puedes especificar qué criaturas no activarán el glifo; por ejemplo, las que pronuncien una contraseña.\n\nCuando inscribas el glifo, elige uno de los efectos de debajo. Una vez activado, el glifo brilla y llena una esfera de 18 m de radio con luz tenue durante 10 minutos, tras lo cual el conjuro termina. Todas las criaturas que haya en la esfera cuando el glifo se active serán objetivo de su efecto, al igual que una criatura entre en ella por primera vez en un turno o comience su turno allí.\n\nAturdimiento. Cada objetivo deberá hacer una tirada de salvación de Sabiduría y, si la falla, quedará aturdido durante 1 minuto.\n\nDesesperanza. Cada objetivo deberá hacer una tirada de salvación de Carisma. Si la falla, quedará sumido en la desesperación durante 1 minuto. En este tiempo, no podrá atacar ni hacer objetivo a ninguna criatura con capacidades, conjuros u otros efectos mágicos perjudiciales.\n\nDiscordia. Cada objetivo deberá hacer una tirada de salvación de Constitución. Si la falla, el objetivo discutirá y se enfrentará verbalmente a otras criaturas durante 1 minuto. Durante este tiempo, no podrá comunicarse de forma razonable y tendrá desventaja en las tiradas de ataque y las pruebas de característica.\n\nDolor. Cada objetivo deberá hacer una tirada de salvación de Constitución y, si la falla, quedará incapacitado por un dolor insoportable durante 1 minuto.\n\nDormir. Cada objetivo deberá hacer una tirada de salvación de Sabiduría y, si la falla, quedará inconsciente durante 10 minutos. Una criatura se despierta si recibe daño o si alguien utiliza una acción para sacudirla o abofetearla.\n\nLocura. Cada objetivo deberá hacer una tirada de salvación de Inteligencia. Si la falla, se volverá loco durante 1 minuto. Una criatura enloquecida no podrá realizar acciones, no podrá entender lo que dicen otras criaturas, no podrá leer y solo dirá cosas sin sentido. Tu GM controlará su movimiento, que será errático.\n\nMuerte. Cada objetivo deberá hacer una tirada de salvación de Constitución; sufrirá 10d10 de daño necrótico si la falla o la mitad del daño si la supera.\n\nTerror. Cada objetivo deberá hacer una tirada de salvación de Sabiduría y, si la falla, quedará asustado durante 1 minuto. Mientras esté asustado, el objetivo soltará lo que sea que esté sujetando y deberá alejarse al menos 9 m del glifo en cada uno de sus turnos si puede.",
+  "higherLevels": ""
+ },
+ {
+  "key": "teleport",
+  "edition": "2014",
+  "name": "Teletransporte",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "1 acción",
+  "range": "3 m",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Este conjuro os transporta a un destino que elijas a ti y a hasta ocho criaturas voluntarias de tu elección o a un solo objeto que puedas ver dentro del alcance. Si el objetivo es un objeto, debe poder caber entero en un cubo de 3 m de lado y no puede llevarlo o vestirlo una criatura no voluntaria.\n\nDebes conocer el destino que elijas y también debe estar en el mismo plano de existencia que tú. Lo bien que conoces el destino es decisivo para conseguir llegar a él. Tu GM tira 1d100 y consulta la tabla. Resultados según la familiaridad (percance / área similar / apartado del objetivo / en el objetivo):\n\n• Círculo permanente: en el objetivo con 01–100.\n\n• Objeto asociado: en el objetivo con 01–100.\n\n• Muy familiar: 01–05 / 06–13 / 14–24 / 25–100.\n\n• Visto esporádicamente: 01–33 / 34–43 / 44–53 / 54–100.\n\n• Visto una vez: 01–43 / 44–53 / 54–73 / 74–100.\n\n• Descripción: 01–43 / 44–53 / 54–73 / 74–100.\n\n• Destino falso: percance 01–50, área similar 51–100.\n\nFamiliaridad. “Círculo permanente” se refiere a un círculo de teletransportación permanente cuya secuencia de sellos conozcas. Por “objeto asociado” se entiende que posees un objeto tomado del destino deseado durante los últimos seis meses, como un libro de la biblioteca de un mago, ropa de cama de un dormitorio real o un trozo de mármol de la tumba secreta de un liche.\n\n“Muy familiar” es un sitio en el que has estado muy a menudo, que has estudiado detenidamente o que puedas ver cuando lanzas el conjuro. “Visto esporádicamente” es un lugar que has visto más de una vez, pero que no conoces muy bien. “Visto una vez” es un lugar que solo has visto una vez, quizá mediante la magia. “Descripción” es un lugar del que conoces la ubicación y el aspecto gracias a una descripción obtenida de segunda mano, quizá por un mapa.\n\n“Destino falso” es un lugar que no existe. Es posible que trataras de escrudiñar el sanctasanctórum de un enemigo, pero que, en su lugar, vieras una ilusión, o puede que intentes teletransportarte a una ubicación familiar que ya no existe.\n\nEn el objetivo. Tu grupo y tú (o el objeto objetivo) aparecéis donde tú querías.\n\nApartado del objetivo. Tu grupo y tú (o el objeto objetivo) aparecéis a una distancia aleatoria del destino en una dirección al azar. La distancia respecto al objetivo es de 1d10 × 1d10 por ciento de la distancia que se debía recorrer. Por ejemplo, si estabas intentando recorrer 180 km, aterrizas lejos del objetivo y sacas 5 y 3 en los dos d10, estarías apartado del objetivo un 15 %, es decir, 27 km. Tu GM determinará al azar la dirección en la que te has desviado tirando 1d8 y designando el 1 como el norte, el 2 como el noreste, el 3 como el este y así sucesivamente siguiendo los puntos de la brújula. Si te estabas teletransportando a una ciudad costera y acabas a 27 km de ella en mar abierto, podrías tener problemas.\n\nÁrea similar. Tu grupo y tú (o el objeto objetivo) acabáis en una zona diferente pero que se parece visual o temáticamente al área objetivo. Si te dirigías a tu laboratorio, por ejemplo, podrías acabar en el laboratorio de otro mago o en una tienda de suministros de alquimia que tenga muchos de los objetos y las herramientas que también tienes tú. En general, aparecerás en el espacio similar más cercano al objetivo, pero como el conjuro no tiene límite de alcance, podrías acabar en cualquier lugar del plano.\n\nPercance. La magia impredecible del conjuro da como resultado un viaje complicado. Cada criatura que se teletransporta (o el objeto objetivo) recibe 3d10 de daño de fuerza y tu GM vuelve a tirar en la tabla para ver dónde acabáis (se pueden producir varios percances, que causarán daño cada una de las veces).",
+  "higherLevels": ""
+ },
+ {
+  "key": "fire-storm",
+  "edition": "2014",
+  "name": "Tormenta de fuego",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer"
+  ],
+  "description": "Una tormenta de llamas salvajes surge en una ubicación de tu elección dentro del alcance. El área de la tormenta consta de hasta diez cubos de 3 m de lado que puedes disponer según desees, siempre y cuando cada uno de ellos tenga al menos una cara pegada a la de otro. Todas las criaturas situadas en esa zona deberán hacer una tirada de salvación de Destreza. Sufrirán 7d10 de daño de fuego si la fallan o la mitad del daño si la superan.\n\nEl fuego dañará los objetos de la zona y hará que ardan los objetos inflamables que no lleve o vista alguien. Si así lo quieres, la vida vegetal de la zona no se verá afectada por este conjuro.",
+  "higherLevels": ""
+ },
+ {
+  "key": "antipathy-sympathy",
+  "edition": "2014",
+  "name": "Antipatía/simpatía",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "1 hora",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un pedazo de alumbre empapado en vinagre para el efecto de antipatía o una gota de miel para el efecto de simpatía"
+  },
+  "duration": "10 días",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "druid",
+   "wizard"
+  ],
+  "description": "Este conjuro atrae o repele a las criaturas que elijas. Haz objetivo a algo dentro del alcance, bien un objeto Enorme o menor o bien una criatura o una zona que no sean mayores que un cubo de 60 m de lado. A continuación, selecciona un tipo de criatura inteligente, como dragones rojos, goblins o vampiros. Hasta que termine el conjuro, infundes al objetivo un aura que atrae o repele a las criaturas especificadas, en función de si eliges simpatía o antipatía respectivamente como efecto del aura.\n\nAntipatía. El encantamiento hace que las criaturas del tipo que hayas elegido sientan una urgente necesidad de abandonar la zona y evitar al objetivo. Cuando una de estas criaturas pueda ver al objetivo o esté a 18 m o menos de él, deberá superar una tirada de salvación de Sabiduría o quedará asustada y permanecerá asustada mientras pueda verlo o esté a 18 m o menos de él. Mientras esté asustada del objetivo, la criatura deberá usar su movimiento para dirigirse al lugar seguro más cercano desde el que no pueda verlo. Si la criatura se mueve a más de 18 m del objetivo y no lo puede ver, dejará de estar asustada, pero lo volverá a estar si ve al objetivo otra vez o se acerca a 18 m o menos de él.\n\nSimpatía. El encantamiento hace que las criaturas elegidas sientan una urgente necesidad de acercarse al objetivo mientras estén a 18 m o menos de él o puedan verlo. Cuando una de estas criaturas pueda ver al objetivo o esté a 18 m o menos de él, deberá superar una tirada de salvación de Sabiduría o usará su movimiento en cada uno de sus turnos para entrar en la zona o acercarse al alcance del objetivo. Cuando lo haya hecho, la criatura no podrá alejarse del objetivo voluntariamente.\n\nSi el objetivo hace daño o perjudica de cualquier forma a una criatura afectada, esta podrá realizar una tirada de salvación de Sabiduría para poner fin al efecto como se explica a continuación.\n\nPoner fin al efecto. Si una criatura afectada termina su turno y no está a 18 m o menos del objetivo o no puede verlo, dicha criatura hará una tirada de salvación de Sabiduría. Si la supera, ya no estará afectada por el objetivo y se dará cuenta de que el sentimiento de repugnancia o atracción es de origen mágico. Además, cualquier criatura afectada por el conjuro podrá hacer otra tirada de salvación de Sabiduría cada 24 horas mientras el conjuro persista.\n\nLas criaturas que superen la tirada de salvación contra este efecto serán inmunes a él durante 1 minuto y después podrán verse afectadas otra vez.",
+  "higherLevels": ""
+ },
+ {
+  "key": "animal-shapes",
+  "edition": "2014",
+  "name": "Aspectos animales",
+  "level": 8,
+  "school": "transmutation",
+  "castingTime": "1 acción",
+  "range": "9 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 24 horas",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "druid"
+  ],
+  "description": "Tu magia convierte a otros en bestias. Elige cualquier cantidad de criaturas voluntarias que puedas ver dentro del alcance. Transformas a cada objetivo en una bestia Grande o más pequeña con un valor de desafío de 4 o menos. En turnos posteriores, puedes emplear tu acción para volver a cambiar el aspecto de las criaturas afectadas.\n\nEsta transformación dura hasta que termine el conjuro o hasta que los puntos de golpe del objetivo se reduzcan a 0 o este muera. Puedes elegir una forma distinta para cada objetivo. El perfil del objetivo se sustituye por el de la bestia elegida, pero conserva su alineamiento y sus puntuaciones de Inteligencia, Sabiduría y Carisma. El objetivo asume los puntos de golpe de su nuevo aspecto y, cuando recupera su forma normal, también recupera los puntos de golpe que tenía antes de la transformación. Si recupera su aspecto porque sus puntos de golpe se reducen a 0, cualquier daño sobrante se aplica a su forma normal. Mientras este daño sobrante no reduzca los puntos de golpe de su forma normal a 0, no quedará inconsciente. Las acciones que puede realizar la criatura están limitadas por la naturaleza de su nueva forma y no podrá hablar ni lanzar conjuros.\n\nEl equipo del objetivo se funde con su nueva forma y este no puede activar, empuñar ni beneficiarse de ninguno de sus objetos.",
+  "higherLevels": ""
+ },
+ {
+  "key": "holy-aura",
+  "edition": "2014",
+  "name": "Aura sagrada",
+  "level": 8,
+  "school": "abjuration",
+  "castingTime": "1 acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un pequeño relicario que valga al menos 1000 po y que contenga una reliquia sagrada, como un jirón de ropa de la túnica de un santo o un pedazo de pergamino de un texto religioso"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric"
+  ],
+  "description": "Una luz divina emana de ti y se convierte en un suave resplandor en un radio de 9 m a tu alrededor. Las criaturas de tu elección situadas en ese radio cuando lances este conjuro emitirán luz tenue en un radio de 1,5 m y tendrán ventaja en todas las tiradas de salvación, y las demás criaturas tendrán desventaja en las tiradas de ataque contra ellas hasta que el conjuro termine. Además, si un infernal o un muerto viviente impacta a una criatura afectada con un ataque cuerpo a cuerpo, el aura emitirá un fogonazo de luz brillante. El atacante deberá superar una tirada de salvación de Constitución o quedará cegado hasta que el conjuro termine.",
+  "higherLevels": ""
+ },
+ {
+  "key": "antimagic-field",
+  "edition": "2014",
+  "name": "Campo antimagia",
+  "level": 8,
+  "school": "abjuration",
+  "castingTime": "1 acción",
+  "range": "Lanzador (esfera de 3 m de radio)",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una pizca hierro en polvo o virutas de hierro"
+  },
+  "duration": "Concentración, hasta 1 hora",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "wizard"
+  ],
+  "description": "Te rodea una esfera invisible de antimagia de 3 m de radio, creando una zona que estará aislada de la energía mágica que impregna el multiverso. Dentro de la esfera no se pueden lanzar conjuros, las criaturas invocadas desaparecen e incluso los objetos mágicos pasan a ser mundanos. Hasta que el conjuro termine, la esfera se moverá contigo y permanecerá centrada en ti.\n\nLos conjuros y otros efectos mágicos, excepto los creados por un artefacto o una deidad, se suprimen en la esfera y no pueden penetrar en ella. Los espacios de conjuro usados para lanzar un conjuro que se suprime se gastan igualmente. Mientras un efecto está suprimido, no funciona, pero el tiempo que pasa suprimido cuenta para su duración.\n\nEfectos que hacen objetivo. Los conjuros y otros efectos mágicos, como proyectil mágico y hechizar persona, que hagan objetivo a una criatura o un objeto que esté en la esfera no tendrán ningún efecto sobre ese objetivo.\n\nÁreas de efectos mágicos. El área de otro conjuro o efecto mágico, como bola de fuego, no alcanza al interior de la esfera. Si la esfera se solapa con el área de un efecto mágico, la parte cubierta por dicha esfera se suprime. Por ejemplo, las llamas creadas por un conjuro muro de fuego se suprimen dentro de la esfera y se crea un hueco en el muro si el solapamiento tiene el tamaño suficiente.\n\nConjuros. Cualquier conjuro activo u otro efecto mágico que afecte a una criatura o un objeto que esté en la esfera se suprime mientras la criatura o el objeto siga dentro de ella.\n\nObjetos mágicos. Las propiedades y los poderes de los objetos mágicos se suprimen dentro de la esfera. Por ejemplo, una espada larga +1 funciona como una espada larga no mágica dentro de la esfera.\n\nLas propiedades y los poderes de un arma mágica se suprimen si se usan contra un objetivo que esté dentro de la esfera o si la blande un atacante situado en su interior. Si un arma mágica o una unidad de munición mágica salen completamente de la esfera (por ejemplo, si disparas una flecha mágica o arrojas una lanza mágica contra un objetivo que esté fuera de la esfera), la magia del objeto dejará de estar suprimida en cuanto salga del campo antimagia.\n\nViajes mágicos. El teletransporte y el viaje interplanar no funcionan dentro de la esfera, tanto si esta es el destino como si es el punto de partida de ese viaje mágico. Igualmente, un portal a otro lugar, mundo o plano de existencia, así como una abertura a un espacio extradimensional (como la que crea el conjuro truco de la cuerda), se cierra temporalmente mientras está dentro de la esfera.\n\nCriaturas y objetos. Una criatura o un objeto que se hayan invocado o creado mágicamente desaparecen de la existencia temporalmente si se encuentran en la esfera y reaparecerán al instante en cuanto el espacio que ocupaban deje de estar dentro del campo antimagia.\n\nDisipar magia. Los conjuros y los efectos mágicos como los de disipar magia no afectan a la esfera, mientras que distintas esferas creadas por conjuros campo antimagia diferentes no se anulan entre sí.",
+  "higherLevels": ""
+ },
+ {
+  "key": "clone",
+  "edition": "2014",
+  "name": "Clon",
+  "level": 8,
+  "school": "necromancy",
+  "castingTime": "1 hora",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un diamante que valga al menos 1000 po y al menos un cubo de carne de 2,5 cm de la criatura que se desea clonar, que se consumen como parte del conjuro, y un recipiente que valga al menos 2000 po, que tenga una tapa sellable y con un tamaño suficiente como para alojar a una criatura Mediana, como una gran urna, un féretro, una zanja llena de barro en el suelo o un contenedor de cristal lleno de agua salada"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Este conjuro crea un duplicado inerte de una criatura viva como salvaguarda contra la muerte. El clon se forma dentro de un recipiente sellado y crece hasta adquirir su tamaño completo y alcanzar la madurez en 120 días; también puedes elegir que el clon sea una versión más joven de la misma criatura. Permanecerá inerte y durará indefinidamente, siempre que su recipiente se mantenga intacto.\n\nEn cualquier momento después de que el clon alcance la madurez, si la criatura original muere, su alma se transferirá al clon, siempre que esa alma sea libre y desee regresar. El clon es físicamente idéntico al original, al igual que su personalidad, sus recuerdos y sus capacidades, pero no posee nada de su equipo original. Los restos físicos de la criatura original, si aún existen, se vuelven inertes y no se les puede devolver la vida posteriormente, ya que el alma de ese ser está en otro lugar.",
+  "higherLevels": ""
+ },
+ {
+  "key": "control-weather",
+  "edition": "2014",
+  "name": "Controlar el clima",
+  "level": 8,
+  "school": "transmutation",
+  "castingTime": "10 minutos",
+  "range": "Lanzador (radio de 7,5 km)",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "incienso y pedacitos de tierra y madera mezclados en agua"
+  },
+  "duration": "Concentración, hasta 8 horas",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "wizard"
+  ],
+  "description": "Hasta que termine el conjuro, asumes el control del clima a 7,5 km o menos de ti. Para lanzar este conjuro, tienes que estar al aire libre. Si te mueves a un sitio en el que no tengas una ruta despejada hasta el cielo, el conjuro terminará anticipadamente.\n\nCuando lanzas el conjuro, cambias las condiciones climatológicas actuales, que determinará tu GM en función del clima general de la zona y la estación. Puedes cambiar las precipitaciones, la temperatura y el viento. Se tardan 1d4 × 10 minutos en que las nuevas condiciones surtan efecto. En cuanto lo hagan, puedes volver a cambiarlas. Cuando el conjuro termine, el clima volverá poco a poco a su estado normal.\n\nCuando cambies las condiciones meteorológicas, busca un estado en las tablas siguientes y modifica su nivel en uno, arriba o abajo. Si cambias el viento, también puedes cambiar su dirección.\n\nPrecipitaciones: 1, despejado; 2, nubes escasas; 3, cielo cubierto o niebla de superficie; 4, lluvia, granizo o nieve; 5, lluvia torrencial, tormenta de granizo o ventisca.\n\nTemperatura: 1, calor insoportable; 2, caliente; 3, templado; 4, fresco; 5, frío; 6, frío polar.\n\nViento: 1, calmo; 2, viento moderado; 3, viento fuerte; 4, galerna; 5, tempestad.",
+  "higherLevels": ""
+ },
+ {
+  "key": "dominate-monster",
+  "edition": "2014",
+  "name": "Dominar monstruo",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "1 acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 1 hora",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Intentas encantar a una criatura que puedas ver dentro del alcance. Esta deberá superar una tirada de salvación de Sabiduría o quedará hechizada por ti hasta que termine el conjuro. Si tú o cualquier criatura que sea amistosa contigo estáis luchando contra ella, tendrá ventaja en la tirada de salvación.\n\nMientras la criatura esté hechizada, tendrás un vínculo telepático con ella mientras estéis en el mismo plano de existencia. Puedes usar este vínculo telepático para darle órdenes a la criatura mientras siempre y cuando estés consciente (no requiere acción), la cual hará todo lo posible por obedecerlas. Puedes especificar un modo de proceder general y sencillo, como “ataca a esa criatura”, “corre hacia allí” o “hazte con ese objeto”. Si la criatura lleva a cabo la orden y no recibe más instrucciones de tu parte, se defiende y trata de preservar su vida lo mejor que puede.\n\nPuedes emplear tu acción para asumir el control absoluto del objetivo. Hasta el final de tu siguiente turno, la criatura solo realizará las acciones que tú elijas y no hará nada que no le permitas hacer. Durante este tiempo, también puedes hacer que use una reacción, pero eso te obligará a usar tu propia reacción también.\n\nCada vez que el objetivo reciba daño, hará una nueva tirada de salvación de Sabiduría contra el conjuro. Si la supera, el conjuro termina.",
+  "higherLevels": "Cuando lanzas este conjuro mediante un espacio de conjuro de nivel 9, su duración será la concentración, hasta 8 horas."
+ },
+ {
+  "key": "sunburst",
+  "edition": "2014",
+  "name": "Explosión solar",
+  "level": 8,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "fuego y un trozo de heliolita"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "druid",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Una zona de 18 m de radio centrada en un punto de tu elección dentro del alcance resplandece con una brillante luz solar. Todas las criaturas situadas en esa luz deberán hacer una tirada de salvación de Constitución. Si la fallan, recibirán 12d6 daño radiante y quedarán cegadas durante 1 minuto. Si la superan, recibirán la mitad de daño y no quedarán cegadas por este conjuro. Los muertos vivientes y los cienos tienen desventaja en esta tirada de salvación.\n\nUna criatura cegada por este conjuro realiza una tirada de salvación de Constitución al final de cada uno de sus turnos. Si la supera, dejará de estar cegada.\n\nEste conjuro dispersa cualquier oscuridad que haya en la zona y que fuera creada por un conjuro.",
+  "higherLevels": ""
+ },
+ {
+  "key": "maze",
+  "edition": "2014",
+  "name": "Laberinto",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "1 acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 10 minutos",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Destierras a una criatura que puedas ver dentro del alcance a un semiplano laberíntico. El objetivo permanecerá allí hasta que termine el conjuro o hasta que escape del laberinto.\n\nEl objetivo puede utilizar su acción para intentar escapar. Si lo hace, tendrá que realizar una prueba de Inteligencia con CD 20. Si la supera, escapará y el conjuro terminará (un minotauro o un demonio goristro la superan automáticamente).\n\nCuando el conjuro termine, el objetivo reaparecerá en el espacio que abandonó o en el espacio sin ocupar más cercano si dicho espacio está ocupado.",
+  "higherLevels": ""
+ },
+ {
+  "key": "glibness",
+  "edition": "2014",
+  "name": "Labia",
+  "level": 8,
+  "school": "transmutation",
+  "castingTime": "1 acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "warlock"
+  ],
+  "description": "Hasta que el conjuro termine, cuando hagas una prueba de Carisma, puedes sustituir el resultado de la tirada por un 15. Además, digas lo que digas, cualquier magia usada para detectar si dices la verdad indicará que la estás diciendo.",
+  "higherLevels": ""
+ },
+ {
+  "key": "mind-blank",
+  "edition": "2014",
+  "name": "Mente en blanco",
+  "level": 8,
+  "school": "abjuration",
+  "castingTime": "1 acción",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "24 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Hasta que el conjuro termine, una criatura voluntaria que toques es inmune al daño psíquico, a cualquier efecto que fuera a detectar sus emociones o leer sus pensamientos, a los conjuros de adivinación y al estado de hechizada. El conjuro frustra incluso los conjuros deseo y los conjuros o efectos de poder similar usados para afectar a la mente del objetivo o para obtener información de él.",
+  "higherLevels": ""
+ },
+ {
+  "key": "incendiary-cloud",
+  "edition": "2014",
+  "name": "Nube incendiaria",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "1 acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Una nube turbulenta de humo salpicada de ascuas incandescentes aparece en una esfera de 6 m de radio centrada en un punto dentro del alcance. La nube se propaga más allá de las esquinas y la zona está muy oscura. Durará hasta que termine el conjuro o hasta que un viento moderado o de mayor velocidad (de al menos 15 km/h) la disperse.\n\nCuando la nube aparezca, todas las criaturas que estén en ella deberán hacer una tirada de salvación de Destreza. Sufrirán 10d8 de daño de fuego si la fallan o la mitad del daño si la superan. Una criatura también deberá hacer esta tirada de salvación cuando entre en el área del conjuro por primera vez en un turno o termine su turno allí.\n\nLa nube se aleja directamente de ti 3 m en la dirección que elijas al principio de cada uno de tus turnos.",
+  "higherLevels": ""
+ },
+ {
+  "key": "power-word-stun",
+  "edition": "2014",
+  "name": "Palabra de poder: aturdir",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "1 acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Pronuncias una palabra de poder capaz de aturdir la mente de una criatura que puedas ver dentro del alcance, a la que deja ofuscada. Si el objetivo tiene 150 puntos de golpe o menos, quedará aturdido. De lo contrario, el conjuro no tendrá efecto.\n\nEl objetivo aturdido deberá realizar una tirada de salvación de Constitución al final de cada uno de sus turnos. Si la supera, el efecto de aturdimiento terminará.",
+  "higherLevels": ""
+ },
+ {
+  "key": "feeblemind",
+  "edition": "2014",
+  "name": "Romper la mente",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "1 acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un puñado de arcilla, cristal, vidrio o esferas minerales"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "druid",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Atacas la mente de una criatura que puedas ver dentro del alcance para intentar destrozar su intelecto y su personalidad. El objetivo sufre 4d6 de daño psíquico y tiene que hacer una tirada de salvación de Inteligencia.\n\nSi la falla, la Inteligencia y el Carisma de la criatura se convierten en 1 y no podrá lanzar conjuros, activar objetos mágicos, comprender ningún idioma ni comunicarse de ninguna forma inteligible. Sin embargo, sí que podrá identificar a sus amigos, seguirlos e incluso protegerlos.\n\nAl final de cada 30 días, la criatura puede repetir su tirada de salvación contra este conjuro. Si la supera, el conjuro termina.\n\nEl conjuro también se puede disipar mediante curar, deseo o restablecimiento mayor.",
+  "higherLevels": ""
+ },
+ {
+  "key": "demiplane",
+  "edition": "2014",
+  "name": "Semiplano",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "1 acción",
+  "range": "18 m",
+  "components": {
+   "verbal": false,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "warlock",
+   "wizard"
+  ],
+  "description": "Creas una puerta de sombras en una superficie sólida plana que puedas ver dentro del alcance. La puerta es lo bastante amplia como para permitir que las criaturas de tamaño Mediano la atraviesen sin problemas. Cuando se abre, esta puerta lleva a un semiplano que parece ser una sala vacía de 9 m en cada dimensión hecha de madera o piedra. Cuando el conjuro termine, la puerta desaparecerá y todas las criaturas y los objetos que haya dentro del semiplano quedarán atrapados allí, ya que la puerta también se desvanecerá en el otro lado.\n\nCada vez que lances este conjuro, puedes crear un nuevo semiplano o hacer que la puerta de sombras conecte con un semiplano que hayas creado previamente con el conjuro. Además, si conoces la naturaleza y el contenido de un semiplano creado cuando otra criatura lanzó este conjuro, en su lugar puedes hacer que la puerta de sombras conecte con dicho semiplano.",
+  "higherLevels": ""
+ },
+ {
+  "key": "earthquake",
+  "edition": "2014",
+  "name": "Terremoto",
+  "level": 8,
+  "school": "evocation",
+  "castingTime": "1 acción",
+  "range": "150 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una pizca de tierra, un trozo de roca y un poco de arcilla"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer"
+  ],
+  "description": "Creas una perturbación sísmica en un punto del suelo que puedas ver dentro del alcance. Hasta que termine el conjuro, una intensa sacudida afecta al suelo en un círculo de 30 m de radio centrado en ese punto y hace temblar a las criaturas y las estructuras que estén en contacto con la tierra en esa zona.\n\nEl suelo de la zona se vuelve terreno difícil. Todas las criaturas que haya en el suelo y se estén concentrando deberán hacer una tirada de salvación de Constitución. Si la fallan, perderán la concentración.\n\nCuando lances este conjuro y al final de cada turno en el que mantengas la concentración, todas las criaturas que haya en el suelo en la zona deberán hacer una tirada de salvación de Destreza. Si la fallan, quedarán derribadas.\n\nEste conjuro puede tener efectos adicionales en función del terreno de la zona, según decida tu GM.\n\nGrietas. Se abren grietas en toda el área de efecto del conjuro al principio de tu siguiente turno tras lanzar el conjuro. Se abren un total de 1d6 de esas grietas en lugares elegidos por tu GM. Cada una tiene una profundidad de 1d10 × 3 m y una anchura de 3 m, y se extiende desde un borde del área del conjuro hasta el lado contrario. Una criatura que esté en un punto en el que se abra una grieta deberá superar una tirada de salvación de Destreza o caerá en ella. Si la supera, la criatura se moverá a la vez que se abre el borde de la grieta y se mantendrá allí.\n\nSi se abre una fisura debajo de una estructura, provocará que esta se derrumbe automáticamente (consulta a continuación).\n\nEstructuras. El temblor causa 50 de daño contundente a cualquier estructura que esté en contacto con el suelo de la zona cuando lances el conjuro y al principio de cada uno de tus turnos hasta que el conjuro termine. Si los puntos de golpe de una estructura se reducen a 0, se derrumbará y podría dañar a las criaturas cercanas. Una criatura que esté a una distancia igual a la mitad de la altura de la estructura o más cerca deberá hacer una tirada de salvación de Destreza. Si la falla, sufrirá 5d6 de daño contundente, será derribada y quedará enterrada entre los escombros. Para escapar, como acción tendrá que superar una prueba de Fuerza (Atletismo) con CD 20. Tu GM puede aumentar o reducir la CD, en función del tipo de escombros. Si la supera, la criatura sufrirá la mitad del daño y no será derribada ni quedará enterrada.",
+  "higherLevels": ""
+ },
+ {
   "key": "shocking-grasp",
   "edition": "2024",
   "name": "Agarre electrizante",
@@ -13590,6 +14469,914 @@
    "wizard"
   ],
   "description": "Mientras dure el conjuro, la criatura voluntaria que toques tiene visión verdadera con un alcance de 36 m.",
+  "higherLevels": ""
+ },
+ {
+  "key": "delayed-blast-fireball",
+  "edition": "2024",
+  "name": "Bola de fuego de explosión retardada",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "Acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una bolita de guano de murciélago y azufre"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Un rayo de luz amarilla sale de ti y luego se condensa en un punto elegido dentro del alcance como una cuenta brillante mientras dure el conjuro. Cuando el conjuro termina, la cuenta estalla, y cada criatura que esté en una esfera de 6 m de radio centrada en ese punto hace una tirada de salvación de Destreza. Una criatura recibe un daño de fuego igual al daño total acumulado si la falla o la mitad de ese daño si la supera.\n\nEl daño base del conjuro es de 12d6, y aumenta en 1d6 cada vez que termina tu turno y el conjuro no ha terminado.\n\nSi una criatura toca la cuenta brillante antes de que termine el conjuro, esa criatura hace una tirada de salvación de Destreza. Si la falla, el conjuro termina y la cuenta estalla. Si la supera, la criatura puede lanzar la cuenta hasta 12 m. Si la cuenta lanzada entra en el espacio de una criatura o choca con un objeto sólido, el conjuro termina y la cuenta estalla.\n\nCuando la cuenta estalla, los objetos inflamables que estén en la explosión y que nadie lleve puestos ni transporte empiezan a arder.",
+  "higherLevels": "El daño base aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 7."
+ },
+ {
+  "key": "conjure-celestial",
+  "edition": "2024",
+  "name": "Conjurar celestial",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "27 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 10 minutos",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric"
+  ],
+  "description": "Conjuras un espíritu de los planos Superiores, que se manifiesta como un pilar de luz en un cilindro de 3 m de radio y 12 m de alto centrado en un punto dentro del alcance. Por cada criatura que puedas ver en el cilindro, elige cuál de estas luces brilla sobre ella:\n\nLuz curativa. El objetivo recupera un número de puntos de golpe igual a 4d12 más tu modificador por aptitud mágica.\n\nLuz abrasadora. El objetivo hace una tirada de salvación de Destreza; recibe 6d12 de daño radiante si la falla o la mitad de ese daño si la supera.\n\nHasta que termine el conjuro, la luz brillante llena el cilindro, y cuando te mueves en tu turno, también puedes mover el cilindro hasta 9 m.\n\nSiempre que el cilindro se mueva al espacio de una criatura que puedas ver y siempre que una criatura que puedas ver entre en el cilindro o termine su turno allí, puedes bañarla en una de las luces. Una criatura solo puede verse afectada por este conjuro una vez por turno.",
+  "higherLevels": "La curación y el daño aumentan en 1d12 por cada nivel del espacio de conjuro por encima de 7."
+ },
+ {
+  "key": "finger-of-death",
+  "edition": "2024",
+  "name": "Dedo de la muerte",
+  "level": 7,
+  "school": "necromancy",
+  "castingTime": "Acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Liberas energía negativa hacia una criatura que puedas ver dentro del alcance. El objetivo hace una tirada de salvación de Constitución; recibe 7d8 + 30 de daño necrótico si la falla o la mitad de ese daño si la supera.\n\nUn humanoide que muera por este conjuro se levanta al principio de tu siguiente turno como un zombi (consulta «Monstruos») que sigue tus órdenes verbales.",
+  "higherLevels": ""
+ },
+ {
+  "key": "plane-shift",
+  "edition": "2024",
+  "name": "Desplazamiento entre planos",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una varilla de metal bifurcada que valga al menos 250 po y esté sintonizada con un plano de existencia"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Tú y hasta ocho criaturas voluntarias que os dais la mano formando un círculo sois transportados a otro plano de existencia. Puedes indicar un destino en términos generales, como una ciudad concreta del plano Elemental del Fuego o un palacio del segundo nivel de los Nueve Infiernos, y apareces en ese destino o cerca de él, según decida el GM.\n\nComo alternativa, si conoces la secuencia de sigilos de un círculo de teletransportación de otro plano de existencia, este conjuro puede llevarte a ese círculo. Si el círculo de teletransportación es demasiado pequeño para contener a todas las criaturas que transportaste, estas aparecen en los espacios sin ocupar más cercanos al círculo.",
+  "higherLevels": ""
+ },
+ {
+  "key": "arcane-sword",
+  "edition": "2024",
+  "name": "Espada arcana",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "Acción",
+  "range": "27 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una espada en miniatura que valga al menos 250 po"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Creas una espada espectral que flota dentro del alcance. Dura mientras dure el conjuro.\n\nCuando aparece la espada, haces un ataque de conjuro cuerpo a cuerpo contra un objetivo que esté a 1,5 m o menos de ella. Si impacta, el objetivo recibe un daño de fuerza igual a 4d12 más tu modificador por aptitud mágica.\n\nEn tus turnos posteriores, puedes realizar una acción adicional para mover la espada hasta 9 m a un lugar que puedas ver y repetir el ataque contra el mismo objetivo o contra otro distinto.",
+  "higherLevels": ""
+ },
+ {
+  "key": "mirage-arcane",
+  "edition": "2024",
+  "name": "Espejismo arcano",
+  "level": 7,
+  "school": "illusion",
+  "castingTime": "10 minutos",
+  "range": "Visión",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "10 días",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "druid",
+   "wizard"
+  ],
+  "description": "Haces que el terreno de un área de hasta 1,5 km de lado tenga el aspecto, el sonido, el olor e incluso el tacto de otro tipo de terreno. Se puede hacer que unos campos abiertos o un camino parezcan un pantano, una colina, una grieta u otro terreno abrupto o intransitable. Se puede hacer que un estanque parezca un prado de hierba, un precipicio una pendiente suave o un barranco lleno de piedras un camino ancho y liso.\n\nDel mismo modo, puedes alterar el aspecto de las estructuras o añadirlas donde no las hay. El conjuro no disfraza, oculta ni añade criaturas.\n\nLa ilusión incluye elementos audibles, visuales, táctiles y olfativos, por lo que puede convertir el suelo despejado en terreno difícil (o viceversa) o dificultar de otro modo el movimiento por el área. Cualquier parte del terreno ilusorio (como una roca o un palo) que se saque del área del conjuro desaparece de inmediato.\n\nLas criaturas con visión verdadera pueden ver a través de la ilusión la forma real del terreno; sin embargo, todos los demás elementos de la ilusión permanecen, de modo que, aunque la criatura sabe que la ilusión está presente, puede seguir interactuando físicamente con ella.",
+  "higherLevels": ""
+ },
+ {
+  "key": "etherealness",
+  "edition": "2024",
+  "name": "Excursión etérea",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Hasta 8 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Entras en las regiones fronterizas del plano Etéreo, donde se solapa con tu plano actual. Permaneces en el Etéreo fronterizo mientras dure el conjuro. Durante este tiempo, puedes moverte en cualquier dirección. Si te mueves hacia arriba o hacia abajo, cada metro de movimiento cuesta otro metro adicional. Puedes percibir el plano que dejaste, que se ve gris, y no puedes ver allí nada que esté a más de 18 m.\n\nMientras estás en el plano Etéreo, solo puedes afectar y ser afectado por criaturas, objetos y efectos de ese plano. Las criaturas que no estén en el plano Etéreo no pueden percibirte ni interactuar contigo, a menos que algún rasgo les dé esa capacidad.\n\nCuando el conjuro termina, regresas al plano que dejaste, en el lugar que corresponde a tu espacio en el Etéreo fronterizo. Si apareces en un espacio ocupado, eres desplazado al espacio sin ocupar más cercano y recibes 2 de daño de fuerza por cada 30 cm que te desplazas.\n\nEste conjuro termina al instante si lo lanzas mientras estás en el plano Etéreo o en un plano que no limite con él, como uno de los planos Exteriores.",
+  "higherLevels": "Puedes elegir como objetivo hasta tres criaturas voluntarias (incluido tú) por cada nivel del espacio de conjuro por encima de 7. Las criaturas deben estar a 3 m o menos de ti cuando lanzas el conjuro."
+ },
+ {
+  "key": "reverse-gravity",
+  "edition": "2024",
+  "name": "Invertir la gravedad",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "Acción",
+  "range": "30 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un imán natural y limaduras de hierro"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "druid",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Este conjuro invierte la gravedad en un cilindro de 15 m de radio y 30 m de alto centrado en un punto dentro del alcance. Todas las criaturas y objetos de esa área que no estén anclados al suelo caen hacia arriba hasta llegar a la parte superior del cilindro. Una criatura puede hacer una tirada de salvación de Destreza para agarrarse a un objeto fijo que tenga a su alcance y así evitar la caída hacia arriba.\n\nSi en esta caída hacia arriba se encuentran con un techo o un objeto anclado, las criaturas y los objetos chocan contra él igual que lo harían en una caída hacia abajo. Si una criatura u objeto afectado llega a la parte superior del cilindro sin chocar con nada, flota allí mientras dure el conjuro. Cuando el conjuro termina, los objetos y las criaturas afectados caen hacia abajo.",
+  "higherLevels": ""
+ },
+ {
+  "key": "forcecage",
+  "edition": "2024",
+  "name": "Jaula de fuerza",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "Acción",
+  "range": "30 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "polvo de rubí que valga al menos 1500 po, que el conjuro consume"
+  },
+  "duration": "Concentración, hasta 1 hora",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Una prisión inmóvil, invisible y con forma de cubo, hecha de fuerza mágica, aparece alrededor de un área que elijas dentro del alcance. La prisión puede ser una jaula o una caja sólida, a tu elección.\n\nUna prisión con forma de jaula puede medir hasta 6 m de lado y está hecha de barrotes de 1,25 cm de diámetro separados 1,25 cm entre sí. Una prisión con forma de caja puede medir hasta 3 m de lado y crea una barrera sólida que impide que cualquier materia la atraviese y bloquea cualquier conjuro lanzado hacia el área o desde ella.\n\nCuando lanzas el conjuro, cualquier criatura que esté completamente dentro del área de la jaula queda atrapada. Las criaturas que solo estén parcialmente dentro del área, o que sean demasiado grandes para caber en ella, son empujadas desde el centro del área hasta que quedan completamente fuera.\n\nUna criatura que esté dentro de la jaula no puede salir de ella por medios no mágicos. Si intenta usar el teletransporte o un viaje interplanar para salir, primero debe hacer una tirada de salvación de Carisma. Si la supera, puede usar esa magia para salir de la jaula. Si la falla, no sale de la jaula y desperdicia el conjuro o el efecto. La jaula también se extiende al plano Etéreo y bloquea el viaje etéreo. Este conjuro no puede disiparse con disipar magia.",
+  "higherLevels": ""
+ },
+ {
+  "key": "magnificent-mansion",
+  "edition": "2024",
+  "name": "Mansión magnífica",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "1 minuto",
+  "range": "90 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una puerta en miniatura que valga al menos 15 po"
+  },
+  "duration": "24 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Conjuras una puerta resplandeciente dentro del alcance que dura mientras dure el conjuro. La puerta conduce a una morada extradimensional y mide 1,5 m de ancho y 3 m de alto. Tú y cualquier criatura que designes al lanzar el conjuro podéis entrar en la morada extradimensional mientras la puerta permanezca abierta. Puedes abrirla o cerrarla (no requiere ninguna acción) si estás a 9 m o menos de ella. Mientras está cerrada, la puerta es imperceptible.\n\nAl otro lado de la puerta hay un vestíbulo magnífico y numerosas estancias más allá. El ambiente de la morada es limpio, fresco y cálido.\n\nPuedes crear la distribución que quieras para la morada, pero no puede superar 50 cubos contiguos de 3 m de lado. El lugar está amueblado y decorado como elijas. Contiene comida suficiente para servir un banquete de nueve platos a hasta 100 personas. El mobiliario y los demás objetos creados por este conjuro se disipan en humo si se sacan de él.\n\nUn servicio de 100 sirvientes casi transparentes atiende a todos los que entran. Tú determinas el aspecto de estos sirvientes y su atuendo. Son invulnerables y obedecen tus órdenes. Cada sirviente puede realizar las tareas que podría hacer un humano, pero no puede atacar ni realizar ninguna acción que dañe directamente a otra criatura. Así, los sirvientes pueden traer cosas, limpiar, remendar, doblar ropa, encender fuegos, servir comida, escanciar vino, etc. Los sirvientes no pueden salir de la morada.\n\nCuando el conjuro termina, las criaturas u objetos que queden dentro del espacio extradimensional son expulsados a los espacios sin ocupar más cercanos a la entrada.",
+  "higherLevels": ""
+ },
+ {
+  "key": "divine-word",
+  "edition": "2024",
+  "name": "Palabra divina",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "Acción adicional",
+  "range": "9 m",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric"
+  ],
+  "description": "Pronuncias una palabra imbuida del poder de los planos Superiores. Cada criatura de tu elección que esté dentro del alcance hace una tirada de salvación de Carisma. Si la falla, un objetivo que tenga 50 puntos de golpe o menos sufre un efecto que depende de sus puntos de golpe actuales, como se indica a continuación. Sean cuales sean sus puntos de golpe, un objetivo celestial, elemental, feérico o infernal que falle la salvación es obligado a volver a su plano de origen (si no está ya allí) y no puede regresar al plano actual durante 24 horas por ningún medio salvo un conjuro de deseo.\n\n• 0–20 puntos de golpe: el objetivo muere.\n\n• 21–30 puntos de golpe: el objetivo tiene los estados cegado, ensordecido y aturdido durante 1 hora.\n\n• 31–40 puntos de golpe: el objetivo tiene los estados cegado y ensordecido durante 10 minutos.\n\n• 41–50 puntos de golpe: el objetivo tiene el estado ensordecido durante 1 minuto.",
+  "higherLevels": ""
+ },
+ {
+  "key": "project-image",
+  "edition": "2024",
+  "name": "Proyectar imagen",
+  "level": 7,
+  "school": "illusion",
+  "castingTime": "Acción",
+  "range": "750 km",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una estatuilla de ti mismo que valga al menos 5 po"
+  },
+  "duration": "Concentración, hasta 1 día",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Creas una copia ilusoria de ti mismo que dura mientras dure el conjuro. La copia puede aparecer en cualquier lugar dentro del alcance que hayas visto antes, sin importar los obstáculos que haya entre medias. La ilusión tiene tu aspecto y tu voz, pero es intangible. Si la ilusión recibe cualquier daño, desaparece y el conjuro termina.\n\nPuedes ver a través de los ojos de la ilusión y oír a través de sus oídos como si estuvieras en su espacio. Como acción de Magia, puedes moverla hasta 18 m y hacer que gesticule, hable y se comporte de la forma que elijas. Imita tus gestos a la perfección.\n\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Una criatura que realice la acción de Estudiar para examinar la imagen puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si una criatura descubre que se trata de una ilusión, puede ver a través de la imagen, y cualquier ruido que emita le suena hueco.",
+  "higherLevels": ""
+ },
+ {
+  "key": "sequester",
+  "edition": "2024",
+  "name": "Recluir",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "Acción",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "polvo de gemas que valga al menos 5000 po, que el conjuro consume"
+  },
+  "duration": "Hasta que se disipe",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Con un toque, recluyes mágicamente un objeto o a una criatura voluntaria. Mientras dure el conjuro, el objetivo tiene el estado invisible y no puede ser objetivo de conjuros de adivinación, detectarse mediante magia ni observarse a distancia con magia.\n\nSi el objetivo es una criatura, entra en un estado de animación suspendida; tiene el estado inconsciente, no envejece y no necesita comida, agua ni aire.\n\nPuedes establecer una condición para que el conjuro termine antes. La condición puede ser cualquiera que elijas, pero debe producirse o ser visible a 1,5 km o menos del objetivo. Algunos ejemplos son «dentro de 1000 años» o «cuando despierte la tarasca». Este conjuro también termina si el objetivo recibe cualquier daño.",
+  "higherLevels": ""
+ },
+ {
+  "key": "regenerate",
+  "edition": "2024",
+  "name": "Regenerar",
+  "level": 7,
+  "school": "transmutation",
+  "castingTime": "1 minuto",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un molinillo de oración"
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric",
+   "druid"
+  ],
+  "description": "Una criatura que toques recupera 4d8 + 15 puntos de golpe. Mientras dure el conjuro, el objetivo recupera 1 punto de golpe al principio de cada uno de sus turnos, y las partes del cuerpo amputadas vuelven a crecer al cabo de 2 minutos.",
+  "higherLevels": ""
+ },
+ {
+  "key": "resurrection",
+  "edition": "2024",
+  "name": "Resurrección",
+  "level": 7,
+  "school": "necromancy",
+  "castingTime": "1 hora",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un diamante que valga al menos 1000 po, que el conjuro consume"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric"
+  ],
+  "description": "Con un toque, revives a una criatura muerta que no lleve muerta más de un siglo, que no haya muerto de vejez y que no fuera un muerto viviente cuando murió.\n\nLa criatura vuelve a la vida con todos sus puntos de golpe. Este conjuro también neutraliza cualquier veneno que afectara a la criatura en el momento de su muerte. Este conjuro cierra todas las heridas mortales y restaura las partes del cuerpo que falten.\n\nVolver de entre los muertos es un calvario. El objetivo sufre un penalizador de −4 a las pruebas de d20. Cada vez que el objetivo termina un descanso largo, el penalizador se reduce en 1 hasta llegar a 0.\n\nLanzar este conjuro para revivir a una criatura que lleve muerta 365 días o más te agota. Hasta que termines un descanso largo, no puedes volver a lanzar conjuros y tienes desventaja en las pruebas de d20.",
+  "higherLevels": ""
+ },
+ {
+  "key": "prismatic-spray",
+  "edition": "2024",
+  "name": "Rociada prismática",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "Acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Ocho rayos de luz salen de ti en un cono de 18 m. Cada criatura que esté en el cono hace una tirada de salvación de Destreza. Para cada objetivo, tira 1d8 para determinar qué color de rayo lo afecta:\n\n• 1. Rojo. Si falla la salvación: 12d6 de daño de fuego. Si la supera: la mitad de ese daño.\n\n• 2. Naranja. Si falla la salvación: 12d6 de daño de ácido. Si la supera: la mitad de ese daño.\n\n• 3. Amarillo. Si falla la salvación: 12d6 de daño de relámpago. Si la supera: la mitad de ese daño.\n\n• 4. Verde. Si falla la salvación: 12d6 de daño de veneno. Si la supera: la mitad de ese daño.\n\n• 5. Azul. Si falla la salvación: 12d6 de daño de frío. Si la supera: la mitad de ese daño.\n\n• 6. Añil. Si falla la salvación: el objetivo tiene el estado apresado y hace una tirada de salvación de Constitución al final de cada uno de sus turnos. Si la supera tres veces, el estado termina. Si la falla tres veces, tiene el estado petrificado hasta que lo libere un efecto como el conjuro restablecimiento mayor. Los éxitos y los fallos no tienen por qué ser consecutivos; lleva la cuenta de ambos hasta que el objetivo acumule tres de un tipo.\n\n• 7. Violeta. Si falla la salvación: el objetivo tiene el estado cegado y hace una tirada de salvación de Sabiduría al principio de tu siguiente turno. Si la supera, el estado termina. Si la falla, el estado termina y la criatura se teletransporta a otro plano de existencia (a elección del GM).\n\n• 8. Especial. Al objetivo lo alcanzan dos rayos. Tira dos veces y vuelve a tirar cualquier 8.",
+  "higherLevels": ""
+ },
+ {
+  "key": "simulacrum",
+  "edition": "2024",
+  "name": "Simulacro",
+  "level": 7,
+  "school": "illusion",
+  "castingTime": "12 horas",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "polvo de rubí que valga al menos 1500 po, que el conjuro consume"
+  },
+  "duration": "Hasta que se disipe",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Creas un simulacro de una bestia o un humanoide que esté a 3 m o menos de ti durante todo el lanzamiento del conjuro. Terminas el lanzamiento tocando a la vez a la criatura y un montón de hielo o nieve del mismo tamaño que ella, y el montón se convierte en el simulacro, que es una criatura. Usa los atributos de juego de la criatura original en el momento del lanzamiento, salvo que es un autómata, sus puntos de golpe máximos son la mitad y no puede lanzar este conjuro.\n\nEl simulacro es amistoso contigo y con las criaturas que designes. Obedece tus órdenes y actúa en tu turno en combate. El simulacro no puede subir de nivel ni hacer descansos cortos ni largos.\n\nSi el simulacro recibe daño, la única forma de restablecer sus puntos de golpe es repararlo mientras haces un descanso largo, durante el cual gastas componentes que valgan 100 po por cada punto de golpe restablecido. El simulacro debe permanecer a 1,5 m o menos de ti durante la reparación.\n\nEl simulacro dura hasta que sus puntos de golpe se reducen a 0, momento en el que vuelve a ser nieve y se derrite. Si vuelves a lanzar este conjuro, cualquier simulacro que hayas creado con él se destruye al instante.",
+  "higherLevels": ""
+ },
+ {
+  "key": "symbol",
+  "edition": "2024",
+  "name": "Símbolo",
+  "level": 7,
+  "school": "abjuration",
+  "castingTime": "1 minuto",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "polvo de diamante que valga al menos 1000 po, que el conjuro consume"
+  },
+  "duration": "Hasta que se disipe o se active",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "cleric",
+   "druid",
+   "wizard"
+  ],
+  "description": "Inscribes un glifo dañino sobre una superficie (como una parte del suelo o de una pared) o dentro de un objeto que pueda cerrarse (como un libro o un cofre). El glifo puede cubrir un área de no más de 3 m de diámetro. Si eliges un objeto, debe permanecer en su sitio; si se aleja más de 3 m del lugar donde lanzaste este conjuro, el glifo se rompe y el conjuro termina sin activarse.\n\nEl glifo es casi imperceptible y hace falta superar una prueba de Sabiduría (Percepción) contra tu CD de salvación de conjuros para advertirlo.\n\nCuando inscribes el glifo, estableces su activador y eliges qué efecto tiene el símbolo: Muerte, Discordia, Miedo, Dolor, Sueño o Aturdimiento. Cada uno se explica a continuación.\n\nEstablecer el activador. Decides qué activa el glifo cuando lanzas el conjuro. Para los glifos inscritos sobre una superficie, los activadores habituales son tocar o pisar el glifo, retirar otro objeto que lo cubra o acercarse a cierta distancia de él. Para los glifos inscritos dentro de un objeto, los activadores habituales son abrir ese objeto o ver el glifo.\n\nPuedes afinar el activador para que solo lo activen criaturas de ciertos tipos (por ejemplo, el glifo podría afectar a las aberraciones). También puedes establecer condiciones para las criaturas que no activan el glifo, como las que digan cierta contraseña.\n\nAl activarse, el glifo brilla y llena de luz tenue una esfera de 18 m de radio durante 10 minutos, tras los cuales el conjuro termina. Cada criatura que esté en la esfera cuando se activa el glifo es objetivo de su efecto, igual que una criatura que entre en la esfera por primera vez en un turno o termine su turno allí. Una criatura solo es objetivo una vez por turno.\n\nMuerte. Cada objetivo hace una tirada de salvación de Constitución; recibe 10d10 de daño necrótico si la falla o la mitad de ese daño si la supera.\n\nDiscordia. Cada objetivo hace una tirada de salvación de Sabiduría. Si la falla, el objetivo discute con otras criaturas durante 1 minuto. Durante ese tiempo, es incapaz de comunicarse de forma significativa y tiene desventaja en las tiradas de ataque y las pruebas de característica.\n\nMiedo. Cada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado asustado durante 1 minuto. Mientras está asustado, el objetivo debe alejarse al menos 9 m del glifo en cada uno de sus turnos, si puede.\n\nDolor. Cada objetivo debe superar una tirada de salvación de Constitución o tendrá el estado incapacitado durante 1 minuto.\n\nSueño. Cada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado inconsciente durante 10 minutos. Una criatura se despierta si recibe daño o si alguien realiza una acción para despertarla sacudiéndola.\n\nAturdimiento. Cada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado aturdido durante 1 minuto.",
+  "higherLevels": ""
+ },
+ {
+  "key": "teleport",
+  "edition": "2024",
+  "name": "Teletransporte",
+  "level": 7,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "3 m",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Este conjuro te transporta al instante, junto con hasta ocho criaturas voluntarias que puedas ver dentro del alcance, o transporta un solo objeto que puedas ver dentro del alcance, a un destino que elijas. Si eliges como objetivo un objeto, debe ser Grande o menor, y no puede sostenerlo ni transportarlo una criatura no voluntaria.\n\nEl destino que elijas debe ser conocido para ti y estar en el mismo plano de existencia que tú. Lo familiarizado que estés con el destino determina si llegas allí con éxito. El GM tira 1d100 y consulta los resultados siguientes según tu familiaridad (percance / zona similar / desviado / en el blanco):\n\n• Círculo permanente: en el blanco con 01–00.\n\n• Objeto vinculado: en el blanco con 01–00.\n\n• Muy familiar: percance 01–05, zona similar 06–13, desviado 14–24, en el blanco 25–00.\n\n• Visto de pasada: percance 01–33, zona similar 34–43, desviado 44–53, en el blanco 54–00.\n\n• Visto una vez o descrito: percance 01–43, zona similar 44–53, desviado 54–73, en el blanco 74–00.\n\n• Destino falso: percance 01–50, zona similar 51–00.\n\nFamiliaridad. Estos son los significados de los términos de familiaridad: «Círculo permanente» es un círculo de teletransportación permanente cuya secuencia de sigilos conoces. «Objeto vinculado» significa que posees un objeto sacado del destino deseado en los últimos seis meses, como un libro de la biblioteca de un mago. «Muy familiar» es un lugar que has visitado a menudo, un lugar que has estudiado con atención o un lugar que puedes ver cuando lanzas el conjuro. «Visto de pasada» es un lugar que has visto más de una vez pero con el que no estás muy familiarizado. «Visto una vez o descrito» es un lugar que has visto una vez, quizá mediante magia, o un lugar que conoces por la descripción de otra persona, tal vez gracias a un mapa. «Destino falso» es un lugar que no existe. Quizá intentaste escudriñar el santuario de un enemigo pero en su lugar viste una ilusión, o intentas teletransportarte a un lugar que ya no existe.\n\nPercance. La magia impredecible del conjuro provoca un viaje difícil. Cada criatura que se teletransporta (o el objeto objetivo) recibe 3d10 de daño de fuerza, y el GM vuelve a tirar en la lista para ver dónde acabáis (pueden producirse varios percances, y cada uno causa daño).\n\nZona similar. Tú y tu grupo (o el objeto objetivo) aparecéis en una zona distinta que se parece visual o temáticamente a la zona de destino. Aparecéis en el lugar similar más cercano. Si te diriges a tu laboratorio, por ejemplo, podrías aparecer en el laboratorio de otra persona de la misma ciudad.\n\nDesviado. Tú y tu grupo (o el objeto objetivo) aparecéis a 2d12 × 1,5 km del destino en una dirección aleatoria. Tira 1d8 para la dirección: 1, este; 2, sureste; 3, sur; 4, suroeste; 5, oeste; 6, noroeste; 7, norte; u 8, noreste.\n\nEn el blanco. Tú y tu grupo (o el objeto objetivo) aparecéis donde querías.",
+  "higherLevels": ""
+ },
+ {
+  "key": "fire-storm",
+  "edition": "2024",
+  "name": "Tormenta de fuego",
+  "level": 7,
+  "school": "evocation",
+  "castingTime": "Acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer"
+  ],
+  "description": "Aparece una tormenta de fuego dentro del alcance. El área de la tormenta consiste en hasta diez cubos de 3 m de lado, que dispones como quieras. Cada cubo debe estar unido al menos a otro cubo. Cada criatura que esté en el área hace una tirada de salvación de Destreza; recibe 7d10 de daño de fuego si la falla o la mitad de ese daño si la supera.\n\nLos objetos inflamables que estén en el área y que nadie lleve puestos ni transporte empiezan a arder.",
+  "higherLevels": ""
+ },
+ {
+  "key": "antipathy-sympathy",
+  "edition": "2024",
+  "name": "Antipatía/simpatía",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "1 hora",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una mezcla de vinagre y miel"
+  },
+  "duration": "10 días",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "druid",
+   "wizard"
+  ],
+  "description": "Al lanzar el conjuro, eliges si crea antipatía o simpatía, y eliges como objetivo a una criatura o un objeto Enorme o menor. Luego especificas un tipo de criatura, como dragones rojos, trasgos o vampiros. Una criatura del tipo elegido hace una tirada de salvación de Sabiduría cuando se acerca a 36 m o menos del objetivo. Tu elección de antipatía o simpatía determina lo que le ocurre a una criatura que falla esa salvación:\n\nAntipatía. La criatura tiene el estado asustado. La criatura asustada debe usar su movimiento en sus turnos para alejarse todo lo posible del objetivo, por la ruta más segura.\n\nSimpatía. La criatura tiene el estado hechizado. La criatura hechizada debe usar su movimiento en sus turnos para acercarse todo lo posible al objetivo, por la ruta más segura. Si la criatura está a 1,5 m o menos del objetivo, no puede alejarse voluntariamente. Si el objetivo daña a la criatura hechizada, esta puede hacer una tirada de salvación de Sabiduría para poner fin al efecto, como se describe más abajo.\n\nPoner fin al efecto. Si la criatura asustada o hechizada termina su turno a más de 36 m del objetivo, hace una tirada de salvación de Sabiduría. Si la supera, el objetivo deja de afectarla. Una criatura que supera la salvación contra este efecto es inmune a él durante 1 minuto, tras el cual puede volver a verse afectada.",
+  "higherLevels": ""
+ },
+ {
+  "key": "animal-shapes",
+  "edition": "2024",
+  "name": "Aspectos animales",
+  "level": 8,
+  "school": "transmutation",
+  "castingTime": "Acción",
+  "range": "9 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "24 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "druid"
+  ],
+  "description": "Elige cualquier número de criaturas voluntarias que puedas ver dentro del alcance. Cada objetivo cambia de forma a una bestia Grande o menor de tu elección que tenga un valor de desafío de 4 o inferior. Puedes elegir una forma distinta para cada objetivo. En turnos posteriores, puedes realizar una acción de Magia para volver a transformar a los objetivos.\n\nLos atributos de juego de un objetivo se sustituyen por los de la bestia elegida, pero el objetivo conserva su tipo de criatura, sus puntos de golpe, sus dados de golpe, su alineamiento, su capacidad de comunicarse y sus puntuaciones de Inteligencia, Sabiduría y Carisma. Las acciones del objetivo están limitadas por la anatomía de la forma de bestia, y no puede lanzar conjuros. El equipo del objetivo se funde con la nueva forma, y el objetivo no puede usar nada de ese equipo mientras esté en esa forma.\n\nEl objetivo obtiene un número de puntos de golpe temporales igual a los puntos de golpe de la primera forma que adopta. Estos puntos de golpe temporales desaparecen si quedan cuando el conjuro termina. La transformación dura mientras dure el conjuro o hasta que el objetivo le ponga fin como acción adicional.",
+  "higherLevels": ""
+ },
+ {
+  "key": "holy-aura",
+  "edition": "2024",
+  "name": "Aura sagrada",
+  "level": 8,
+  "school": "abjuration",
+  "castingTime": "Acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un relicario que valga al menos 1000 po"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric"
+  ],
+  "description": "Mientras dure el conjuro, emites un aura en una emanación de 9 m. Mientras estén en el aura, las criaturas de tu elección tienen ventaja en todas las tiradas de salvación, y las demás criaturas tienen desventaja en las tiradas de ataque contra ellas. Además, cuando un infernal o un muerto viviente impacta a una criatura afectada con una tirada de ataque cuerpo a cuerpo, el atacante debe superar una tirada de salvación de Constitución o tendrá el estado cegado hasta el final de su siguiente turno.",
+  "higherLevels": ""
+ },
+ {
+  "key": "antimagic-field",
+  "edition": "2024",
+  "name": "Campo antimagia",
+  "level": 8,
+  "school": "abjuration",
+  "castingTime": "Acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "limaduras de hierro"
+  },
+  "duration": "Concentración, hasta 1 hora",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "wizard"
+  ],
+  "description": "Un aura de antimagia te rodea en una emanación de 3 m. Nadie puede lanzar conjuros, realizar acciones de Magia ni crear otros efectos mágicos dentro del aura, y esas cosas no pueden tener como objetivo ni afectar de ningún otro modo a nada que esté dentro de ella. Las propiedades mágicas de los objetos mágicos no funcionan dentro del aura ni sobre nada que esté dentro de ella.\n\nLas áreas de efecto creadas por conjuros u otra magia no pueden extenderse al interior del aura, y nadie puede teletransportarse hacia dentro o hacia fuera de ella ni usar allí el viaje planar. Los portales se cierran temporalmente mientras están en el aura.\n\nLos conjuros activos, salvo los lanzados por un artefacto o una deidad, quedan suprimidos en el área. Mientras un efecto está suprimido, no funciona, pero el tiempo que pasa suprimido cuenta para su duración.\n\nDisipar magia no tiene efecto sobre el aura, y las auras creadas por distintos conjuros de campo antimagia no se anulan entre sí.",
+  "higherLevels": ""
+ },
+ {
+  "key": "clone",
+  "edition": "2024",
+  "name": "Clon",
+  "level": 8,
+  "school": "necromancy",
+  "castingTime": "1 hora",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un diamante que valga al menos 1000 po, que el conjuro consume, y un recipiente sellable que valga al menos 2000 po y sea lo bastante grande para contener a la criatura que se clona"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Tocas a una criatura o al menos 16 cm³ de su carne. Un duplicado inerte de esa criatura se forma dentro del recipiente usado en el lanzamiento del conjuro y termina de crecer al cabo de 120 días; tú eliges si el clon terminado tiene la misma edad que la criatura o es más joven. El clon permanece inerte y se conserva indefinidamente mientras su recipiente no se altere.\n\nSi la criatura original muere después de que el clon termine de formarse, su alma se transfiere al clon si está libre y dispuesta a volver. El clon es físicamente idéntico al original y tiene la misma personalidad, los mismos recuerdos y las mismas capacidades, pero nada del equipo del original. Los restos originales de la criatura, si los hay, quedan inertes y no pueden revivir, ya que su alma está en otra parte.",
+  "higherLevels": ""
+ },
+ {
+  "key": "control-weather",
+  "edition": "2024",
+  "name": "Controlar el clima",
+  "level": 8,
+  "school": "transmutation",
+  "castingTime": "10 minutos",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "incienso encendido"
+  },
+  "duration": "Concentración, hasta 8 horas",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "wizard"
+  ],
+  "description": "Tomas el control del clima a 7,5 km o menos de ti mientras dure el conjuro. Debes estar al aire libre para lanzar este conjuro, y termina antes si entras en un lugar cubierto.\n\nCuando lanzas el conjuro, cambias las condiciones climáticas actuales, que determina el GM. Puedes cambiar la precipitación, la temperatura y el viento. Las nuevas condiciones tardan 1d4 × 10 minutos en surtir efecto. Una vez que lo hacen, puedes volver a cambiarlas. Cuando el conjuro termina, el clima vuelve poco a poco a la normalidad.\n\nCuando cambias las condiciones climáticas, busca una condición actual en las listas siguientes y cambia su fase en uno, hacia arriba o hacia abajo. Al cambiar el viento, puedes cambiar su dirección.\n\nPrecipitación: 1, despejado; 2, nubes ligeras; 3, cielo cubierto o niebla baja; 4, lluvia, granizo o nieve; 5, lluvia torrencial, granizada intensa o ventisca.\n\nTemperatura: 1, ola de calor; 2, caluroso; 3, templado; 4, fresco; 5, frío; 6, helador.\n\nViento: 1, en calma; 2, viento moderado; 3, viento fuerte; 4, vendaval; 5, tormenta.",
+  "higherLevels": ""
+ },
+ {
+  "key": "befuddlement",
+  "edition": "2024",
+  "name": "Desconcierto",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "Acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un llavero sin llaves"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "druid",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Golpeas la mente de una criatura que puedas ver dentro del alcance. El objetivo hace una tirada de salvación de Inteligencia.\n\nSi la falla, el objetivo recibe 10d12 de daño psíquico y no puede lanzar conjuros ni realizar la acción de Magia. Al final de cada periodo de 30 días, el objetivo repite la salvación y, si la supera, el efecto termina. El efecto también puede terminar con los conjuros restablecimiento mayor, curar o deseo.\n\nSi la supera, el objetivo solo recibe la mitad del daño.",
+  "higherLevels": ""
+ },
+ {
+  "key": "dominate-monster",
+  "edition": "2024",
+  "name": "Dominar monstruo",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "Acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 1 hora",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Una criatura que puedas ver dentro del alcance debe superar una tirada de salvación de Sabiduría o tendrá el estado hechizado mientras dure el conjuro. El objetivo tiene ventaja en la salvación si tú o tus aliados estáis luchando contra él. Cada vez que el objetivo recibe daño, repite la salvación y, si la supera, el conjuro termina para él.\n\nTienes un vínculo telepático con el objetivo hechizado mientras los dos estéis en el mismo plano de existencia. En tu turno, puedes usar este vínculo para darle órdenes al objetivo (no requiere ninguna acción), como «Ataca a esa criatura», «Muévete hasta allí» o «Trae ese objeto». El objetivo hace todo lo posible por obedecer en su turno. Si completa una orden y no recibe más indicaciones tuyas, actúa y se mueve como quiera, centrándose en protegerse.\n\nPuedes ordenarle al objetivo que realice una reacción, pero para ello debes usar tu propia reacción.",
+  "higherLevels": ""
+ },
+ {
+  "key": "sunburst",
+  "edition": "2024",
+  "name": "Explosión solar",
+  "level": 8,
+  "school": "evocation",
+  "castingTime": "Acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "un trozo de piedra solar"
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Una luz solar brillante destella en una esfera de 18 m de radio centrada en un punto que elijas dentro del alcance. Cada criatura que esté en la esfera hace una tirada de salvación de Constitución. Si la falla, recibe 12d6 de daño radiante y tiene el estado cegado durante 1 minuto. Si la supera, solo recibe la mitad del daño.\n\nUna criatura cegada por este conjuro hace otra tirada de salvación de Constitución al final de cada uno de sus turnos y, si la supera, el efecto termina para ella.\n\nEste conjuro disipa la oscuridad de su área que haya sido creada por cualquier conjuro.",
+  "higherLevels": ""
+ },
+ {
+  "key": "maze",
+  "edition": "2024",
+  "name": "Laberinto",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 10 minutos",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "wizard"
+  ],
+  "description": "Destierras a una criatura que puedas ver dentro del alcance a un semiplano laberíntico. El objetivo permanece allí mientras dure el conjuro o hasta que escape del laberinto.\n\nEl objetivo puede realizar la acción de Estudiar para intentar escapar. Cuando lo hace, hace una prueba de Inteligencia (Investigación) CD 20. Si la supera, escapa y el conjuro termina.\n\nCuando el conjuro termina, el objetivo reaparece en el espacio que dejó o, si está ocupado, en el espacio sin ocupar más cercano.",
+  "higherLevels": ""
+ },
+ {
+  "key": "glibness",
+  "edition": "2024",
+  "name": "Labia",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "Acción",
+  "range": "Lanzador",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "warlock"
+  ],
+  "description": "Hasta que termine el conjuro, cuando hagas una prueba de Carisma, puedes sustituir el número que saques por un 15. Además, digas lo que digas, la magia que determinaría si dices la verdad indica que eres sincero.",
+  "higherLevels": ""
+ },
+ {
+  "key": "mind-blank",
+  "edition": "2024",
+  "name": "Mente en blanco",
+  "level": 8,
+  "school": "abjuration",
+  "castingTime": "Acción",
+  "range": "Toque",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "24 horas",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "wizard"
+  ],
+  "description": "Hasta que termine el conjuro, una criatura voluntaria que toques tiene inmunidad al daño psíquico y al estado hechizado. Además, al objetivo no le afecta nada que pueda percibir sus emociones o su alineamiento, leer sus pensamientos o detectar mágicamente su ubicación, y ningún conjuro (ni siquiera deseo) puede reunir información sobre el objetivo, observarlo a distancia ni controlar su mente.",
+  "higherLevels": ""
+ },
+ {
+  "key": "incendiary-cloud",
+  "edition": "2024",
+  "name": "Nube incendiaria",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "45 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "druid",
+   "sorcerer",
+   "wizard"
+  ],
+  "description": "Una nube arremolinada de ascuas y humo llena una esfera de 6 m de radio centrada en un punto dentro del alcance. El área de la nube está muy oscura. Dura mientras dure el conjuro o hasta que un viento fuerte (como el que crea ráfaga de viento) la disperse.\n\nCuando aparece la nube, cada criatura que esté en ella hace una tirada de salvación de Destreza; recibe 10d8 de daño de fuego si la falla o la mitad de ese daño si la supera. Una criatura también debe hacer esta salvación cuando la esfera se mueve a su espacio y cuando entra en la esfera o termina su turno en ella. Una criatura solo hace esta salvación una vez por turno.\n\nLa nube se aleja 3 m de ti en la dirección que elijas al principio de cada uno de tus turnos.",
+  "higherLevels": ""
+ },
+ {
+  "key": "power-word-stun",
+  "edition": "2024",
+  "name": "Palabra de poder: aturdir",
+  "level": 8,
+  "school": "enchantment",
+  "castingTime": "Acción",
+  "range": "18 m",
+  "components": {
+   "verbal": true,
+   "somatic": false,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Instantáneo",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "bard",
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Abrumas la mente de una criatura que puedas ver dentro del alcance. Si el objetivo tiene 150 puntos de golpe o menos, tiene el estado aturdido. Si no, su velocidad es 0 hasta el principio de tu siguiente turno.\n\nEl objetivo aturdido hace una tirada de salvación de Constitución al final de cada uno de sus turnos y, si la supera, el estado termina para él.",
+  "higherLevels": ""
+ },
+ {
+  "key": "demiplane",
+  "edition": "2024",
+  "name": "Semiplano",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "Acción",
+  "range": "18 m",
+  "components": {
+   "verbal": false,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "1 hora",
+  "concentration": false,
+  "ritual": false,
+  "classes": [
+   "sorcerer",
+   "warlock",
+   "wizard"
+  ],
+  "description": "Creas una puerta sombría de tamaño Mediano sobre una superficie sólida y plana que puedas ver dentro del alcance. Esta puerta puede abrirse y cerrarse, y conduce a un semiplano que es una sala vacía de 9 m en cada dimensión, hecha de madera o de piedra (tú eliges).\n\nCuando el conjuro termina, la puerta desaparece, y los objetos que haya dentro del semiplano permanecen allí. Las criaturas que haya dentro también permanecen, a menos que elijan ser expulsadas por la puerta mientras desaparece, en cuyo caso caen con el estado derribado en los espacios sin ocupar más cercanos al lugar donde estaba la puerta.\n\nCada vez que lanzas este conjuro, puedes crear un semiplano nuevo o conectar la puerta sombría a un semiplano que hayas creado con un lanzamiento anterior de este conjuro. Además, si conoces la naturaleza y el contenido de un semiplano creado por otra criatura con este conjuro, puedes conectar la puerta sombría a ese semiplano.",
+  "higherLevels": ""
+ },
+ {
+  "key": "earthquake",
+  "edition": "2024",
+  "name": "Terremoto",
+  "level": 8,
+  "school": "transmutation",
+  "castingTime": "Acción",
+  "range": "150 m",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": true,
+   "materialDescription": "una roca fracturada"
+  },
+  "duration": "Concentración, hasta 1 minuto",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "cleric",
+   "druid",
+   "sorcerer"
+  ],
+  "description": "Elige un punto del suelo que puedas ver dentro del alcance. Mientras dure el conjuro, un temblor intenso sacude el suelo en un círculo de 30 m de radio centrado en ese punto. El suelo de allí es terreno difícil.\n\nCuando lanzas este conjuro y al final de cada uno de tus turnos mientras dure, cada criatura que esté en el suelo del área hace una tirada de salvación de Destreza. Si la falla, tiene el estado derribado y pierde la concentración. También puedes provocar los siguientes efectos.\n\nGrietas. Al final del turno en que lanzas el conjuro, se abren en su área un total de 1d6 grietas. Tú eliges dónde están, y no pueden estar bajo estructuras. Cada grieta tiene 1d10 × 3 m de profundidad y 3 m de ancho, y se extiende de un borde del área del conjuro a otro. Una criatura que esté en el mismo espacio que una grieta debe superar una tirada de salvación de Destreza o caerá dentro. Una criatura que supere la salvación se mueve con el borde de la grieta mientras esta se abre.\n\nEstructuras. El temblor causa 50 de daño contundente a cualquier estructura que esté en contacto con el suelo del área cuando lanzas el conjuro y al final de cada uno de tus turnos hasta que termine. Si los puntos de golpe de una estructura se reducen a 0, se derrumba.\n\nUna criatura que esté a una distancia de una estructura que se derrumba igual o menor que la mitad de la altura de la estructura hace una tirada de salvación de Destreza. Si la falla, recibe 12d6 de daño contundente, tiene el estado derribado y queda sepultada bajo los escombros, por lo que necesita superar una prueba de Fuerza (Atletismo) CD 20 como acción para escapar. Si la supera, solo recibe la mitad del daño.",
+  "higherLevels": ""
+ },
+ {
+  "key": "tsunami",
+  "edition": "2024",
+  "name": "Tsunami",
+  "level": 8,
+  "school": "conjuration",
+  "castingTime": "1 minuto",
+  "range": "1,5 km",
+  "components": {
+   "verbal": true,
+   "somatic": true,
+   "material": false,
+   "materialDescription": ""
+  },
+  "duration": "Concentración, hasta 6 asaltos",
+  "concentration": true,
+  "ritual": false,
+  "classes": [
+   "druid"
+  ],
+  "description": "Un muro de agua aparece en un punto que elijas dentro del alcance. Puedes hacer que el muro mida hasta 90 m de largo, 90 m de alto y 15 m de grosor. El muro dura mientras dure el conjuro.\n\nCuando aparece el muro, cada criatura que esté en su área hace una tirada de salvación de Fuerza; recibe 6d10 de daño contundente si la falla o la mitad de ese daño si la supera.\n\nAl principio de cada uno de tus turnos después de que aparezca, el muro, junto con las criaturas que haya en él, se aleja 15 m de ti. Cualquier criatura Enorme o menor que esté dentro del muro o cuyo espacio invada el muro al moverse debe superar una tirada de salvación de Fuerza o recibirá 5d10 de daño contundente. Una criatura solo puede recibir este daño una vez por asalto. Al final del turno, la altura del muro se reduce en 15 m, y el daño que causa el muro en asaltos posteriores se reduce en 1d10. Cuando la altura del muro llega a 0, el conjuro termina.\n\nUna criatura atrapada en el muro puede moverse nadando. Sin embargo, debido a la fuerza de la ola, la criatura debe superar una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros para poder moverse. Si la falla, no puede moverse. Una criatura que sale del muro cae al suelo.",
   "higherLevels": ""
  }
 ]

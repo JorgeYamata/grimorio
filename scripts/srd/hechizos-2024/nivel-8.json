@@ -1,0 +1,112 @@
+{
+  "animal-shapes": {
+    "castingTime": "Acción",
+    "range": "9 m",
+    "duration": "24 horas",
+    "description": "Elige cualquier número de criaturas voluntarias que puedas ver dentro del alcance. Cada objetivo cambia de forma a una bestia Grande o menor de tu elección que tenga un valor de desafío de 4 o inferior. Puedes elegir una forma distinta para cada objetivo. En turnos posteriores, puedes realizar una acción de Magia para volver a transformar a los objetivos.\n\nLos atributos de juego de un objetivo se sustituyen por los de la bestia elegida, pero el objetivo conserva su tipo de criatura, sus puntos de golpe, sus dados de golpe, su alineamiento, su capacidad de comunicarse y sus puntuaciones de Inteligencia, Sabiduría y Carisma. Las acciones del objetivo están limitadas por la anatomía de la forma de bestia, y no puede lanzar conjuros. El equipo del objetivo se funde con la nueva forma, y el objetivo no puede usar nada de ese equipo mientras esté en esa forma.\n\nEl objetivo obtiene un número de puntos de golpe temporales igual a los puntos de golpe de la primera forma que adopta. Estos puntos de golpe temporales desaparecen si quedan cuando el conjuro termina. La transformación dura mientras dure el conjuro o hasta que el objetivo le ponga fin como acción adicional."
+  },
+  "antimagic-field": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "limaduras de hierro",
+    "duration": "Concentración, hasta 1 hora",
+    "description": "Un aura de antimagia te rodea en una emanación de 3 m. Nadie puede lanzar conjuros, realizar acciones de Magia ni crear otros efectos mágicos dentro del aura, y esas cosas no pueden tener como objetivo ni afectar de ningún otro modo a nada que esté dentro de ella. Las propiedades mágicas de los objetos mágicos no funcionan dentro del aura ni sobre nada que esté dentro de ella.\n\nLas áreas de efecto creadas por conjuros u otra magia no pueden extenderse al interior del aura, y nadie puede teletransportarse hacia dentro o hacia fuera de ella ni usar allí el viaje planar. Los portales se cierran temporalmente mientras están en el aura.\n\nLos conjuros activos, salvo los lanzados por un artefacto o una deidad, quedan suprimidos en el área. Mientras un efecto está suprimido, no funciona, pero el tiempo que pasa suprimido cuenta para su duración.\n\nDisipar magia no tiene efecto sobre el aura, y las auras creadas por distintos conjuros de campo antimagia no se anulan entre sí."
+  },
+  "antipathy-sympathy": {
+    "castingTime": "1 hora",
+    "range": "18 m",
+    "material": "una mezcla de vinagre y miel",
+    "duration": "10 días",
+    "description": "Al lanzar el conjuro, eliges si crea antipatía o simpatía, y eliges como objetivo a una criatura o un objeto Enorme o menor. Luego especificas un tipo de criatura, como dragones rojos, trasgos o vampiros. Una criatura del tipo elegido hace una tirada de salvación de Sabiduría cuando se acerca a 36 m o menos del objetivo. Tu elección de antipatía o simpatía determina lo que le ocurre a una criatura que falla esa salvación:\n\nAntipatía. La criatura tiene el estado asustado. La criatura asustada debe usar su movimiento en sus turnos para alejarse todo lo posible del objetivo, por la ruta más segura.\n\nSimpatía. La criatura tiene el estado hechizado. La criatura hechizada debe usar su movimiento en sus turnos para acercarse todo lo posible al objetivo, por la ruta más segura. Si la criatura está a 1,5 m o menos del objetivo, no puede alejarse voluntariamente. Si el objetivo daña a la criatura hechizada, esta puede hacer una tirada de salvación de Sabiduría para poner fin al efecto, como se describe más abajo.\n\nPoner fin al efecto. Si la criatura asustada o hechizada termina su turno a más de 36 m del objetivo, hace una tirada de salvación de Sabiduría. Si la supera, el objetivo deja de afectarla. Una criatura que supera la salvación contra este efecto es inmune a él durante 1 minuto, tras el cual puede volver a verse afectada."
+  },
+  "befuddlement": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "material": "un llavero sin llaves",
+    "duration": "Instantáneo",
+    "description": "Golpeas la mente de una criatura que puedas ver dentro del alcance. El objetivo hace una tirada de salvación de Inteligencia.\n\nSi la falla, el objetivo recibe 10d12 de daño psíquico y no puede lanzar conjuros ni realizar la acción de Magia. Al final de cada periodo de 30 días, el objetivo repite la salvación y, si la supera, el efecto termina. El efecto también puede terminar con los conjuros restablecimiento mayor, curar o deseo.\n\nSi la supera, el objetivo solo recibe la mitad del daño."
+  },
+  "clone": {
+    "castingTime": "1 hora",
+    "range": "Toque",
+    "material": "un diamante que valga al menos 1000 po, que el conjuro consume, y un recipiente sellable que valga al menos 2000 po y sea lo bastante grande para contener a la criatura que se clona",
+    "duration": "Instantáneo",
+    "description": "Tocas a una criatura o al menos 16 cm³ de su carne. Un duplicado inerte de esa criatura se forma dentro del recipiente usado en el lanzamiento del conjuro y termina de crecer al cabo de 120 días; tú eliges si el clon terminado tiene la misma edad que la criatura o es más joven. El clon permanece inerte y se conserva indefinidamente mientras su recipiente no se altere.\n\nSi la criatura original muere después de que el clon termine de formarse, su alma se transfiere al clon si está libre y dispuesta a volver. El clon es físicamente idéntico al original y tiene la misma personalidad, los mismos recuerdos y las mismas capacidades, pero nada del equipo del original. Los restos originales de la criatura, si los hay, quedan inertes y no pueden revivir, ya que su alma está en otra parte."
+  },
+  "control-weather": {
+    "castingTime": "10 minutos",
+    "range": "Lanzador",
+    "material": "incienso encendido",
+    "duration": "Concentración, hasta 8 horas",
+    "description": "Tomas el control del clima a 7,5 km o menos de ti mientras dure el conjuro. Debes estar al aire libre para lanzar este conjuro, y termina antes si entras en un lugar cubierto.\n\nCuando lanzas el conjuro, cambias las condiciones climáticas actuales, que determina el GM. Puedes cambiar la precipitación, la temperatura y el viento. Las nuevas condiciones tardan 1d4 × 10 minutos en surtir efecto. Una vez que lo hacen, puedes volver a cambiarlas. Cuando el conjuro termina, el clima vuelve poco a poco a la normalidad.\n\nCuando cambias las condiciones climáticas, busca una condición actual en las listas siguientes y cambia su fase en uno, hacia arriba o hacia abajo. Al cambiar el viento, puedes cambiar su dirección.\n\nPrecipitación: 1, despejado; 2, nubes ligeras; 3, cielo cubierto o niebla baja; 4, lluvia, granizo o nieve; 5, lluvia torrencial, granizada intensa o ventisca.\n\nTemperatura: 1, ola de calor; 2, caluroso; 3, templado; 4, fresco; 5, frío; 6, helador.\n\nViento: 1, en calma; 2, viento moderado; 3, viento fuerte; 4, vendaval; 5, tormenta."
+  },
+  "demiplane": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "1 hora",
+    "description": "Creas una puerta sombría de tamaño Mediano sobre una superficie sólida y plana que puedas ver dentro del alcance. Esta puerta puede abrirse y cerrarse, y conduce a un semiplano que es una sala vacía de 9 m en cada dimensión, hecha de madera o de piedra (tú eliges).\n\nCuando el conjuro termina, la puerta desaparece, y los objetos que haya dentro del semiplano permanecen allí. Las criaturas que haya dentro también permanecen, a menos que elijan ser expulsadas por la puerta mientras desaparece, en cuyo caso caen con el estado derribado en los espacios sin ocupar más cercanos al lugar donde estaba la puerta.\n\nCada vez que lanzas este conjuro, puedes crear un semiplano nuevo o conectar la puerta sombría a un semiplano que hayas creado con un lanzamiento anterior de este conjuro. Además, si conoces la naturaleza y el contenido de un semiplano creado por otra criatura con este conjuro, puedes conectar la puerta sombría a ese semiplano."
+  },
+  "dominate-monster": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Concentración, hasta 1 hora",
+    "description": "Una criatura que puedas ver dentro del alcance debe superar una tirada de salvación de Sabiduría o tendrá el estado hechizado mientras dure el conjuro. El objetivo tiene ventaja en la salvación si tú o tus aliados estáis luchando contra él. Cada vez que el objetivo recibe daño, repite la salvación y, si la supera, el conjuro termina para él.\n\nTienes un vínculo telepático con el objetivo hechizado mientras los dos estéis en el mismo plano de existencia. En tu turno, puedes usar este vínculo para darle órdenes al objetivo (no requiere ninguna acción), como «Ataca a esa criatura», «Muévete hasta allí» o «Trae ese objeto». El objetivo hace todo lo posible por obedecer en su turno. Si completa una orden y no recibe más indicaciones tuyas, actúa y se mueve como quiera, centrándose en protegerse.\n\nPuedes ordenarle al objetivo que realice una reacción, pero para ello debes usar tu propia reacción."
+  },
+  "earthquake": {
+    "castingTime": "Acción",
+    "range": "150 m",
+    "material": "una roca fracturada",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Elige un punto del suelo que puedas ver dentro del alcance. Mientras dure el conjuro, un temblor intenso sacude el suelo en un círculo de 30 m de radio centrado en ese punto. El suelo de allí es terreno difícil.\n\nCuando lanzas este conjuro y al final de cada uno de tus turnos mientras dure, cada criatura que esté en el suelo del área hace una tirada de salvación de Destreza. Si la falla, tiene el estado derribado y pierde la concentración. También puedes provocar los siguientes efectos.\n\nGrietas. Al final del turno en que lanzas el conjuro, se abren en su área un total de 1d6 grietas. Tú eliges dónde están, y no pueden estar bajo estructuras. Cada grieta tiene 1d10 × 3 m de profundidad y 3 m de ancho, y se extiende de un borde del área del conjuro a otro. Una criatura que esté en el mismo espacio que una grieta debe superar una tirada de salvación de Destreza o caerá dentro. Una criatura que supere la salvación se mueve con el borde de la grieta mientras esta se abre.\n\nEstructuras. El temblor causa 50 de daño contundente a cualquier estructura que esté en contacto con el suelo del área cuando lanzas el conjuro y al final de cada uno de tus turnos hasta que termine. Si los puntos de golpe de una estructura se reducen a 0, se derrumba.\n\nUna criatura que esté a una distancia de una estructura que se derrumba igual o menor que la mitad de la altura de la estructura hace una tirada de salvación de Destreza. Si la falla, recibe 12d6 de daño contundente, tiene el estado derribado y queda sepultada bajo los escombros, por lo que necesita superar una prueba de Fuerza (Atletismo) CD 20 como acción para escapar. Si la supera, solo recibe la mitad del daño."
+  },
+  "glibness": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "1 hora",
+    "description": "Hasta que termine el conjuro, cuando hagas una prueba de Carisma, puedes sustituir el número que saques por un 15. Además, digas lo que digas, la magia que determinaría si dices la verdad indica que eres sincero."
+  },
+  "holy-aura": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "material": "un relicario que valga al menos 1000 po",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Mientras dure el conjuro, emites un aura en una emanación de 9 m. Mientras estén en el aura, las criaturas de tu elección tienen ventaja en todas las tiradas de salvación, y las demás criaturas tienen desventaja en las tiradas de ataque contra ellas. Además, cuando un infernal o un muerto viviente impacta a una criatura afectada con una tirada de ataque cuerpo a cuerpo, el atacante debe superar una tirada de salvación de Constitución o tendrá el estado cegado hasta el final de su siguiente turno."
+  },
+  "incendiary-cloud": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Una nube arremolinada de ascuas y humo llena una esfera de 6 m de radio centrada en un punto dentro del alcance. El área de la nube está muy oscura. Dura mientras dure el conjuro o hasta que un viento fuerte (como el que crea ráfaga de viento) la disperse.\n\nCuando aparece la nube, cada criatura que esté en ella hace una tirada de salvación de Destreza; recibe 10d8 de daño de fuego si la falla o la mitad de ese daño si la supera. Una criatura también debe hacer esta salvación cuando la esfera se mueve a su espacio y cuando entra en la esfera o termina su turno en ella. Una criatura solo hace esta salvación una vez por turno.\n\nLa nube se aleja 3 m de ti en la dirección que elijas al principio de cada uno de tus turnos."
+  },
+  "maze": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Destierras a una criatura que puedas ver dentro del alcance a un semiplano laberíntico. El objetivo permanece allí mientras dure el conjuro o hasta que escape del laberinto.\n\nEl objetivo puede realizar la acción de Estudiar para intentar escapar. Cuando lo hace, hace una prueba de Inteligencia (Investigación) CD 20. Si la supera, escapa y el conjuro termina.\n\nCuando el conjuro termina, el objetivo reaparece en el espacio que dejó o, si está ocupado, en el espacio sin ocupar más cercano."
+  },
+  "mind-blank": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "duration": "24 horas",
+    "description": "Hasta que termine el conjuro, una criatura voluntaria que toques tiene inmunidad al daño psíquico y al estado hechizado. Además, al objetivo no le afecta nada que pueda percibir sus emociones o su alineamiento, leer sus pensamientos o detectar mágicamente su ubicación, y ningún conjuro (ni siquiera deseo) puede reunir información sobre el objetivo, observarlo a distancia ni controlar su mente."
+  },
+  "power-word-stun": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Abrumas la mente de una criatura que puedas ver dentro del alcance. Si el objetivo tiene 150 puntos de golpe o menos, tiene el estado aturdido. Si no, su velocidad es 0 hasta el principio de tu siguiente turno.\n\nEl objetivo aturdido hace una tirada de salvación de Constitución al final de cada uno de sus turnos y, si la supera, el estado termina para él."
+  },
+  "sunburst": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "material": "un trozo de piedra solar",
+    "duration": "Instantáneo",
+    "description": "Una luz solar brillante destella en una esfera de 18 m de radio centrada en un punto que elijas dentro del alcance. Cada criatura que esté en la esfera hace una tirada de salvación de Constitución. Si la falla, recibe 12d6 de daño radiante y tiene el estado cegado durante 1 minuto. Si la supera, solo recibe la mitad del daño.\n\nUna criatura cegada por este conjuro hace otra tirada de salvación de Constitución al final de cada uno de sus turnos y, si la supera, el efecto termina para ella.\n\nEste conjuro disipa la oscuridad de su área que haya sido creada por cualquier conjuro."
+  },
+  "tsunami": {
+    "castingTime": "1 minuto",
+    "range": "1,5 km",
+    "duration": "Concentración, hasta 6 asaltos",
+    "description": "Un muro de agua aparece en un punto que elijas dentro del alcance. Puedes hacer que el muro mida hasta 90 m de largo, 90 m de alto y 15 m de grosor. El muro dura mientras dure el conjuro.\n\nCuando aparece el muro, cada criatura que esté en su área hace una tirada de salvación de Fuerza; recibe 6d10 de daño contundente si la falla o la mitad de ese daño si la supera.\n\nAl principio de cada uno de tus turnos después de que aparezca, el muro, junto con las criaturas que haya en él, se aleja 15 m de ti. Cualquier criatura Enorme o menor que esté dentro del muro o cuyo espacio invada el muro al moverse debe superar una tirada de salvación de Fuerza o recibirá 5d10 de daño contundente. Una criatura solo puede recibir este daño una vez por asalto. Al final del turno, la altura del muro se reduce en 15 m, y el daño que causa el muro en asaltos posteriores se reduce en 1d10. Cuando la altura del muro llega a 0, el conjuro termina.\n\nUna criatura atrapada en el muro puede moverse nadando. Sin embargo, debido a la fuerza de la ola, la criatura debe superar una prueba de Fuerza (Atletismo) contra tu CD de salvación de conjuros para poder moverse. Si la falla, no puede moverse. Una criatura que sale del muro cae al suelo."
+  }
+}

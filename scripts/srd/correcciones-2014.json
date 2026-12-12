@@ -39,5 +39,17 @@
       " d100 Raza 01–04 Dracónido 05–12 Elfo de los bosques 13–16 Elfo oscuro 17–25 Elfo, alto 26–34 Enano de las colinas 35–42 Enano de las montañas 43–48 Gnomo de las rocas 49–52 Gnomo de los bosques 53–72 Humano 73–80 Mediano fornido 81–88 Mediano piesligeros 89–92 Semielfo 93–96 Semiorco 97–100 Tiefling La criatura reencarnada",
       "\n\n• 01–04. Dracónido.\n\n• 05–12. Elfo de los bosques.\n\n• 13–16. Elfo oscuro.\n\n• 17–25. Elfo, alto.\n\n• 26–34. Enano de las colinas.\n\n• 35–42. Enano de las montañas.\n\n• 43–48. Gnomo de las rocas.\n\n• 49–52. Gnomo de los bosques.\n\n• 53–72. Humano.\n\n• 73–80. Mediano fornido.\n\n• 81–88. Mediano piesligeros.\n\n• 89–92. Semielfo.\n\n• 93–96. Semiorco.\n\n• 97–100. Tiefling.\n\nLa criatura reencarnada"
     ]
+  ],
+  "control-weather": [
+    [
+      " Precipitaciones Nivel Estado 1 Despejado 2 Nubes escasas 3 Cielo cubierto o niebla de superficie 4 Lluvia, granizo o nieve 5 Lluvia torrencial, tormenta de granizo o ventisca Temperatura Nivel Estado 1 Calor insoportable 2 Caliente 3 Templado 4 Fresco 5 Frío 6 Frío polar Viento Nivel Estado 1 Calmo 2 Viento moderado 3 Viento fuerte 4 Galerna 5 Tempestad",
+      "\n\nPrecipitaciones: 1, despejado; 2, nubes escasas; 3, cielo cubierto o niebla de superficie; 4, lluvia, granizo o nieve; 5, lluvia torrencial, tormenta de granizo o ventisca.\n\nTemperatura: 1, calor insoportable; 2, caliente; 3, templado; 4, fresco; 5, frío; 6, frío polar.\n\nViento: 1, calmo; 2, viento moderado; 3, viento fuerte; 4, galerna; 5, tempestad."
+    ]
+  ],
+  "teleport": [
+    [
+      " Apartado Área del En el similar objetivo objetivo Círculo permanente Familiaridad Percance — — — 01–100 Objeto asociado — — — 01–100 Muy familiar 01–05 06–13 14–24 25–100 Visto esporádicamente 01–33 34–43 44–53 54–100 Visto una vez 01–43 44–53 54–73 74–100 Descripción 01–43 44–53 54–73 74–100 Destino falso 01–50 51–100 — — Familiaridad.",
+      " Resultados según la familiaridad (percance / área similar / apartado del objetivo / en el objetivo):\n\n• Círculo permanente: en el objetivo con 01–100.\n\n• Objeto asociado: en el objetivo con 01–100.\n\n• Muy familiar: 01–05 / 06–13 / 14–24 / 25–100.\n\n• Visto esporádicamente: 01–33 / 34–43 / 44–53 / 54–100.\n\n• Visto una vez: 01–43 / 44–53 / 54–73 / 74–100.\n\n• Descripción: 01–43 / 44–53 / 54–73 / 74–100.\n\n• Destino falso: percance 01–50, área similar 51–100.\n\nFamiliaridad."
+    ]
   ]
 }

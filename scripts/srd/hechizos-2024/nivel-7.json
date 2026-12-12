@@ -1,0 +1,137 @@
+{
+  "arcane-sword": {
+    "castingTime": "Acción",
+    "range": "27 m",
+    "material": "una espada en miniatura que valga al menos 250 po",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Creas una espada espectral que flota dentro del alcance. Dura mientras dure el conjuro.\n\nCuando aparece la espada, haces un ataque de conjuro cuerpo a cuerpo contra un objetivo que esté a 1,5 m o menos de ella. Si impacta, el objetivo recibe un daño de fuerza igual a 4d12 más tu modificador por aptitud mágica.\n\nEn tus turnos posteriores, puedes realizar una acción adicional para mover la espada hasta 9 m a un lugar que puedas ver y repetir el ataque contra el mismo objetivo o contra otro distinto."
+  },
+  "conjure-celestial": {
+    "castingTime": "Acción",
+    "range": "27 m",
+    "duration": "Concentración, hasta 10 minutos",
+    "description": "Conjuras un espíritu de los planos Superiores, que se manifiesta como un pilar de luz en un cilindro de 3 m de radio y 12 m de alto centrado en un punto dentro del alcance. Por cada criatura que puedas ver en el cilindro, elige cuál de estas luces brilla sobre ella:\n\nLuz curativa. El objetivo recupera un número de puntos de golpe igual a 4d12 más tu modificador por aptitud mágica.\n\nLuz abrasadora. El objetivo hace una tirada de salvación de Destreza; recibe 6d12 de daño radiante si la falla o la mitad de ese daño si la supera.\n\nHasta que termine el conjuro, la luz brillante llena el cilindro, y cuando te mueves en tu turno, también puedes mover el cilindro hasta 9 m.\n\nSiempre que el cilindro se mueva al espacio de una criatura que puedas ver y siempre que una criatura que puedas ver entre en el cilindro o termine su turno allí, puedes bañarla en una de las luces. Una criatura solo puede verse afectada por este conjuro una vez por turno.",
+    "higherLevels": "La curación y el daño aumentan en 1d12 por cada nivel del espacio de conjuro por encima de 7."
+  },
+  "delayed-blast-fireball": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "material": "una bolita de guano de murciélago y azufre",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Un rayo de luz amarilla sale de ti y luego se condensa en un punto elegido dentro del alcance como una cuenta brillante mientras dure el conjuro. Cuando el conjuro termina, la cuenta estalla, y cada criatura que esté en una esfera de 6 m de radio centrada en ese punto hace una tirada de salvación de Destreza. Una criatura recibe un daño de fuego igual al daño total acumulado si la falla o la mitad de ese daño si la supera.\n\nEl daño base del conjuro es de 12d6, y aumenta en 1d6 cada vez que termina tu turno y el conjuro no ha terminado.\n\nSi una criatura toca la cuenta brillante antes de que termine el conjuro, esa criatura hace una tirada de salvación de Destreza. Si la falla, el conjuro termina y la cuenta estalla. Si la supera, la criatura puede lanzar la cuenta hasta 12 m. Si la cuenta lanzada entra en el espacio de una criatura o choca con un objeto sólido, el conjuro termina y la cuenta estalla.\n\nCuando la cuenta estalla, los objetos inflamables que estén en la explosión y que nadie lleve puestos ni transporte empiezan a arder.",
+    "higherLevels": "El daño base aumenta en 1d6 por cada nivel del espacio de conjuro por encima de 7."
+  },
+  "divine-word": {
+    "castingTime": "Acción adicional",
+    "range": "9 m",
+    "duration": "Instantáneo",
+    "description": "Pronuncias una palabra imbuida del poder de los planos Superiores. Cada criatura de tu elección que esté dentro del alcance hace una tirada de salvación de Carisma. Si la falla, un objetivo que tenga 50 puntos de golpe o menos sufre un efecto que depende de sus puntos de golpe actuales, como se indica a continuación. Sean cuales sean sus puntos de golpe, un objetivo celestial, elemental, feérico o infernal que falle la salvación es obligado a volver a su plano de origen (si no está ya allí) y no puede regresar al plano actual durante 24 horas por ningún medio salvo un conjuro de deseo.\n\n• 0–20 puntos de golpe: el objetivo muere.\n\n• 21–30 puntos de golpe: el objetivo tiene los estados cegado, ensordecido y aturdido durante 1 hora.\n\n• 31–40 puntos de golpe: el objetivo tiene los estados cegado y ensordecido durante 10 minutos.\n\n• 41–50 puntos de golpe: el objetivo tiene el estado ensordecido durante 1 minuto."
+  },
+  "etherealness": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Hasta 8 horas",
+    "description": "Entras en las regiones fronterizas del plano Etéreo, donde se solapa con tu plano actual. Permaneces en el Etéreo fronterizo mientras dure el conjuro. Durante este tiempo, puedes moverte en cualquier dirección. Si te mueves hacia arriba o hacia abajo, cada metro de movimiento cuesta otro metro adicional. Puedes percibir el plano que dejaste, que se ve gris, y no puedes ver allí nada que esté a más de 18 m.\n\nMientras estás en el plano Etéreo, solo puedes afectar y ser afectado por criaturas, objetos y efectos de ese plano. Las criaturas que no estén en el plano Etéreo no pueden percibirte ni interactuar contigo, a menos que algún rasgo les dé esa capacidad.\n\nCuando el conjuro termina, regresas al plano que dejaste, en el lugar que corresponde a tu espacio en el Etéreo fronterizo. Si apareces en un espacio ocupado, eres desplazado al espacio sin ocupar más cercano y recibes 2 de daño de fuerza por cada 30 cm que te desplazas.\n\nEste conjuro termina al instante si lo lanzas mientras estás en el plano Etéreo o en un plano que no limite con él, como uno de los planos Exteriores.",
+    "higherLevels": "Puedes elegir como objetivo hasta tres criaturas voluntarias (incluido tú) por cada nivel del espacio de conjuro por encima de 7. Las criaturas deben estar a 3 m o menos de ti cuando lanzas el conjuro."
+  },
+  "finger-of-death": {
+    "castingTime": "Acción",
+    "range": "18 m",
+    "duration": "Instantáneo",
+    "description": "Liberas energía negativa hacia una criatura que puedas ver dentro del alcance. El objetivo hace una tirada de salvación de Constitución; recibe 7d8 + 30 de daño necrótico si la falla o la mitad de ese daño si la supera.\n\nUn humanoide que muera por este conjuro se levanta al principio de tu siguiente turno como un zombi (consulta «Monstruos») que sigue tus órdenes verbales."
+  },
+  "fire-storm": {
+    "castingTime": "Acción",
+    "range": "45 m",
+    "duration": "Instantáneo",
+    "description": "Aparece una tormenta de fuego dentro del alcance. El área de la tormenta consiste en hasta diez cubos de 3 m de lado, que dispones como quieras. Cada cubo debe estar unido al menos a otro cubo. Cada criatura que esté en el área hace una tirada de salvación de Destreza; recibe 7d10 de daño de fuego si la falla o la mitad de ese daño si la supera.\n\nLos objetos inflamables que estén en el área y que nadie lleve puestos ni transporte empiezan a arder."
+  },
+  "forcecage": {
+    "castingTime": "Acción",
+    "range": "30 m",
+    "material": "polvo de rubí que valga al menos 1500 po, que el conjuro consume",
+    "duration": "Concentración, hasta 1 hora",
+    "description": "Una prisión inmóvil, invisible y con forma de cubo, hecha de fuerza mágica, aparece alrededor de un área que elijas dentro del alcance. La prisión puede ser una jaula o una caja sólida, a tu elección.\n\nUna prisión con forma de jaula puede medir hasta 6 m de lado y está hecha de barrotes de 1,25 cm de diámetro separados 1,25 cm entre sí. Una prisión con forma de caja puede medir hasta 3 m de lado y crea una barrera sólida que impide que cualquier materia la atraviese y bloquea cualquier conjuro lanzado hacia el área o desde ella.\n\nCuando lanzas el conjuro, cualquier criatura que esté completamente dentro del área de la jaula queda atrapada. Las criaturas que solo estén parcialmente dentro del área, o que sean demasiado grandes para caber en ella, son empujadas desde el centro del área hasta que quedan completamente fuera.\n\nUna criatura que esté dentro de la jaula no puede salir de ella por medios no mágicos. Si intenta usar el teletransporte o un viaje interplanar para salir, primero debe hacer una tirada de salvación de Carisma. Si la supera, puede usar esa magia para salir de la jaula. Si la falla, no sale de la jaula y desperdicia el conjuro o el efecto. La jaula también se extiende al plano Etéreo y bloquea el viaje etéreo. Este conjuro no puede disiparse con disipar magia."
+  },
+  "magnificent-mansion": {
+    "castingTime": "1 minuto",
+    "range": "90 m",
+    "material": "una puerta en miniatura que valga al menos 15 po",
+    "duration": "24 horas",
+    "description": "Conjuras una puerta resplandeciente dentro del alcance que dura mientras dure el conjuro. La puerta conduce a una morada extradimensional y mide 1,5 m de ancho y 3 m de alto. Tú y cualquier criatura que designes al lanzar el conjuro podéis entrar en la morada extradimensional mientras la puerta permanezca abierta. Puedes abrirla o cerrarla (no requiere ninguna acción) si estás a 9 m o menos de ella. Mientras está cerrada, la puerta es imperceptible.\n\nAl otro lado de la puerta hay un vestíbulo magnífico y numerosas estancias más allá. El ambiente de la morada es limpio, fresco y cálido.\n\nPuedes crear la distribución que quieras para la morada, pero no puede superar 50 cubos contiguos de 3 m de lado. El lugar está amueblado y decorado como elijas. Contiene comida suficiente para servir un banquete de nueve platos a hasta 100 personas. El mobiliario y los demás objetos creados por este conjuro se disipan en humo si se sacan de él.\n\nUn servicio de 100 sirvientes casi transparentes atiende a todos los que entran. Tú determinas el aspecto de estos sirvientes y su atuendo. Son invulnerables y obedecen tus órdenes. Cada sirviente puede realizar las tareas que podría hacer un humano, pero no puede atacar ni realizar ninguna acción que dañe directamente a otra criatura. Así, los sirvientes pueden traer cosas, limpiar, remendar, doblar ropa, encender fuegos, servir comida, escanciar vino, etc. Los sirvientes no pueden salir de la morada.\n\nCuando el conjuro termina, las criaturas u objetos que queden dentro del espacio extradimensional son expulsados a los espacios sin ocupar más cercanos a la entrada."
+  },
+  "mirage-arcane": {
+    "castingTime": "10 minutos",
+    "range": "Visión",
+    "duration": "10 días",
+    "description": "Haces que el terreno de un área de hasta 1,5 km de lado tenga el aspecto, el sonido, el olor e incluso el tacto de otro tipo de terreno. Se puede hacer que unos campos abiertos o un camino parezcan un pantano, una colina, una grieta u otro terreno abrupto o intransitable. Se puede hacer que un estanque parezca un prado de hierba, un precipicio una pendiente suave o un barranco lleno de piedras un camino ancho y liso.\n\nDel mismo modo, puedes alterar el aspecto de las estructuras o añadirlas donde no las hay. El conjuro no disfraza, oculta ni añade criaturas.\n\nLa ilusión incluye elementos audibles, visuales, táctiles y olfativos, por lo que puede convertir el suelo despejado en terreno difícil (o viceversa) o dificultar de otro modo el movimiento por el área. Cualquier parte del terreno ilusorio (como una roca o un palo) que se saque del área del conjuro desaparece de inmediato.\n\nLas criaturas con visión verdadera pueden ver a través de la ilusión la forma real del terreno; sin embargo, todos los demás elementos de la ilusión permanecen, de modo que, aunque la criatura sabe que la ilusión está presente, puede seguir interactuando físicamente con ella."
+  },
+  "plane-shift": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "una varilla de metal bifurcada que valga al menos 250 po y esté sintonizada con un plano de existencia",
+    "duration": "Instantáneo",
+    "description": "Tú y hasta ocho criaturas voluntarias que os dais la mano formando un círculo sois transportados a otro plano de existencia. Puedes indicar un destino en términos generales, como una ciudad concreta del plano Elemental del Fuego o un palacio del segundo nivel de los Nueve Infiernos, y apareces en ese destino o cerca de él, según decida el GM.\n\nComo alternativa, si conoces la secuencia de sigilos de un círculo de teletransportación de otro plano de existencia, este conjuro puede llevarte a ese círculo. Si el círculo de teletransportación es demasiado pequeño para contener a todas las criaturas que transportaste, estas aparecen en los espacios sin ocupar más cercanos al círculo."
+  },
+  "prismatic-spray": {
+    "castingTime": "Acción",
+    "range": "Lanzador",
+    "duration": "Instantáneo",
+    "description": "Ocho rayos de luz salen de ti en un cono de 18 m. Cada criatura que esté en el cono hace una tirada de salvación de Destreza. Para cada objetivo, tira 1d8 para determinar qué color de rayo lo afecta:\n\n• 1. Rojo. Si falla la salvación: 12d6 de daño de fuego. Si la supera: la mitad de ese daño.\n\n• 2. Naranja. Si falla la salvación: 12d6 de daño de ácido. Si la supera: la mitad de ese daño.\n\n• 3. Amarillo. Si falla la salvación: 12d6 de daño de relámpago. Si la supera: la mitad de ese daño.\n\n• 4. Verde. Si falla la salvación: 12d6 de daño de veneno. Si la supera: la mitad de ese daño.\n\n• 5. Azul. Si falla la salvación: 12d6 de daño de frío. Si la supera: la mitad de ese daño.\n\n• 6. Añil. Si falla la salvación: el objetivo tiene el estado apresado y hace una tirada de salvación de Constitución al final de cada uno de sus turnos. Si la supera tres veces, el estado termina. Si la falla tres veces, tiene el estado petrificado hasta que lo libere un efecto como el conjuro restablecimiento mayor. Los éxitos y los fallos no tienen por qué ser consecutivos; lleva la cuenta de ambos hasta que el objetivo acumule tres de un tipo.\n\n• 7. Violeta. Si falla la salvación: el objetivo tiene el estado cegado y hace una tirada de salvación de Sabiduría al principio de tu siguiente turno. Si la supera, el estado termina. Si la falla, el estado termina y la criatura se teletransporta a otro plano de existencia (a elección del GM).\n\n• 8. Especial. Al objetivo lo alcanzan dos rayos. Tira dos veces y vuelve a tirar cualquier 8."
+  },
+  "project-image": {
+    "castingTime": "Acción",
+    "range": "750 km",
+    "material": "una estatuilla de ti mismo que valga al menos 5 po",
+    "duration": "Concentración, hasta 1 día",
+    "description": "Creas una copia ilusoria de ti mismo que dura mientras dure el conjuro. La copia puede aparecer en cualquier lugar dentro del alcance que hayas visto antes, sin importar los obstáculos que haya entre medias. La ilusión tiene tu aspecto y tu voz, pero es intangible. Si la ilusión recibe cualquier daño, desaparece y el conjuro termina.\n\nPuedes ver a través de los ojos de la ilusión y oír a través de sus oídos como si estuvieras en su espacio. Como acción de Magia, puedes moverla hasta 18 m y hacer que gesticule, hable y se comporte de la forma que elijas. Imita tus gestos a la perfección.\n\nLa interacción física con la imagen revela que es una ilusión, ya que las cosas pueden atravesarla. Una criatura que realice la acción de Estudiar para examinar la imagen puede determinar que es una ilusión si supera una prueba de Inteligencia (Investigación) contra tu CD de salvación de conjuros. Si una criatura descubre que se trata de una ilusión, puede ver a través de la imagen, y cualquier ruido que emita le suena hueco."
+  },
+  "regenerate": {
+    "castingTime": "1 minuto",
+    "range": "Toque",
+    "material": "un molinillo de oración",
+    "duration": "1 hora",
+    "description": "Una criatura que toques recupera 4d8 + 15 puntos de golpe. Mientras dure el conjuro, el objetivo recupera 1 punto de golpe al principio de cada uno de sus turnos, y las partes del cuerpo amputadas vuelven a crecer al cabo de 2 minutos."
+  },
+  "resurrection": {
+    "castingTime": "1 hora",
+    "range": "Toque",
+    "material": "un diamante que valga al menos 1000 po, que el conjuro consume",
+    "duration": "Instantáneo",
+    "description": "Con un toque, revives a una criatura muerta que no lleve muerta más de un siglo, que no haya muerto de vejez y que no fuera un muerto viviente cuando murió.\n\nLa criatura vuelve a la vida con todos sus puntos de golpe. Este conjuro también neutraliza cualquier veneno que afectara a la criatura en el momento de su muerte. Este conjuro cierra todas las heridas mortales y restaura las partes del cuerpo que falten.\n\nVolver de entre los muertos es un calvario. El objetivo sufre un penalizador de −4 a las pruebas de d20. Cada vez que el objetivo termina un descanso largo, el penalizador se reduce en 1 hasta llegar a 0.\n\nLanzar este conjuro para revivir a una criatura que lleve muerta 365 días o más te agota. Hasta que termines un descanso largo, no puedes volver a lanzar conjuros y tienes desventaja en las pruebas de d20."
+  },
+  "reverse-gravity": {
+    "castingTime": "Acción",
+    "range": "30 m",
+    "material": "un imán natural y limaduras de hierro",
+    "duration": "Concentración, hasta 1 minuto",
+    "description": "Este conjuro invierte la gravedad en un cilindro de 15 m de radio y 30 m de alto centrado en un punto dentro del alcance. Todas las criaturas y objetos de esa área que no estén anclados al suelo caen hacia arriba hasta llegar a la parte superior del cilindro. Una criatura puede hacer una tirada de salvación de Destreza para agarrarse a un objeto fijo que tenga a su alcance y así evitar la caída hacia arriba.\n\nSi en esta caída hacia arriba se encuentran con un techo o un objeto anclado, las criaturas y los objetos chocan contra él igual que lo harían en una caída hacia abajo. Si una criatura u objeto afectado llega a la parte superior del cilindro sin chocar con nada, flota allí mientras dure el conjuro. Cuando el conjuro termina, los objetos y las criaturas afectados caen hacia abajo."
+  },
+  "sequester": {
+    "castingTime": "Acción",
+    "range": "Toque",
+    "material": "polvo de gemas que valga al menos 5000 po, que el conjuro consume",
+    "duration": "Hasta que se disipe",
+    "description": "Con un toque, recluyes mágicamente un objeto o a una criatura voluntaria. Mientras dure el conjuro, el objetivo tiene el estado invisible y no puede ser objetivo de conjuros de adivinación, detectarse mediante magia ni observarse a distancia con magia.\n\nSi el objetivo es una criatura, entra en un estado de animación suspendida; tiene el estado inconsciente, no envejece y no necesita comida, agua ni aire.\n\nPuedes establecer una condición para que el conjuro termine antes. La condición puede ser cualquiera que elijas, pero debe producirse o ser visible a 1,5 km o menos del objetivo. Algunos ejemplos son «dentro de 1000 años» o «cuando despierte la tarasca». Este conjuro también termina si el objetivo recibe cualquier daño."
+  },
+  "simulacrum": {
+    "castingTime": "12 horas",
+    "range": "Toque",
+    "material": "polvo de rubí que valga al menos 1500 po, que el conjuro consume",
+    "duration": "Hasta que se disipe",
+    "description": "Creas un simulacro de una bestia o un humanoide que esté a 3 m o menos de ti durante todo el lanzamiento del conjuro. Terminas el lanzamiento tocando a la vez a la criatura y un montón de hielo o nieve del mismo tamaño que ella, y el montón se convierte en el simulacro, que es una criatura. Usa los atributos de juego de la criatura original en el momento del lanzamiento, salvo que es un autómata, sus puntos de golpe máximos son la mitad y no puede lanzar este conjuro.\n\nEl simulacro es amistoso contigo y con las criaturas que designes. Obedece tus órdenes y actúa en tu turno en combate. El simulacro no puede subir de nivel ni hacer descansos cortos ni largos.\n\nSi el simulacro recibe daño, la única forma de restablecer sus puntos de golpe es repararlo mientras haces un descanso largo, durante el cual gastas componentes que valgan 100 po por cada punto de golpe restablecido. El simulacro debe permanecer a 1,5 m o menos de ti durante la reparación.\n\nEl simulacro dura hasta que sus puntos de golpe se reducen a 0, momento en el que vuelve a ser nieve y se derrite. Si vuelves a lanzar este conjuro, cualquier simulacro que hayas creado con él se destruye al instante."
+  },
+  "symbol": {
+    "castingTime": "1 minuto",
+    "range": "Toque",
+    "material": "polvo de diamante que valga al menos 1000 po, que el conjuro consume",
+    "duration": "Hasta que se disipe o se active",
+    "description": "Inscribes un glifo dañino sobre una superficie (como una parte del suelo o de una pared) o dentro de un objeto que pueda cerrarse (como un libro o un cofre). El glifo puede cubrir un área de no más de 3 m de diámetro. Si eliges un objeto, debe permanecer en su sitio; si se aleja más de 3 m del lugar donde lanzaste este conjuro, el glifo se rompe y el conjuro termina sin activarse.\n\nEl glifo es casi imperceptible y hace falta superar una prueba de Sabiduría (Percepción) contra tu CD de salvación de conjuros para advertirlo.\n\nCuando inscribes el glifo, estableces su activador y eliges qué efecto tiene el símbolo: Muerte, Discordia, Miedo, Dolor, Sueño o Aturdimiento. Cada uno se explica a continuación.\n\nEstablecer el activador. Decides qué activa el glifo cuando lanzas el conjuro. Para los glifos inscritos sobre una superficie, los activadores habituales son tocar o pisar el glifo, retirar otro objeto que lo cubra o acercarse a cierta distancia de él. Para los glifos inscritos dentro de un objeto, los activadores habituales son abrir ese objeto o ver el glifo.\n\nPuedes afinar el activador para que solo lo activen criaturas de ciertos tipos (por ejemplo, el glifo podría afectar a las aberraciones). También puedes establecer condiciones para las criaturas que no activan el glifo, como las que digan cierta contraseña.\n\nAl activarse, el glifo brilla y llena de luz tenue una esfera de 18 m de radio durante 10 minutos, tras los cuales el conjuro termina. Cada criatura que esté en la esfera cuando se activa el glifo es objetivo de su efecto, igual que una criatura que entre en la esfera por primera vez en un turno o termine su turno allí. Una criatura solo es objetivo una vez por turno.\n\nMuerte. Cada objetivo hace una tirada de salvación de Constitución; recibe 10d10 de daño necrótico si la falla o la mitad de ese daño si la supera.\n\nDiscordia. Cada objetivo hace una tirada de salvación de Sabiduría. Si la falla, el objetivo discute con otras criaturas durante 1 minuto. Durante ese tiempo, es incapaz de comunicarse de forma significativa y tiene desventaja en las tiradas de ataque y las pruebas de característica.\n\nMiedo. Cada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado asustado durante 1 minuto. Mientras está asustado, el objetivo debe alejarse al menos 9 m del glifo en cada uno de sus turnos, si puede.\n\nDolor. Cada objetivo debe superar una tirada de salvación de Constitución o tendrá el estado incapacitado durante 1 minuto.\n\nSueño. Cada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado inconsciente durante 10 minutos. Una criatura se despierta si recibe daño o si alguien realiza una acción para despertarla sacudiéndola.\n\nAturdimiento. Cada objetivo debe superar una tirada de salvación de Sabiduría o tendrá el estado aturdido durante 1 minuto."
+  },
+  "teleport": {
+    "castingTime": "Acción",
+    "range": "3 m",
+    "duration": "Instantáneo",
+    "description": "Este conjuro te transporta al instante, junto con hasta ocho criaturas voluntarias que puedas ver dentro del alcance, o transporta un solo objeto que puedas ver dentro del alcance, a un destino que elijas. Si eliges como objetivo un objeto, debe ser Grande o menor, y no puede sostenerlo ni transportarlo una criatura no voluntaria.\n\nEl destino que elijas debe ser conocido para ti y estar en el mismo plano de existencia que tú. Lo familiarizado que estés con el destino determina si llegas allí con éxito. El GM tira 1d100 y consulta los resultados siguientes según tu familiaridad (percance / zona similar / desviado / en el blanco):\n\n• Círculo permanente: en el blanco con 01–00.\n\n• Objeto vinculado: en el blanco con 01–00.\n\n• Muy familiar: percance 01–05, zona similar 06–13, desviado 14–24, en el blanco 25–00.\n\n• Visto de pasada: percance 01–33, zona similar 34–43, desviado 44–53, en el blanco 54–00.\n\n• Visto una vez o descrito: percance 01–43, zona similar 44–53, desviado 54–73, en el blanco 74–00.\n\n• Destino falso: percance 01–50, zona similar 51–00.\n\nFamiliaridad. Estos son los significados de los términos de familiaridad: «Círculo permanente» es un círculo de teletransportación permanente cuya secuencia de sigilos conoces. «Objeto vinculado» significa que posees un objeto sacado del destino deseado en los últimos seis meses, como un libro de la biblioteca de un mago. «Muy familiar» es un lugar que has visitado a menudo, un lugar que has estudiado con atención o un lugar que puedes ver cuando lanzas el conjuro. «Visto de pasada» es un lugar que has visto más de una vez pero con el que no estás muy familiarizado. «Visto una vez o descrito» es un lugar que has visto una vez, quizá mediante magia, o un lugar que conoces por la descripción de otra persona, tal vez gracias a un mapa. «Destino falso» es un lugar que no existe. Quizá intentaste escudriñar el santuario de un enemigo pero en su lugar viste una ilusión, o intentas teletransportarte a un lugar que ya no existe.\n\nPercance. La magia impredecible del conjuro provoca un viaje difícil. Cada criatura que se teletransporta (o el objeto objetivo) recibe 3d10 de daño de fuerza, y el GM vuelve a tirar en la lista para ver dónde acabáis (pueden producirse varios percances, y cada uno causa daño).\n\nZona similar. Tú y tu grupo (o el objeto objetivo) aparecéis en una zona distinta que se parece visual o temáticamente a la zona de destino. Aparecéis en el lugar similar más cercano. Si te diriges a tu laboratorio, por ejemplo, podrías aparecer en el laboratorio de otra persona de la misma ciudad.\n\nDesviado. Tú y tu grupo (o el objeto objetivo) aparecéis a 2d12 × 1,5 km del destino en una dirección aleatoria. Tira 1d8 para la dirección: 1, este; 2, sureste; 3, sur; 4, suroeste; 5, oeste; 6, noroeste; 7, norte; u 8, noreste.\n\nEn el blanco. Tú y tu grupo (o el objeto objetivo) aparecéis donde querías."
+  }
+}

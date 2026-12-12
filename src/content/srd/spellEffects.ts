@@ -304,6 +304,49 @@ const ENTRIES: Record<string, EffectEntry> = {
   "wall-of-thorns": {
     both: { resolution: "save", save: "dex", halfOnSave: true, dice: "7d8", damageType: "piercing", upcastDice: "1d8" },
   },
+  // Nivel 7
+  "arcane-sword": {
+    "2014": { resolution: "attack", dice: "3d10", damageType: "force" },
+    "2024": { resolution: "attack", dice: "4d12", addModifier: true, damageType: "force" },
+  },
+  "conjure-celestial": {
+    "2024": {
+      resolution: "save",
+      save: "dex",
+      halfOnSave: true,
+      dice: "6d12",
+      damageType: "radiant",
+      upcastDice: "1d12",
+    },
+  },
+  // Daño base; aumenta 1d6 por cada turno que la cuenta no estalla.
+  "delayed-blast-fireball": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "12d6", damageType: "fire", upcastDice: "1d6" },
+  },
+  "finger-of-death": {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "7d8", bonus: 30, damageType: "necrotic" },
+  },
+  "fire-storm": { both: { resolution: "save", save: "dex", halfOnSave: true, dice: "7d10", damageType: "fire" } },
+  // El tipo de daño depende del color del rayo (1d8).
+  "prismatic-spray": {
+    "2014": { resolution: "save", save: "dex", halfOnSave: true, dice: "10d6" },
+    "2024": { resolution: "save", save: "dex", halfOnSave: true, dice: "12d6" },
+  },
+  regenerate: { both: { resolution: "heal", dice: "4d8", bonus: 15 } },
+  // Símbolo de Muerte.
+  symbol: { both: { resolution: "save", save: "con", halfOnSave: true, dice: "10d10", damageType: "necrotic" } },
+  // Nivel 8
+  befuddlement: {
+    "2024": { resolution: "save", save: "int", halfOnSave: true, dice: "10d12", damageType: "psychic" },
+  },
+  feeblemind: { "2014": { resolution: "save", save: "int", dice: "4d6", damageType: "psychic" } },
+  "incendiary-cloud": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "10d8", damageType: "fire" },
+  },
+  sunburst: { both: { resolution: "save", save: "con", halfOnSave: true, dice: "12d6", damageType: "radiant" } },
+  tsunami: {
+    "2024": { resolution: "save", save: "str", halfOnSave: true, dice: "6d10", damageType: "bludgeoning" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {
