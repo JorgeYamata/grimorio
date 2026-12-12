@@ -80,6 +80,16 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd521:fireball")?.effect).toMatchObject({ dice: "8d6", halfOnSave: true, upcastDice: "1d6" });
   });
 
+  it("trae todos los hechizos de nivel 4 de las dos ediciones", () => {
+    const level4 = (edition: "2014" | "2024") =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === 4);
+    expect(level4("2014")).toHaveLength(31);
+    expect(level4("2024")).toHaveLength(34);
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    // La tabla de Confusión se separa en renglones.
+    expect(find("srd51:confusion")?.description).toContain("\n\n• 2–6. La criatura no se mueve");
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");

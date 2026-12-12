@@ -1,0 +1,13 @@
+{
+  "_nota": "Arreglos de formato del texto que sale del PDF (tablas que se leen como un solo párrafo). Solo cambia saltos de línea, nunca las palabras. Formato: clave del hechizo → lista de [texto que hay, texto que va].",
+  "confusion": [
+    [" d10 Comportamiento 1 La criatura emplea", "\n\n• 1. La criatura emplea"],
+    [" 2–6 La criatura no se mueve", "\n\n• 2–6. La criatura no se mueve"],
+    [" 7–8 La criatura usa", "\n\n• 7–8. La criatura usa"],
+    [" 9–10 La criatura puede", "\n\n• 9–10. La criatura puede"],
+    [
+      " Al final de cada uno de sus turnos, un objetivo afectado",
+      "\n\nAl final de cada uno de sus turnos, un objetivo afectado"
+    ]
+  ]
+}

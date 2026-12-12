@@ -53,6 +53,7 @@ def build(pdf, db):
     es51 = {s["name"]: s for s in parse(pdf)}
     en14 = {s["index"]: s for s in load_json(os.path.join(db, "src/2014/en/5e-SRD-Spells.json"))}
     en24 = {s["index"]: s for s in load_json(os.path.join(db, "src/2024/en/5e-SRD-Spells.json"))}
+    fixes14 = load_json(os.path.join(HERE, "correcciones-2014.json"))
     tr24 = {}
     for path in sorted(glob.glob(os.path.join(HERE, "hechizos-2024", "*.json"))):
         tr24.update(load_json(path))
@@ -73,6 +74,10 @@ def build(pdf, db):
                     if len(parts) > 1 and CANTRIP_UPGRADE.search(parts[-1]):
                         higher = parts[-1]
                         description = "\n\n".join(parts[:-1])
+                for old, new in fixes14.get(key, []):
+                    if old not in description:
+                        problems.append(f"2014 {key}: no encontré el texto a corregir «{old.strip()[:30]}»")
+                    description = description.replace(old, new)
                 # Si la escuela no coincide, manda el PDF oficial (p. ej. Revivir es Nigromancia).
                 if es["level"] != src["level"]:
                     problems.append(f"2014 {key}: el nivel no coincide con «{name}»")

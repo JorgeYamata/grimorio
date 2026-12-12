@@ -190,6 +190,41 @@ const ENTRIES: Record<string, EffectEntry> = {
     "2014": { resolution: "save", save: "str", halfOnSave: true, dice: "3d8", damageType: "bludgeoning" },
     "2024": { resolution: "save", save: "str", halfOnSave: true, dice: "4d8", damageType: "bludgeoning" },
   },
+  // Nivel 4
+  "black-tentacles": {
+    "2014": { resolution: "auto", dice: "3d6", damageType: "bludgeoning" },
+    "2024": { resolution: "save", save: "str", dice: "3d6", damageType: "bludgeoning" },
+  },
+  blight: {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "8d8", damageType: "necrotic", upcastDice: "1d8" },
+  },
+  // Daño extra al impactar a una criatura en la emanación; el tipo se elige al atacar.
+  "conjure-minor-elementals": { "2024": { resolution: "auto", dice: "2d8", upcastDice: "1d8" } },
+  "conjure-woodland-beings": {
+    "2024": { resolution: "save", save: "wis", halfOnSave: true, dice: "5d8", damageType: "force", upcastDice: "1d8" },
+  },
+  "faithful-hound": {
+    "2014": { resolution: "attack", dice: "4d8", damageType: "piercing" },
+    "2024": { resolution: "save", save: "dex", dice: "4d8", damageType: "force" },
+  },
+  "fire-shield": { both: { resolution: "auto", dice: "2d8", damageType: "fire" } },
+  "phantasmal-killer": {
+    "2014": { resolution: "save", save: "wis", dice: "4d10", damageType: "psychic", upcastDice: "1d10" },
+    "2024": {
+      resolution: "save",
+      save: "wis",
+      halfOnSave: true,
+      dice: "4d10",
+      damageType: "psychic",
+      upcastDice: "1d10",
+    },
+  },
+  "vitriolic-sphere": {
+    "2024": { resolution: "save", save: "dex", halfOnSave: true, dice: "10d4", damageType: "acid", upcastDice: "2d4" },
+  },
+  "wall-of-fire": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "5d8", damageType: "fire", upcastDice: "1d8" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {
