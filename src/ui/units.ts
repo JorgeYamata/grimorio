@@ -68,6 +68,7 @@ const NUMBER = String.raw`(\d+(?:[.,]\d+)?)`;
 
 function metricToImperial(text: string): string {
   return text
+    .replace(/(\d+) m de movimiento por cada metro/g, (_, n: string) => `${n} pies de movimiento por cada pie`)
     .replace(new RegExp(`${NUMBER} m³`, "g"), (_, n: string) => {
       const feet = Math.max(1, Math.round(parseNumber(n) / 0.03));
       return `${feet} ${plural(feet, "pie cúbico", "pies cúbicos")}`;

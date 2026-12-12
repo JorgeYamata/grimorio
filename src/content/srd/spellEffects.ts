@@ -87,6 +87,68 @@ const ENTRIES: Record<string, EffectEntry> = {
   thunderwave: {
     both: { resolution: "save", save: "con", halfOnSave: true, dice: "2d8", damageType: "thunder", upcastDice: "1d8" },
   },
+  // Nivel 2
+  "acid-arrow": { both: { resolution: "attack", dice: "4d4", damageType: "acid", upcastDice: "1d4" } },
+  "branding-smite": { "2014": { resolution: "auto", dice: "2d6", damageType: "radiant", upcastDice: "1d6" } },
+  // El tipo de daño lo elige quien recibe el conjuro.
+  "dragons-breath": { "2024": { resolution: "save", save: "dex", halfOnSave: true, dice: "3d6", upcastDice: "1d6" } },
+  "flame-blade": {
+    "2014": { resolution: "attack", dice: "3d6", damageType: "fire", upcastDice: "1d6", upcastEvery: 2 },
+    "2024": { resolution: "attack", dice: "3d6", addModifier: true, damageType: "fire", upcastDice: "1d6" },
+  },
+  "flaming-sphere": {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "2d6", damageType: "fire", upcastDice: "1d6" },
+  },
+  "heat-metal": { both: { resolution: "auto", dice: "2d8", damageType: "fire", upcastDice: "1d8" } },
+  "hold-person": { both: { resolution: "save", save: "wis" } },
+  "mind-spike": {
+    "2024": {
+      resolution: "save",
+      save: "wis",
+      halfOnSave: true,
+      dice: "3d8",
+      damageType: "psychic",
+      upcastDice: "1d8",
+    },
+  },
+  moonbeam: {
+    both: {
+      resolution: "save",
+      save: "con",
+      halfOnSave: true,
+      dice: "2d10",
+      damageType: "radiant",
+      upcastDice: "1d10",
+    },
+  },
+  "phantasmal-force": {
+    "2014": { resolution: "auto", dice: "1d6", damageType: "psychic" },
+    "2024": { resolution: "auto", dice: "2d8", damageType: "psychic" },
+  },
+  "prayer-of-healing": {
+    "2014": { resolution: "heal", dice: "2d8", addModifier: true, upcastDice: "1d8" },
+    "2024": { resolution: "heal", dice: "2d8", upcastDice: "1d8" },
+  },
+  "scorching-ray": {
+    both: { resolution: "attack", dice: "2d6", damageType: "fire", instances: 3, upcastInstances: 1 },
+  },
+  shatter: {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "3d8", damageType: "thunder", upcastDice: "1d8" },
+  },
+  "shining-smite": { "2024": { resolution: "auto", dice: "2d6", damageType: "radiant", upcastDice: "1d6" } },
+  // Daño por cada 1,5 m (5 pies) que recorre la criatura.
+  "spike-growth": { both: { resolution: "auto", dice: "2d4", damageType: "piercing" } },
+  "spiritual-weapon": {
+    "2014": {
+      resolution: "attack",
+      dice: "1d8",
+      addModifier: true,
+      damageType: "force",
+      upcastDice: "1d8",
+      upcastEvery: 2,
+    },
+    "2024": { resolution: "attack", dice: "1d8", addModifier: true, damageType: "force", upcastDice: "1d8" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {

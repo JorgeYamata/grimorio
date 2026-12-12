@@ -80,11 +80,11 @@ Hechas (1 a 12.4):
 Pendientes:
 
 - **Siguiente — 16.5: catálogo SRD completo** (antes del lanzamiento), por lotes:
-  - Hecho: lote 1, trucos (24 de 2014 y 27 de 2024); lote 2, nivel 1 (49 de 2014 y 57 de 2024). Todos con descripción oficial.
+  - Hecho: lote 1, trucos (24 de 2014 y 27 de 2024); lote 2, nivel 1 (49 de 2014 y 57 de 2024); lote 3, nivel 2 (54 de 2014 y 57 de 2024). Todos con descripción oficial.
   - Cómo se genera: `python3 scripts/srd/build_spells.py fuentes/SRD_CC_v5.1_ES.pdf /tmp/srd-db` (necesita `pip install pymupdf` y clonar 5e-bits/5e-database en /tmp/srd-db). Escribe src/content/srd/data/hechizos-srd.json.
   - 2014: el script lee el PDF oficial en español (scripts/srd/parse_srd51_es.py). 2024: traducciones en scripts/srd/hechizos-2024/*.json. Nombres: scripts/srd/nombres.json (solo entran los hechizos que tengan nombre ahí). Tiradas: src/content/srd/spellEffects.ts.
   - Los hechizos escritos a mano en spells.ts se reemplazan solos cuando su versión oficial entra al JSON.
-  - Siguientes lotes: nivel 2, nivel 3… Después: rasgos de subclase del SRD y dotes del SRD 2024.
+  - Siguientes lotes: nivel 3, nivel 4… Después: rasgos de subclase del SRD y dotes del SRD 2024.
 - **Jugar a distancia y Modo DM** (antes del lanzamiento):
   - Modo DM: interruptor Jugador/DM; en DM, inicio con sus mesas y sin sus personajes.
   - Invitación con enlace: el DM la comparte por WhatsApp; al abrirla se entra directo a la mesa (sin escribir el código).

@@ -59,6 +59,17 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd521:divine-smite")?.components).toMatchObject({ verbal: true, somatic: false, material: false });
   });
 
+  it("trae todos los hechizos de nivel 2 de las dos ediciones", () => {
+    const level2 = (edition: "2014" | "2024") =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === 2);
+    expect(level2("2014")).toHaveLength(54);
+    expect(level2("2024")).toHaveLength(57);
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd51:spiritual-weapon")?.effect).toMatchObject({ upcastEvery: 2, addModifier: true });
+    expect(find("srd521:scorching-ray")?.effect).toMatchObject({ instances: 3, upcastInstances: 1 });
+    expect(find("srd51:hold-person")?.description).toContain("paralizad");
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");

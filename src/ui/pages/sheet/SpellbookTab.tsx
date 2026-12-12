@@ -322,7 +322,7 @@ export default function SpellbookTab() {
         text: search,
         spellClass: classFilter,
       })
-        .filter((spell) => !ownedIds.has(spell.id) && (!onlyMine || inMyLists(spell)))
+        .filter((spell) => !onlyMine || inMyLists(spell))
         .slice(0, 30)
     : [];
 
@@ -493,7 +493,13 @@ export default function SpellbookTab() {
 
         {myEntries.length === 0 ? (
           <div className="empty-inline">
-            <img src={`${import.meta.env.BASE_URL}arte/vacio-hechizos.webp`} alt="" width="160" height="136" loading="lazy" />
+            <img
+              src={`${import.meta.env.BASE_URL}arte/vacio-hechizos.webp`}
+              alt=""
+              width="160"
+              height="136"
+              loading="lazy"
+            />
             <p className="muted">Todavía no tienes hechizos. Agrégalos desde el buscador de abajo.</p>
           </div>
         ) : (
@@ -588,7 +594,7 @@ export default function SpellbookTab() {
         {!searching ? (
           <p className="muted">Escribe un nombre o elige una clase para ver hechizos.</p>
         ) : searchResults.length === 0 ? (
-          <p className="muted">No hay hechizos nuevos que coincidan.</p>
+          <p className="muted">No hay hechizos que coincidan.</p>
         ) : (
           <div className="spell-list">
             {searchResults.map((spell) => (
@@ -596,9 +602,13 @@ export default function SpellbookTab() {
                 key={spell.id}
                 spell={spell}
                 aside={
-                  <button type="button" className="button small" onClick={() => addToList(spell)}>
-                    + Agregar
-                  </button>
+                  ownedIds.has(spell.id) ? (
+                    <span className="muted spell-owned">Ya lo tienes</span>
+                  ) : (
+                    <button type="button" className="button small" onClick={() => addToList(spell)}>
+                      + Agregar
+                    </button>
+                  )
                 }
               />
             ))}

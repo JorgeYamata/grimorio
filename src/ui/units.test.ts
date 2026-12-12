@@ -18,6 +18,9 @@ describe("unidades de distancia", () => {
       "1 pie de piedra, 1 pulgada de metal o 3 pies de madera",
     );
     expect(convertDistances("un objeto de hasta 0,03 m³", "ft")).toBe("un objeto de hasta 1 pie cúbico");
+    expect(convertDistances("deberá gastar 2 m de movimiento por cada metro", "ft")).toBe(
+      "deberá gastar 2 pies de movimiento por cada pie",
+    );
     expect(convertDistances("Toque", "ft")).toBe("Toque");
     expect(convertDistances("1 minuto", "ft")).toBe("1 minuto");
   });

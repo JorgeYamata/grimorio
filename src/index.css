@@ -948,6 +948,11 @@ button.button:disabled {
   text-align: center;
 }
 
+.spell-owned {
+  font-size: 0.85rem;
+  white-space: nowrap;
+}
+
 .button.small {
   padding: 0.3rem 0.65rem;
   font-size: 0.85rem;
