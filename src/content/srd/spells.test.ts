@@ -70,6 +70,16 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd51:hold-person")?.description).toContain("paralizad");
   });
 
+  it("trae todos los hechizos de nivel 3 de las dos ediciones", () => {
+    const level3 = (edition: "2014" | "2024") =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === 3);
+    expect(level3("2014")).toHaveLength(42);
+    expect(level3("2024")).toHaveLength(42);
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd51:fireball")?.description).toContain("8d6");
+    expect(find("srd521:fireball")?.effect).toMatchObject({ dice: "8d6", halfOnSave: true, upcastDice: "1d6" });
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");

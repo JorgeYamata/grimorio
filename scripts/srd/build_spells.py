@@ -73,15 +73,16 @@ def build(pdf, db):
                     if len(parts) > 1 and CANTRIP_UPGRADE.search(parts[-1]):
                         higher = parts[-1]
                         description = "\n\n".join(parts[:-1])
-                if es["level"] != src["level"] or es["school"] != src["school"]["index"]:
-                    problems.append(f"2014 {key}: nivel o escuela no coinciden con «{name}»")
+                # Si la escuela no coincide, manda el PDF oficial (p. ej. Revivir es Nigromancia).
+                if es["level"] != src["level"]:
+                    problems.append(f"2014 {key}: el nivel no coincide con «{name}»")
                 spells.append(
                     {
                         "key": key,
                         "edition": "2014",
                         "name": name,
                         "level": src["level"],
-                        "school": src["school"]["index"],
+                        "school": es["school"],
                         "castingTime": es["castingTime"],
                         "range": es["range"],
                         "components": es["components"],

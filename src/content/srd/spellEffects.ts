@@ -149,6 +149,47 @@ const ENTRIES: Record<string, EffectEntry> = {
     },
     "2024": { resolution: "attack", dice: "1d8", addModifier: true, damageType: "force", upcastDice: "1d8" },
   },
+  // Nivel 3
+  "call-lightning": {
+    both: {
+      resolution: "save",
+      save: "dex",
+      halfOnSave: true,
+      dice: "3d10",
+      damageType: "lightning",
+      upcastDice: "1d10",
+    },
+  },
+  "conjure-animals": {
+    "2024": { resolution: "save", save: "dex", dice: "3d10", damageType: "slashing", upcastDice: "1d10" },
+  },
+  fireball: {
+    both: { resolution: "save", save: "dex", halfOnSave: true, dice: "8d6", damageType: "fire", upcastDice: "1d6" },
+  },
+  // Runa explosiva; el tipo de daño se elige al crear el glifo.
+  "glyph-of-warding": { both: { resolution: "save", save: "dex", halfOnSave: true, dice: "5d8", upcastDice: "1d8" } },
+  "lightning-bolt": {
+    both: {
+      resolution: "save",
+      save: "dex",
+      halfOnSave: true,
+      dice: "8d6",
+      damageType: "lightning",
+      upcastDice: "1d6",
+    },
+  },
+  "mass-healing-word": {
+    "2014": { resolution: "heal", dice: "1d4", addModifier: true, upcastDice: "1d4" },
+    "2024": { resolution: "heal", dice: "2d4", addModifier: true, upcastDice: "1d4" },
+  },
+  "spirit-guardians": {
+    both: { resolution: "save", save: "wis", halfOnSave: true, dice: "3d8", damageType: "radiant", upcastDice: "1d8" },
+  },
+  "vampiric-touch": { both: { resolution: "attack", dice: "3d6", damageType: "necrotic", upcastDice: "1d6" } },
+  "wind-wall": {
+    "2014": { resolution: "save", save: "str", halfOnSave: true, dice: "3d8", damageType: "bludgeoning" },
+    "2024": { resolution: "save", save: "str", halfOnSave: true, dice: "4d8", damageType: "bludgeoning" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {
