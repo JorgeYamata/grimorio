@@ -323,5 +323,21 @@
   "mind-blank": "Mente en blanco",
   "power-word-stun": "Palabra de poder: aturdir",
   "sunburst": "Explosión solar",
-  "tsunami": "Tsunami"
+  "tsunami": "Tsunami",
+  "astral-projection": "Proyección astral",
+  "foresight": "Presagio",
+  "gate": "Portal",
+  "imprisonment": "Cautiverio",
+  "mass-heal": "Curar en masa",
+  "meteor-swarm": "Tormenta de meteoritos",
+  "power-word-heal": "Palabra de poder: sanar",
+  "power-word-kill": "Palabra de poder: matar",
+  "prismatic-wall": "Muro prismático",
+  "shapechange": "Cambiar de forma",
+  "storm-of-vengeance": "Tormenta de la venganza",
+  "time-stop": "Parar el tiempo",
+  "true-polymorph": "Polimorfar verdadero",
+  "true-resurrection": "Resurrección verdadera",
+  "weird": "Terror abyecto",
+  "wish": "Deseo"
 }

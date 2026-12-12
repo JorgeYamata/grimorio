@@ -347,6 +347,15 @@ const ENTRIES: Record<string, EffectEntry> = {
   tsunami: {
     "2024": { resolution: "save", save: "str", halfOnSave: true, dice: "6d10", damageType: "bludgeoning" },
   },
+  // Nivel 9
+  // Mitad del daño es de fuego y mitad contundente.
+  "meteor-swarm": { both: { resolution: "save", save: "dex", halfOnSave: true, dice: "40d6" } },
+  // Solo si el objetivo tiene más de 100 puntos de golpe; si no, muere.
+  "power-word-kill": { "2024": { resolution: "auto", dice: "12d12", damageType: "psychic" } },
+  weird: {
+    "2014": { resolution: "save", save: "wis", dice: "4d10", damageType: "psychic" },
+    "2024": { resolution: "save", save: "wis", halfOnSave: true, dice: "10d10", damageType: "psychic" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {

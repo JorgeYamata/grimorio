@@ -139,6 +139,8 @@ def build(pdf, db):
         "searing-smite": "V",
         "find-steed": "VS",
         "contagion": "VS",
+        "power-word-heal": "V",
+        "power-word-kill": "V",
     }
     for spell in spells:
         if spell["edition"] == "2024" and spell["key"] in fixes24:

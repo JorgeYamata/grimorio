@@ -119,6 +119,17 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd521:finger-of-death")?.effect).toMatchObject({ dice: "7d8", bonus: 30 });
   });
 
+  it("trae el catálogo SRD completo de las dos ediciones", () => {
+    const count = (edition: "2014" | "2024", level?: number) =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && (level === undefined || spell.level === level)).length;
+    expect(count("2014", 9)).toBe(15);
+    expect(count("2024", 9)).toBe(16);
+    expect(count("2014")).toBe(319);
+    expect(count("2024")).toBe(339);
+    // Ya no queda ningún hechizo escrito a mano: todos tienen el texto oficial.
+    expect(SRD_SPELLS.every((spell) => spell.description.length > 40)).toBe(true);
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");
