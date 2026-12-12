@@ -90,6 +90,15 @@ describe("catálogo SRD generado (texto oficial)", () => {
     expect(find("srd51:confusion")?.description).toContain("\n\n• 2–6. La criatura no se mueve");
   });
 
+  it("trae todos los hechizos de nivel 5 de las dos ediciones", () => {
+    const level5 = (edition: "2014" | "2024") =>
+      SRD_SPELLS.filter((spell) => spell.edition === edition && spell.level === 5);
+    expect(level5("2014")).toHaveLength(37);
+    expect(level5("2024")).toHaveLength(38);
+    const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
+    expect(find("srd521:mass-cure-wounds")?.effect).toMatchObject({ resolution: "heal", dice: "5d8" });
+  });
+
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
     const find = (id: string) => SRD_SPELLS.find((spell) => spell.id === id);
     expect(find("srd51:fire-bolt")?.description).toContain("Arrojas una mota de fuego");

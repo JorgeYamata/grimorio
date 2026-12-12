@@ -225,6 +225,40 @@ const ENTRIES: Record<string, EffectEntry> = {
   "wall-of-fire": {
     both: { resolution: "save", save: "dex", halfOnSave: true, dice: "5d8", damageType: "fire", upcastDice: "1d8" },
   },
+  // Nivel 5
+  // Puño cerrado.
+  "arcane-hand": {
+    "2014": { resolution: "attack", dice: "4d8", damageType: "force", upcastDice: "2d8" },
+    "2024": { resolution: "attack", dice: "5d8", damageType: "force", upcastDice: "2d8" },
+  },
+  cloudkill: {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "5d8", damageType: "poison", upcastDice: "1d8" },
+  },
+  "cone-of-cold": {
+    both: { resolution: "save", save: "con", halfOnSave: true, dice: "8d8", damageType: "cold", upcastDice: "1d8" },
+  },
+  // El tipo de daño depende del elemento elegido.
+  "conjure-elemental": { "2024": { resolution: "save", save: "dex", dice: "8d8", upcastDice: "1d8" } },
+  contagion: { "2024": { resolution: "save", save: "con", dice: "11d8", damageType: "necrotic" } },
+  // Mitad del daño es de fuego y mitad radiante.
+  "flame-strike": {
+    "2014": { resolution: "save", save: "dex", halfOnSave: true, dice: "8d6", upcastDice: "1d6" },
+    "2024": { resolution: "save", save: "dex", halfOnSave: true, dice: "10d6", upcastDice: "2d6" },
+  },
+  "insect-plague": {
+    both: {
+      resolution: "save",
+      save: "con",
+      halfOnSave: true,
+      dice: "4d10",
+      damageType: "piercing",
+      upcastDice: "1d10",
+    },
+  },
+  "mass-cure-wounds": {
+    "2014": { resolution: "heal", dice: "3d8", addModifier: true, upcastDice: "1d8" },
+    "2024": { resolution: "heal", dice: "5d8", addModifier: true, upcastDice: "1d8" },
+  },
 };
 
 export function srdSpellEffect(key: string, edition: Edition): SpellEffect | null {

@@ -1,13 +1,43 @@
 {
-  "_nota": "Arreglos de formato del texto que sale del PDF (tablas que se leen como un solo párrafo). Solo cambia saltos de línea, nunca las palabras. Formato: clave del hechizo → lista de [texto que hay, texto que va].",
+  "_nota": "Arreglos de formato del texto que sale del PDF (tablas que se leen como un solo párrafo o en desorden). Solo separan renglones o reacomodan las celdas de una tabla, sin cambiar el texto oficial. Formato: clave del hechizo → lista de [texto que hay, texto que va].",
   "confusion": [
-    [" d10 Comportamiento 1 La criatura emplea", "\n\n• 1. La criatura emplea"],
-    [" 2–6 La criatura no se mueve", "\n\n• 2–6. La criatura no se mueve"],
-    [" 7–8 La criatura usa", "\n\n• 7–8. La criatura usa"],
-    [" 9–10 La criatura puede", "\n\n• 9–10. La criatura puede"],
+    [
+      " d10 Comportamiento 1 La criatura emplea",
+      "\n\n• 1. La criatura emplea"
+    ],
+    [
+      " 2–6 La criatura no se mueve",
+      "\n\n• 2–6. La criatura no se mueve"
+    ],
+    [
+      " 7–8 La criatura usa",
+      "\n\n• 7–8. La criatura usa"
+    ],
+    [
+      " 9–10 La criatura puede",
+      "\n\n• 9–10. La criatura puede"
+    ],
     [
       " Al final de cada uno de sus turnos, un objetivo afectado",
       "\n\nAl final de cada uno de sus turnos, un objetivo afectado"
+    ]
+  ],
+  "creation": [
+    [
+      " Material Duración Materia vegetal 1 día Piedra o cristal 12 horas Metales preciosos 1 hora Gemas 10 minutos Adamantina o mithral 1 minuto Si se usa",
+      "\n\n• Materia vegetal: 1 día.\n\n• Piedra o cristal: 12 horas.\n\n• Metales preciosos: 1 hora.\n\n• Gemas: 10 minutos.\n\n• Adamantina o mithral: 1 minuto.\n\nSi se usa"
+    ]
+  ],
+  "scrying": [
+    [
+      " Modificador de la tirada de salvación De segundas (has oído hablar del objetivo) Conocimiento +5 De primera mano (has conocido +0 al objetivo) Familiar (conoces bien al objetivo) −5 Modificador de la tirada de salvación Dibujo o retrato −2 Posesión o prenda −4 Parte del cuerpo, mechón de pelo, trozo de uña o similar Conexión −10",
+      "\n\nConocimiento (modificador de la tirada de salvación):\n\n• De segundas (has oído hablar del objetivo): +5.\n\n• De primera mano (has conocido al objetivo): +0.\n\n• Familiar (conoces bien al objetivo): −5.\n\nConexión (modificador de la tirada de salvación):\n\n• Dibujo o retrato: −2.\n\n• Posesión o prenda: −4.\n\n• Parte del cuerpo, mechón de pelo, trozo de uña o similar: −10."
+    ]
+  ],
+  "reincarnate": [
+    [
+      " d100 Raza 01–04 Dracónido 05–12 Elfo de los bosques 13–16 Elfo oscuro 17–25 Elfo, alto 26–34 Enano de las colinas 35–42 Enano de las montañas 43–48 Gnomo de las rocas 49–52 Gnomo de los bosques 53–72 Humano 73–80 Mediano fornido 81–88 Mediano piesligeros 89–92 Semielfo 93–96 Semiorco 97–100 Tiefling La criatura reencarnada",
+      "\n\n• 01–04. Dracónido.\n\n• 05–12. Elfo de los bosques.\n\n• 13–16. Elfo oscuro.\n\n• 17–25. Elfo, alto.\n\n• 26–34. Enano de las colinas.\n\n• 35–42. Enano de las montañas.\n\n• 43–48. Gnomo de las rocas.\n\n• 49–52. Gnomo de los bosques.\n\n• 53–72. Humano.\n\n• 73–80. Mediano fornido.\n\n• 81–88. Mediano piesligeros.\n\n• 89–92. Semielfo.\n\n• 93–96. Semiorco.\n\n• 97–100. Tiefling.\n\nLa criatura reencarnada"
     ]
   ]
 }
