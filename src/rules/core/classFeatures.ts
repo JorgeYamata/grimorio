@@ -5,6 +5,7 @@ import {
   type ResourceDefinition,
   type UsesRule,
 } from "../../content/srd/classFeatures";
+import { findSrdSubclass, type SubclassFeature } from "../../content/srd/subclasses";
 import type { Ability, Character, CharacterClass, Edition } from "../../models/character";
 import { withBonus } from "./attacks";
 
@@ -36,6 +37,9 @@ export interface ClassFeatureGroup {
   subclass: string;
   features: ClassFeature[]; // ya obtenidos, en orden de nivel
   upcoming: ClassFeature[]; // los del siguiente nivel
+  // Si la subclase es la del SRD: sus rasgos con el texto oficial (ya obtenidos y del siguiente nivel).
+  subclassFeatures: SubclassFeature[];
+  subclassUpcoming: SubclassFeature[];
 }
 
 // Rasgos que tiene el personaje por cada clase del catálogo (las clases escritas a mano no tienen datos).
@@ -44,14 +48,23 @@ export function classFeatureGroups(classes: ClassRef[], edition: Edition): Class
     const progression = findProgression(characterClass.classId, edition);
     if (!progression) return [];
     const byLevel = (a: ClassFeature, b: ClassFeature) => a.level - b.level;
+    const srd = findSrdSubclass(characterClass.classId, edition, characterClass.subclass);
+    // Con la subclase del SRD, sus rasgos reales sustituyen a los avisos genéricos de "Rasgo de subclase".
+    const generic = (feature: ClassFeature) => !(srd && feature.subclass);
     return [
       {
         classIndex,
         className: characterClass.name,
         classLevel: characterClass.level,
         subclass: characterClass.subclass,
-        features: progression.features.filter((feature) => feature.level <= characterClass.level).sort(byLevel),
-        upcoming: progression.features.filter((feature) => feature.level === characterClass.level + 1),
+        features: progression.features
+          .filter((feature) => feature.level <= characterClass.level && generic(feature))
+          .sort(byLevel),
+        upcoming: progression.features.filter(
+          (feature) => feature.level === characterClass.level + 1 && generic(feature),
+        ),
+        subclassFeatures: srd?.features.filter((feature) => feature.level <= characterClass.level) ?? [],
+        subclassUpcoming: srd?.features.filter((feature) => feature.level === characterClass.level + 1) ?? [],
       },
     ];
   });

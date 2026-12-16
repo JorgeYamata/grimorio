@@ -1,0 +1,868 @@
+[
+ {
+  "classId": "barbarian",
+  "edition": "2014",
+  "name": "Senda del Berserker",
+  "aliases": [
+   "Berserker"
+  ],
+  "intro": "Para ciertos bárbaros, la furia es el medio para alcanzar el fin: la violencia. La Senda del Berserker se asienta en una rabia sin cortapisas, cubierta de sangre. Al dejarte llevar por la furia del berserker, te embriagarás del caos del combate, sin reparar en tu propia seguridad o bienestar.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Frenesí",
+    "description": "A partir del momento en que escoges esta senda a nivel 3, puedes abandonarte al frenesí cuando te enfurezcas. Si eliges hacer esto, mientras estés enfurecido podrás llevar a cabo un único ataque con arma cuerpo a cuerpo como acción adicional durante cada uno de tus turnos posteriores. Cuando tu furia termine, sufrirás un nivel de cansancio (como se describe en el apéndice MJ-A)."
+   },
+   {
+    "level": 6,
+    "name": "Furia Irracional",
+    "description": "A partir del nivel 6, no puedes ser asustado ni hechizado mientras estés enfurecido. Si estás asustado o hechizado antes de enfurecerte, el efecto se suspenderá mientras dure la furia."
+   },
+   {
+    "level": 10,
+    "name": "Presencia Intimidante",
+    "description": "A partir del nivel 10, puedes usar tu acción para asustar a alguien con tu mera presencia. Cuando lo hagas, elige una criatura que puedas ver a 9 m o menos de ti. Si dicha criatura puede verte u oírte, deberá superar una tirada de salvación de Sabiduría (CD 8 + tu bonificador por competencia + tu modificador por Carisma) o quedará asustada de ti hasta el final de tu siguiente turno. En cada uno de los turnos posteriores, podrás utilizar tu acción para alargar la duración de este efecto sobre la criatura asustada hasta el final de tu siguiente turno. Este efecto termina si la criatura termina su turno fuera de tu línea de visión o a más de 18 m de ti.\n\nSi la criatura supera la tirada de salvación, no podrás volver a usar este rasgo sobre esa criatura hasta que pasen 24 horas."
+   },
+   {
+    "level": 14,
+    "name": "Represalia",
+    "description": "A partir del nivel 14, cuando recibas daño de una criatura que esté a 1,5 m o menos de ti, podrás utilizar tu reacción para hacer un ataque con arma cuerpo a cuerpo contra ella."
+   }
+  ]
+ },
+ {
+  "classId": "bard",
+  "edition": "2014",
+  "name": "Colegio del Conocimiento",
+  "aliases": [
+   "Conocimiento",
+   "Saber"
+  ],
+  "intro": "Los bardos del Colegio del Conocimiento siempre saben algo sobre prácticamente cualquier tema, pues recaban perlas de conocimiento procedentes de fuentes muy diversas: desde tratados intelectuales hasta cuentos de campesinos. Ya sea cantando baladas populares en una taberna o interpretando elaboradas composiciones en una corte real, estos bardos emplean sus dones para fascinar al público. Cuando los aplausos por fin se apagan, los espectadores podrían llegar a plantearse incluso sus creencias más arraigadas: desde la fe en los sacerdotes del templo local hasta su fidelidad al rey.\n\nEstos bardos depositan su lealtad en la búsqueda de la belleza y la verdad, no en monarcas ni en los preceptos de una deidad. Los nobles que recurren a uno de estos bardos como consejero o heraldo saben que este tenderá a comportarse de forma más honesta que diplomática.\n\nLos miembros de este colegio se reúnen en bibliotecas y, a veces, en colegios de verdad, con sus aulas y dormitorios, para compartir con otros sus conocimientos. También se encuentran en festivales o reuniones de Estado, donde pueden sacar a la luz casos de corrupción, desvelar mentiras o reírse de los vanidosos representantes de la autoridad.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Competencias Adicionales",
+    "description": "Cuando te unes al Colegio del Conocimiento a nivel 3, ganas competencia en tres habilidades cualesquiera a tu elección."
+   },
+   {
+    "level": 3,
+    "name": "Palabras Cortantes",
+    "description": "También a nivel 3, aprendes cómo usar tu astucia para distraer, confundir y minar la confianza y las aptitudes de los demás. Cuando una criatura que puedas ver a 18 m o menos de ti realice una tirada de ataque, una prueba de característica o una tirada de daño, podrás emplear tu reacción y gastar uno de tus usos de Inspiración Bárdica para tirar un dado de Inspiración Bárdica y restar el número obtenido al resultado de la tirada de la criatura. Puedes elegir utilizar este rasgo después de que la criatura realice su tirada, pero antes de que inflija el daño o de que el GM indique si la tirada de ataque o la prueba de característica ha tenido éxito. Las criaturas que no puedan oírte o sean inmunes al estado “hechizado” no pueden verse afectadas por este rasgo."
+   },
+   {
+    "level": 6,
+    "name": "Secretos Mágicos adicionales",
+    "description": "A nivel 6, aprendes dos conjuros a tu elección de las listas de cualquier clase. Puedes elegir trucos o conjuros de un nivel que puedas lanzar, tal y como se indica en la tabla “El bardo”. Estos conjuros se consideran, en lo que a ti respecta, conjuros de bardo, pero no cuentan para el total de conjuros de bardo que conoces."
+   },
+   {
+    "level": 14,
+    "name": "Habilidad sin Parangón",
+    "description": "A partir del nivel 14, cuando hagas una prueba de característica, podrás gastar uno de tus usos de Inspiración Bárdica. Tira el dado de Inspiración Bárdica y suma el número obtenido al resultado de la prueba. Puedes elegir hacer esto después de tirar el dado para la prueba, pero antes de que el GM te diga si la superas o no."
+   }
+  ]
+ },
+ {
+  "classId": "cleric",
+  "edition": "2014",
+  "name": "Dominio de la Vida",
+  "aliases": [
+   "Vida"
+  ],
+  "intro": "El dominio de la Vida se centra en la vibrante energía positiva (una de las fuerzas fundamentales del universo) que sustenta a todos los seres vivos. Los dioses de la vida promueven la vitalidad y la salud curando a los enfermos y a los heridos, cuidando de los necesitados y expulsando a las fuerzas de la muerte y a los muertos vivientes. Prácticamente todas las deidades no malvadas están asociadas a este dominio, en especial las de la agricultura (como Chauntea, Arawai y Deméter), las solares (como Lathander, Pelor y Ra), las de la curación y la resistencia (como Ilmater, Mishakal, Apolo y Dian Cecht) y las del hogar y la comunidad (como Hestia, Hathor y Boldrei).",
+  "features": [
+   {
+    "level": 1,
+    "name": "Competencia Adicional",
+    "description": "A nivel 1, cuando escoges este dominio, ganas competencia con armaduras pesadas."
+   },
+   {
+    "level": 1,
+    "name": "Discípulo de la Vida",
+    "description": "Además, también a partir del nivel 1, tus conjuros de curación se vuelven más efectivos. Cuando emplees un conjuro de nivel 1 o superior para hacer recuperar puntos de golpe a una criatura, esta recuperará una cantidad adicional de puntos de golpe igual a 2 + el nivel del conjuro."
+   },
+   {
+    "level": 1,
+    "name": "Conjuros de dominio de la Vida",
+    "description": "• Nivel 1: bendición, curar heridas.\n\n• Nivel 3: arma espiritual, restablecimiento menor.\n\n• Nivel 5: revivir, señal de esperanza.\n\n• Nivel 7: guarda contra la muerte, guardián de la fe.\n\n• Nivel 9: alzar a los muertos, curar heridas en masa."
+   },
+   {
+    "level": 2,
+    "name": "Canalizar Divinidad: Preservar Vida",
+    "description": "A partir del nivel 2, eres capaz de utilizar tu rasgo Canalizar Divinidad para curar a los heridos graves.\n\nComo acción, puedes mostrar tu símbolo sagrado y generar una energía curativa capaz de recuperar una cantidad de puntos de golpe igual a cinco veces tu nivel de clérigo. Elige a cualquier cantidad de criaturas a 9 m o menos de ti y divide estos puntos de golpe entre ellas. Este rasgo no puede hacer que una criatura pase a tener más de la mitad de sus puntos de golpe máximos y no podrás utilizarlo sobre muertos vivientes o autómatas."
+   },
+   {
+    "level": 6,
+    "name": "Sanador Bendito",
+    "description": "A partir del nivel 6, los conjuros de curación que lances sobre otros también te sanan a ti. Cuando lances un conjuro de nivel 1 o superior para hacer recuperar puntos de golpe a otra criatura, recuperarás una cantidad de puntos de golpe igual a 2 + el nivel del conjuro."
+   },
+   {
+    "level": 8,
+    "name": "Golpe Divino",
+    "description": "A nivel 8, obtienes la capacidad de insuflar energía divina a los golpes de tu arma. Una vez en cada uno de tus turnos, cuando impactes a una criatura con un ataque con arma, podrás hacer que el ataque inflija 1d8 de daño radiante adicional al objetivo. Cuando alcanzas el nivel 14, el daño adicional aumenta a 2d8."
+   },
+   {
+    "level": 17,
+    "name": "Sanación Suprema",
+    "description": "A partir del nivel 17, en vez de tirar uno o más dados para hacer recuperar puntos de golpe con un conjuro, utilizarás el número más alto de cada dado. Por ejemplo, en lugar de hacer recuperar 2d6 puntos de golpe a una criatura, le haces recuperar 12."
+   }
+  ]
+ },
+ {
+  "classId": "druid",
+  "edition": "2014",
+  "name": "Círculo de la Tierra",
+  "aliases": [
+   "Tierra"
+  ],
+  "intro": "El Círculo de la Tierra está compuesto de místicos y eruditos que custodian los ritos y conocimientos antiguos mediante una rica tradición oral. Estos druidas se reúnen en torno a círculos sagrados de árboles o menhires para susurrar secretos primordiales en lengua druídica. Los miembros más sabios del círculo son los sumos sacerdotes de las comunidades que conservan la Antigua Fe y sirven como consejeros de los gobernantes de estos pueblos. Como miembro de este círculo, tu magia se ve influida por la tierra en la que te iniciaste en los misteriosos ritos del círculo.",
+  "features": [
+   {
+    "level": 2,
+    "name": "Truco Adicional",
+    "description": "Cuando escoges este círculo a nivel 2, aprendes un truco de druida adicional a tu elección."
+   },
+   {
+    "level": 2,
+    "name": "Recuperación Natural",
+    "description": "A partir del nivel 2, eres capaz de recuperar parte de tu energía mágica si te sientas a meditar y comulgar con la naturaleza. Durante un descanso corto, puedes elegir espacios de conjuro gastados y recuperarlos. La suma de niveles de estos espacios de conjuro debe ser igual o inferior a la mitad de tu nivel de druida (redondeando hacia arriba) y ninguno de los espacios puede ser de nivel 6 o más. No podrás volver a utilizar este rasgo hasta que finalices un descanso largo.\n\nPor ejemplo, cuando seas un druida de nivel 4, podrás recuperar hasta dos niveles en espacios de conjuro: un espacio de nivel 2 o dos de nivel 1."
+   },
+   {
+    "level": 3,
+    "name": "Conjuros de círculo",
+    "description": "Tu conexión mística con la tierra te proporciona la habilidad para lanzar ciertos conjuros. Cuando alcanzas los niveles 3, 5, 7 y 9, accedes a los conjuros de círculo conectados al terreno en el que te convertiste en druida. Escoge un tipo de terreno (ártico, bosque, costa, desierto, montaña, pantano o pradera) y consulta la lista de conjuros asociados.\n\nUna vez que accedes a ellos, estos conjuros siempre se considerarán preparados y no contarán para el total de conjuros que puedes preparar cada día. Aunque recibas un conjuro que no aparezca en la lista de conjuros de druida, para ti sí que se considerará un conjuro de druida.\n\n• Ártico. Nivel 3: crecimiento espinoso, inmovilizar persona; nivel 5: ralentizar, tormenta de aguanieve; nivel 7: libertad de movimiento, tormenta de hielo; nivel 9: comunión con la naturaleza, cono de frío.\n\n• Bosque. Nivel 3: piel robliza, trepar cual arácnido; nivel 5: crecimiento vegetal, llamar al relámpago; nivel 7: adivinación, libertad de movimiento; nivel 9: comunión con la naturaleza, paso arbóreo.\n\n• Costa. Nivel 3: imagen múltiple, paso brumoso; nivel 5: caminar sobre el agua, respirar bajo el agua; nivel 7: controlar agua, libertad de movimiento; nivel 9: conjurar elemental, escudriñar.\n\n• Desierto. Nivel 3: contorno borroso, silencio; nivel 5: crear comida y agua, protección contra energía; nivel 7: marchitar, terreno alucinatorio; nivel 9: muro de piedra, plaga de insectos.\n\n• Montaña. Nivel 3: crecimiento espinoso, trepar cual arácnido; nivel 5: fundirse con la piedra, relámpago; nivel 7: moldear la piedra, piel pétrea; nivel 9: muro de piedra, pasamuros.\n\n• Pantano. Nivel 3: flecha ácida, oscuridad; nivel 5: caminar sobre el agua, nube apestosa; nivel 7: libertad de movimiento, localizar criatura; nivel 9: escudriñar, plaga de insectos.\n\n• Pradera. Nivel 3: invisibilidad, pasar sin rastro; nivel 5: acelerar, luz del día; nivel 7: adivinación, libertad de movimiento; nivel 9: ensueño, plaga de insectos."
+   },
+   {
+    "level": 6,
+    "name": "Paso de la Tierra",
+    "description": "A partir del nivel 6, moverte a través de terreno difícil no mágico no te cuesta movimiento adicional. También puedes pasar a través de plantas no mágicas sin que estas reduzcan tu velocidad y, aunque dichas plantas posean espinas, pinchos o peligros similares, no te causarán daño.\n\nAdemás, tienes ventaja en las tiradas de salvación contra plantas que han sido creadas o manipuladas mágicamente con el fin de obstaculizar el movimiento, como las producidas por el conjuro enmarañar."
+   },
+   {
+    "level": 10,
+    "name": "Protección de la Naturaleza",
+    "description": "A partir del nivel 10, no puedes ser asustado ni hechizado por elementales o feéricos y eres inmune al veneno y las enfermedades."
+   },
+   {
+    "level": 14,
+    "name": "Santuario de la Naturaleza",
+    "description": "Cuando alcanzas el nivel 14, las criaturas del mundo natural sienten tu conexión con la naturaleza y se muestran reticentes a atacarte. Cuando una bestia o criatura de tipo “planta” te ataque, deberá hacer una tirada de salvación de Sabiduría contra tu CD de salvación de conjuros de druida. Si la falla, la criatura debe elegir un nuevo objetivo o el ataque errará automáticamente. Si la supera, será inmune a este efecto durante 24 horas.\n\nLa criatura es consciente de este efecto antes de decidir si atacarte."
+   }
+  ]
+ },
+ {
+  "classId": "fighter",
+  "edition": "2014",
+  "name": "Campeón",
+  "aliases": [],
+  "intro": "El Campeón arquetípico se centra en desarrollar su poderío físico en bruto hasta alcanzar una perfección letal. Aquellos que deciden emular este arquetipo combinan un riguroso entrenamiento con un estado físico excelente para asestar golpes devastadores.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Crítico Mejorado",
+    "description": "A partir del momento en el que eliges este arquetipo a nivel 3, tus ataques con arma causarán críticos con un resultado de 19 o 20 en la tirada."
+   },
+   {
+    "level": 7,
+    "name": "Atleta Sobresaliente",
+    "description": "A partir del nivel 7, puedes sumar la mitad de tu bonificador por competencia (redondeado hacia arriba) a cualquier prueba de Fuerza, Destreza o Constitución que hagas que no se beneficie ya de tu bonificador por competencia.\n\nAdemás, cuando hagas un salto de longitud con carrerilla, podrás aumentar la distancia que saltas en tantos metros como tu modificador por Fuerza multiplicado por 0,3."
+   },
+   {
+    "level": 10,
+    "name": "Estilo de Combate Adicional",
+    "description": "A nivel 10, puedes escoger una segunda opción del rasgo Estilo de Combate."
+   },
+   {
+    "level": 15,
+    "name": "Crítico Superior",
+    "description": "A partir del nivel 15, tus ataques con armas causarán críticos con un resultado de 18 a 20 en la tirada."
+   },
+   {
+    "level": 18,
+    "name": "Superviviente",
+    "description": "A nivel 18, alcanzas la cumbre de la resistencia en batalla. Al comienzo de cada uno de tus turnos, recuperas una cantidad de puntos de golpe igual a 5 + tu modificador por Constitución si no te quedan más de la mitad de tus puntos de golpe. No recibes este beneficio si tienes 0 puntos de golpe."
+   }
+  ]
+ },
+ {
+  "classId": "monk",
+  "edition": "2014",
+  "name": "Camino de la Mano Abierta",
+  "aliases": [
+   "Camino de la Mano Abierta",
+   "Guerrero de la Mano Abierta",
+   "Mano Abierta"
+  ],
+  "intro": "Los monjes del Camino de la Mano Abierta son los maestros definitivos de las artes marciales, ya sea con o sin armas. Aprenden técnicas que les permiten empujar y derribar a sus oponentes, manipular el ki para curar sus propios cuerpos y practicar un tipo de meditación avanzada que les protege de toda agresión.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Técnica de la Mano Abierta",
+    "description": "A partir del momento en que escoges esta tradición a nivel 3, puedes manipular el ki de tus enemigos cuando emplees el tuyo. Siempre que impactes a una criatura con uno de los ataques que te proporciona Ráfaga de Golpes, puedes imponerle uno de los siguientes efectos:\n\n• Debe superar una tirada de salvación de Destreza o será derribada.\n\n• Debe hacer una tirada de salvación de Fuerza. Si la falla, puedes empujarla hasta 4,5 m en dirección contraria a ti.\n\n• No puede llevar a cabo reacciones hasta el final de tu siguiente turno."
+   },
+   {
+    "level": 6,
+    "name": "Plenitud de Cuerpo",
+    "description": "A nivel 6, obtienes la capacidad de sanar tu propio cuerpo. Como acción, puedes recuperar tantos puntos de golpe como tres veces tu nivel de monje. Deberás terminar un descanso largo para poder emplear este rasgo de nuevo."
+   },
+   {
+    "level": 11,
+    "name": "Tranquilidad",
+    "description": "A partir del nivel 11, puedes iniciar una meditación especial que te rodea de un aura de paz. Al terminar un descanso largo, obtienes el efecto de un conjuro santuario que dura hasta el comienzo de tu siguiente descanso largo (el conjuro puede terminar antes de tiempo como de costumbre). La CD de la tirada de salvación del conjuro es de 8 + tu modificador por Sabiduría + tu bonificador por competencia."
+   },
+   {
+    "level": 17,
+    "name": "Palma Estremecedora",
+    "description": "A nivel 17, consigues la capacidad de transmitir vibraciones letales al cuerpo de un oponente. Cuando impactas a una criatura con un ataque sin armas, puedes gastar 3 puntos de ki para iniciar estas vibraciones imperceptibles, que durarán tantos días como tu nivel de monje. Las vibraciones son inofensivas, salvo si usas tu acción para hacer que terminen. Para hacerlo, tu objetivo debe estar en el mismo plano de existencia que tú. Cuando lleves a cabo esta acción, la criatura deberá hacer una tirada de salvación de Constitución. Si la falla, sus puntos de golpe se reducirán a 0. Si la supera, sufrirá 10d10 de daño necrótico.\n\nSolo puedes tener a una criatura bajo el efecto de este rasgo al mismo tiempo. Puedes elegir finalizar las vibraciones de forma inocua sin necesidad de usar ninguna acción."
+   }
+  ]
+ },
+ {
+  "classId": "paladin",
+  "edition": "2014",
+  "name": "Juramento de Entrega",
+  "aliases": [
+   "Juramento de Devoción",
+   "Devoción",
+   "Entrega"
+  ],
+  "intro": "El Juramento de Entrega vincula al paladín con tres ideales sublimes: la justicia, la virtud y el orden. Estos paladines, también llamados adalides, caballeros blancos o guerreros sagrados, encarnan el ideal del caballero de brillante armadura, que actúa con honor y persigue la justicia y el bien mayor. Se exigen a sí mismos los más altos estándares de conducta y algunos de ellos, para bien o para mal, esperan lo mismo del resto del mundo. Muchos de los que pronuncian este juramento veneran a dioses de la ley y la bondad, y emplean los mandamientos de estas deidades como vara de medir de su propia entrega. Conciben a los ángeles (los siervos perfectos del bien) como el ideal al que aspirar e incorporan imágenes de alas angelicales en sus yelmos o blasones.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Principios de la Entrega",
+    "description": "Aunque las palabras y escrituras exactas del Juramento de Entrega varían, los paladines de este juramento comparten los siguientes principios:\n\nHonestidad. No mientas ni engañes. Que tus palabras sean siempre promesas.\n\nValor. Nunca temas actuar, aunque los sabios son cautelosos.\n\nCompasión. Ayuda a los demás, protege a los débiles y castiga a los que amenazan a otros. Muestra compasión a tus enemigos, pero con sabiduría.\n\nHonor. Trata a los demás con justicia y deja que tus actos honorables sean un ejemplo para ellos. Haz todo el bien que esté en tu mano y causa el menor daño posible.\n\nDeber. Sé responsable de tus actos y sus consecuencias, protege a aquellos a tu cargo y obedece a quienes ejercen una autoridad justa sobre ti."
+   },
+   {
+    "level": 3,
+    "name": "Conjuros de juramento",
+    "description": "Obtienes conjuros de juramento en los niveles de paladín indicados.\n\n• Nivel 3: protección contra el bien y el mal, santuario.\n\n• Nivel 5: restablecimiento menor, zona de la verdad.\n\n• Nivel 9: disipar magia, señal de esperanza.\n\n• Nivel 13: guardián de la fe, libertad de movimiento.\n\n• Nivel 17: comunión, golpe flamígero."
+   },
+   {
+    "level": 3,
+    "name": "Canalizar Divinidad",
+    "description": "Cuando prestas este juramento a nivel 3, obtienes las siguientes dos opciones de Canalizar Divinidad.\n\nArma Sagrada. Como acción, puedes usar Canalizar Divinidad para imbuir de energía positiva un arma que sostengas. Durante 1 minuto, sumarás tu modificador por Carisma a las tiradas de ataque hechas con esa arma (mínimo de +1). El arma también emite luz brillante en un radio de 6 m y luz tenue 6 m más allá. Si el arma no es mágica, pasará a serlo hasta que acabe el efecto.\n\nPuedes poner fin a este efecto durante tu turno como parte de cualquier otra acción. El efecto termina si ya no sostienes o llevas contigo el arma o si caes inconsciente.\n\nExpulsar lo Impío. Como acción, puedes usar Canalizar Divinidad para mostrar tu símbolo sagrado y rezar una plegaria que condene a los infernales y a los muertos vivientes. Cada infernal o muerto viviente que pueda verte u oírte a 9 m o menos de ti deberá realizar una tirada de salvación de Sabiduría. Si la criatura falla su tirada de salvación, será expulsada durante 1 minuto o hasta recibir daño.\n\nUna criatura expulsada deberá dedicar sus turnos a tratar de alejarse de ti todo lo que pueda y no podrá acercarse voluntariamente a ningún espacio que se encuentre a 9 m o menos de ti. Tampoco podrá llevar a cabo reacciones. Tan solo podrá realizar la acción de correr o intentar escapar de un efecto que le impida moverse. Si no tiene adónde ir, la criatura podrá usar la acción de esquivar."
+   },
+   {
+    "level": 7,
+    "name": "Aura de Entrega",
+    "description": "A partir del nivel 7, ni tú ni las criaturas amistosas a 3 m o menos de ti podréis ser hechizadas mientras permanezcas consciente.\n\nA nivel 18, el alcance del aura aumenta a 9 m."
+   },
+   {
+    "level": 15,
+    "name": "Pureza de Espíritu",
+    "description": "A partir de nivel 15, estás siempre bajo los efectos de un conjuro protección contra el bien y el mal."
+   },
+   {
+    "level": 20,
+    "name": "Halo Sagrado",
+    "description": "A nivel 20, puedes emanar un aura de luz solar como acción. Durante 1 minuto, emites luz brillante en un radio de 9 m y luz tenue 9 m más allá.\n\nCuando una criatura enemiga empiece su turno en la zona de luz brillante, sufrirá 10 de daño radiante.\n\nAdemás, mientras dure este efecto, tendrás ventaja en las tiradas de salvación hechas contra conjuros lanzados por infernales o muertos vivientes.\n\nCuando uses este rasgo, no podrás volver a hacerlo hasta que finalices un descanso largo."
+   }
+  ]
+ },
+ {
+  "classId": "ranger",
+  "edition": "2014",
+  "name": "Cazador",
+  "aliases": [],
+  "intro": "Emular el arquetipo del Cazador implica aceptar tu papel como baluarte que protege la civilización de los terrores de la naturaleza salvaje. Al caminar por la senda del Cazador, aprendes técnicas especializadas para enfrentarte a los desafíos con los que te encuentras: desde incursores ogros hasta hordas de orcos o incluso gigantes descomunales y espantosos dragones.",
+  "features": [
+   {
+    "level": 3,
+    "name": "El Cazador y la Presa",
+    "description": "A nivel 3, obtienes uno de los siguientes rasgos, a tu elección.\n\nAsesino de Gigantes. Cuando una criatura Grande o de mayor tamaño que esté a 1,5 m o menos de ti te ataque (tanto si impacta como si falla), podrás usar tu reacción para atacarla inmediatamente después de su ataque, siempre y cuando puedas ver a la criatura.\n\nAzote de Colosos. Tu tenacidad puede agotar incluso a los enemigos más poderosos. Cuando impactes a una criatura con un ataque con arma, la criatura sufrirá 1d8 de daño adicional si no tiene sus puntos de golpe máximos. Solo puedes infligir este daño adicional una vez por turno.\n\nDestructor de Hordas. Una vez en cada uno de tus turnos, cuando hagas un ataque con arma, podrás realizar otro ataque con la misma arma contra otra criatura distinta que esté a 1,5 m o menos de ella y esté dentro del alcance de tu arma."
+   },
+   {
+    "level": 7,
+    "name": "Tácticas Defensivas",
+    "description": "A nivel 7, obtienes uno de los siguientes rasgos, a tu elección.\n\nDefensa contra Ataques Múltiples. Cuando una criatura te impacte con un ataque, obtendrás un bonificador de +4 a tu CA contra todos los ataques posteriores de dicha criatura hasta el final del turno.\n\nEscapar de la Horda. Los ataques de oportunidad realizados contra ti tienen desventaja.\n\nVoluntad de Acero. Tienes ventaja en las tiradas de salvación para evitar que te asusten."
+   },
+   {
+    "level": 11,
+    "name": "Ataque Múltiple",
+    "description": "A nivel 11, obtienes uno de los siguientes rasgos, a tu elección.\n\nAndanada. Puedes usar tu acción para hacer un ataque a distancia contra cualquier cantidad de criaturas que estén a 3 m o menos de un punto que puedas ver al alcance de tu arma. Debes de tener munición suficiente para todos los objetivos y realizas una tirada de ataque por separado para cada objetivo.\n\nAtaque Huracanado. Puedes usar tu acción para hacer un ataque cuerpo a cuerpo contra cualquier cantidad de criaturas que estén a 1,5 m o menos de ti, con una tirada de ataque por separado para cada objetivo."
+   },
+   {
+    "level": 15,
+    "name": "Defensa de Cazador Experto",
+    "description": "A nivel 15, obtienes uno de los siguientes rasgos, a tu elección.\n\nAguantar la Marea. Cuando una criatura hostil falle un ataque cuerpo a cuerpo contra ti, puedes utilizar tu reacción para obligar a la criatura a repetir su ataque, pero contra otra criatura de tu elección que no sea ella misma.\n\nEsquiva Asombrosa. Cuando un atacante que puedas ver te impacte con un ataque, puedes usar tu reacción para reducir a la mitad el daño que te causa dicho ataque.\n\nEvasión. Cuando sufras un efecto que te permita hacer una tirada de salvación de Destreza para sufrir solo la mitad de daño (como el aliento abrasador de un dragón rojo o un conjuro relámpago), no recibes daño alguno si la superas y solo sufres la mitad si la fallas."
+   }
+  ]
+ },
+ {
+  "classId": "rogue",
+  "edition": "2014",
+  "name": "Ladrón",
+  "aliases": [],
+  "intro": "Has decidido perfeccionar tus habilidades en el arte del latrocinio. Los rateros, bandidos, carteristas y otros criminales tienden a seguir este arquetipo, pero también lo hacen aquellos pícaros que prefieren verse a sí mismos como buscadores de tesoros profesionales, exploradores, indagadores o investigadores. Además de mejorar tu agilidad y sigilo, también aprendes habilidades útiles para explorar ruinas antiguas, a leer idiomas con los que no estás familiarizado y a usar objetos mágicos que normalmente no podrías emplear.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Manos Rápidas",
+    "description": "A partir del nivel 3, puedes utilizar la acción adicional que te da Acción Astuta para hacer una prueba de Destreza (Juego de Manos), emplear tus herramientas de ladrón para intentar desarmar una trampa o forzar una cerradura, o realizar la acción de usar un objeto."
+   },
+   {
+    "level": 3,
+    "name": "Balconero",
+    "description": "Cuando escoges este arquetipo a nivel 3, obtienes la capacidad de trepar más rápido de lo normal, por lo que trepar ya no te cuesta movimiento adicional.\n\nAdemás, cuando saltes con carrerilla, podrás aumentar la distancia que saltas en tantos metros como tu modificador por Destreza multiplicado por 0,3."
+   },
+   {
+    "level": 9,
+    "name": "Sigilo Supremo",
+    "description": "A partir del nivel 9, si no te mueves más de la mitad de tu velocidad, tendrás ventaja en las pruebas de Destreza (Sigilo) hechas durante el mismo turno."
+   },
+   {
+    "level": 13,
+    "name": "Usar Objetos Mágicos",
+    "description": "A nivel 13, has aprendido lo suficiente sobre el funcionamiento de la magia como para apañártelas al usar incluso objetos que no están hechos para alguien como tú. Pasas por alto todas las restricciones de clase, raza y nivel a la hora de emplear objetos mágicos."
+   },
+   {
+    "level": 17,
+    "name": "Reflejos de Ladrón",
+    "description": "Cuando alcances el nivel 17, te habrás vuelto un experto en preparar emboscadas y escapar rápidamente del peligro. Puedes actuar dos turnos durante el primer asalto de cualquier combate. Llevarás a cabo tu primer turno según tu iniciativa normal y el segundo en tu iniciativa menos 10. No puedes usar este rasgo si estás sorprendido."
+   }
+  ]
+ },
+ {
+  "classId": "sorcerer",
+  "edition": "2014",
+  "name": "Linaje Dracónico",
+  "aliases": [
+   "Linaje dracónico",
+   "Hechicería dracónica",
+   "Dracónico"
+  ],
+  "intro": "Tu poder innato proviene de la magia dracónica, que se mezcló con tu sangre o con la de tus antepasados. La mayor parte de los hechiceros que poseen este origen pueden trazar su ascendencia hasta un poderoso hechicero de tiempos ancestrales que cerró un trato con un dragón o incluso era el hijo de uno de estos seres. Algunos de estos linajes están bien asentados en el mundo, pero la mayoría son desconocidos. Cualquier hechicero podría ser el primero de una nueva estirpe, como resultado de un pacto o cualquier otra circunstancia excepcional.",
+  "features": [
+   {
+    "level": 1,
+    "name": "Ancestro Dragón",
+    "description": "A nivel 1, eliges un tipo de dragón como tu antepasado. El tipo de daño del dragón escogido será el que usen los rasgos que obtendrás más adelante.\n\n• Dragón y tipo de daño. Azul: relámpago. Blanco: frío. Bronce: relámpago. Cobre: ácido. Negro: ácido. Oro: fuego. Oropel: fuego. Plata: frío. Rojo: fuego. Verde: veneno.\n\nPuedes hablar, leer y escribir en dracónico. Además, cuando hagas una prueba de Carisma para relacionarte con dragones, duplicas tu bonificador por competencia si es aplicable a la prueba."
+   },
+   {
+    "level": 1,
+    "name": "Resistencia Dracónica",
+    "description": "Al recorrer tu cuerpo, la magia provoca que afloren ciertos atributos físicos de tus ancestros dragones. A nivel 1, tus puntos de golpe máximos aumentan en 1 y volverán a hacerlo cada vez que subas un nivel en esta clase.\n\nAdemás, algunas partes de tu piel se cubrirán de un fino lustre de aspecto similar al de las escamas de un dragón. Mientras no lleves armadura, tu CA será de 13 + tu modificador por Destreza."
+   },
+   {
+    "level": 6,
+    "name": "Afinidad Elemental",
+    "description": "A partir del nivel 6, cuando lanzas un conjuro que inflige daño del tipo asociado con tu linaje dracónico, puedes sumar tu modificador por Carisma a una de las tiradas de daño de ese conjuro. Asimismo, puedes gastar 1 punto de hechicería para obtener resistencia a ese tipo de daño durante 1 hora."
+   },
+   {
+    "level": 14,
+    "name": "Alas de Dragón",
+    "description": "A nivel 14, desarrollas la capacidad de hacer que te broten alas de dragón en la espalda, de tal forma que obtienes una velocidad volando igual a tu velocidad actual. Puedes crear estas alas como acción adicional durante tu turno. Permanecerán hasta que decidas retirarlas como acción adicional durante tu turno.\n\nNo puedes crear las alas mientras lleves armadura, salvo que esta se haya adaptado para acomodarlas, y las prendas que no estén diseñadas adrede para que dejen espacio a las alas podrían destruirse cuando las despliegues."
+   },
+   {
+    "level": 18,
+    "name": "Presencia Dracónica",
+    "description": "A partir del nivel 18, puedes canalizar la presencia terrorífica de tu antepasado dragón, de tal forma que los que te rodeen se queden fascinados o aterrorizados. Como acción, puedes gastar 5 puntos de hechicería para recurrir a este poder y crear un aura de asombro o terror (tú eliges) con un radio de 18 m. Durante 1 minuto o hasta que pierdas la concentración (como si te concentraras en un conjuro), todas las criaturas hostiles que empiecen su turno en el interior del aura deberán superar una tirada de salvación de Sabiduría o quedarán hechizadas (si eliges asombro) o asustadas (si eliges terror) hasta que el aura termine. Las criaturas que superen esta tirada de salvación serán inmunes a tu aura durante 24 horas."
+   }
+  ]
+ },
+ {
+  "classId": "warlock",
+  "edition": "2014",
+  "name": "El Infernal",
+  "aliases": [
+   "El Infernal",
+   "Patrón Infernal",
+   "Infernal",
+   "El Demonio"
+  ],
+  "intro": "Has cerrado un trato con un infernal de los Planos Inferiores: un ser de fines malvados, a los que incluso tú mismo podrías oponerte. Este tipo de seres desean la corrupción y la destrucción de todas las cosas, lo que, en última instancia, también te incluye. Entre los infernales lo bastante poderosos como para forjar un pacto se encuentran señores demoníacos como Demogorgon, Orcus, Fraz’Urb-luu o Bafomet; archidiablos como Asmodeo, Dispater, Mefistófeles o Belial; diablos de la sima y balors especialmente poderosos, y ultroloths u otros señores de los yugoloths.",
+  "features": [
+   {
+    "level": 1,
+    "name": "Lista de conjuros ampliada",
+    "description": "El Infernal te permite elegir de entre una lista de conjuros ampliada cada vez que aprendes un conjuro de brujo. Los siguientes conjuros se añaden a la lista de conjuros de brujo para ti.\n\n• Conjuros de nivel 1: manos ardientes, orden imperiosa.\n\n• Conjuros de nivel 2: rayo abrasador, sordera/ceguera.\n\n• Conjuros de nivel 3: bola de fuego, nube apestosa.\n\n• Conjuros de nivel 4: escudo de fuego, muro de fuego.\n\n• Conjuros de nivel 5: consagrar, golpe flamígero."
+   },
+   {
+    "level": 1,
+    "name": "Bendición del Oscuro",
+    "description": "A partir del nivel 1, cuando reduces los puntos de golpe de una criatura hostil a 0, obtienes una cantidad de puntos de golpe temporales igual a tu modificador por Carisma + tu nivel de brujo (mínimo de 1)."
+   },
+   {
+    "level": 6,
+    "name": "La Suerte del Oscuro",
+    "description": "A partir del nivel 6, puedes invocar a tu patrón para alterar el destino a tu favor. Cuando hagas una prueba de característica o una tirada de salvación, puedes utilizar este rasgo para sumar 1d10 a tu tirada. Puedes hacerlo después de ver el resultado de la tirada, pero antes de que ocurran sus efectos.\n\nCuando uses este rasgo, no podrás volver a hacerlo hasta que finalices un descanso corto o largo."
+   },
+   {
+    "level": 10,
+    "name": "Resistencia Infernal",
+    "description": "A partir del nivel 10, puedes elegir un tipo de daño cada vez que finalices un descanso corto o largo. Obtienes resistencia a ese tipo de daño hasta que vuelvas a usar este rasgo para escoger uno distinto. El daño que provenga de armas mágicas o de plata no se ve afectado por esta resistencia."
+   },
+   {
+    "level": 14,
+    "name": "Arrastrar por el Infierno",
+    "description": "A partir del nivel 14, cuando impactas a una criatura con un ataque, puedes utilizar este rasgo para teletransportar instantáneamente al objetivo a los Planos Inferiores. La criatura desaparece y se precipita por un paisaje de pesadilla.\n\nAl final de tu siguiente turno, el objetivo vuelve al espacio que ocupaba anteriormente o al espacio sin ocupar más cercano. Si la criatura no es un infernal, sufrirá 10d10 de daño psíquico, debido al profundo impacto que le ha producido la terrorífica experiencia.\n\nCuando uses este rasgo, no podrás volver a hacerlo hasta que finalices un descanso largo."
+   }
+  ]
+ },
+ {
+  "classId": "wizard",
+  "edition": "2014",
+  "name": "Escuela de Evocación",
+  "aliases": [
+   "Escuela de Evocación",
+   "Evocador",
+   "Evocación"
+  ],
+  "intro": "Haces hincapié en el estudio de la magia capaz de crear poderosos efectos elementales, como un frío penetrante, llamas abrasadoras, ácidos corrosivos, truenos reverberantes o violentos relámpagos. Algunos evocadores encuentran empleo en las fuerzas armadas, concretamente en los regimientos de artillería para destrozar al enemigo desde lejos. Otros emplean sus espectaculares poderes para proteger a los débiles, y los hay que incluso buscan su propio beneficio y viven como bandidos, aventureros o aspirantes a tirano.",
+  "features": [
+   {
+    "level": 2,
+    "name": "Experto en Evocación",
+    "description": "A partir del momento en el que eliges esta escuela a nivel 2, el tiempo y el dinero necesarios para copiar un conjuro de evocación en tu libro de conjuros se reducen a la mitad."
+   },
+   {
+    "level": 2,
+    "name": "Esculpir Conjuros",
+    "description": "A partir del nivel 2, puedes crear espacios de relativa seguridad en el interior de los efectos generados por tus conjuros de evocación. Cuando lances un conjuro de evocación que afecte a otras criaturas que puedas ver, puedes elegir una cantidad de ellas igual a 1 + el nivel del conjuro. Las criaturas elegidas tienen éxito automáticamente en sus tiradas de salvación contra el conjuro y no reciben daño alguno si normalmente recibirían la mitad de daño del mismo al superar una tirada de salvación."
+   },
+   {
+    "level": 6,
+    "name": "Truco Potente",
+    "description": "A partir del nivel 6, tus trucos que causen daño pueden afectar incluso a las criaturas que hayan evitado la peor parte del efecto. Cuando una criatura supere una tirada de salvación contra uno de tus trucos, aun así recibirá la mitad del daño del truco (si es que causa alguno), pero no sufrirá ningún otro de sus efectos."
+   },
+   {
+    "level": 10,
+    "name": "Evocación Potenciada",
+    "description": "A partir del nivel 10, puedes sumar tu modificador por Inteligencia a una de las tiradas de daño de cualquier conjuro de evocación de mago que lances."
+   },
+   {
+    "level": 14,
+    "name": "Sobrecanalizar",
+    "description": "A partir del nivel 14, puedes aumentar el poder de tus conjuros más sencillos. Cuando lanzas un conjuro de mago de niveles entre 1 y 5 que causa daño, puedes infligir el daño máximo posible.\n\nLa primera vez que hagas esto no sufrirás ningún efecto negativo, pero si usas este rasgo de nuevo sin haber finalizado un descanso largo antes, recibirás 2d12 de daño necrótico por cada nivel del conjuro inmediatamente después de lanzarlo. Cada vez que vuelvas a utilizar este rasgo sin haber terminado un descanso largo, el daño necrótico por cada nivel del conjuro aumentará en 1d12. Este daño ignora cualquier resistencia e inmunidad."
+   }
+  ]
+ },
+ {
+  "classId": "barbarian",
+  "edition": "2024",
+  "name": "Senda del Berserker",
+  "aliases": [
+   "Berserker"
+  ],
+  "intro": "Los bárbaros que siguen la Senda del Berserker dirigen su Furia sobre todo hacia la violencia. Su senda es de furia desatada, y disfrutan del caos de la batalla mientras dejan que su Furia se apodere de ellos y los fortalezca.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Frenesí",
+    "description": "Si usas Ataque temerario mientras tu Furia está activa, causas daño adicional al primer objetivo al que impactes en tu turno con un ataque basado en la Fuerza. Para determinar el daño adicional, tira un número de d6 igual a tu bonificador de daño de Furia y súmalos. El daño es del mismo tipo que el del arma o el ataque sin armas usado para el ataque."
+   },
+   {
+    "level": 6,
+    "name": "Furia irracional",
+    "description": "Tienes inmunidad a los estados hechizado y asustado mientras tu Furia está activa. Si estás hechizado o asustado cuando entras en Furia, ese estado termina para ti."
+   },
+   {
+    "level": 10,
+    "name": "Represalia",
+    "description": "Cuando recibes daño de una criatura que está a 1,5 m o menos de ti, puedes realizar una reacción para hacer un ataque cuerpo a cuerpo contra esa criatura, con un arma o con un ataque sin armas."
+   },
+   {
+    "level": 14,
+    "name": "Presencia intimidante",
+    "description": "Como acción adicional, puedes infundir terror en los demás con tu presencia amenazadora y tu poder primigenio.\n\nCuando lo haces, cada criatura de tu elección que esté en una emanación de 9 m que sale de ti debe hacer una tirada de salvación de Sabiduría (CD 8 más tu modificador por Fuerza y tu bonificador por competencia). Si la falla, la criatura tiene el estado asustado durante 1 minuto. Al final de cada uno de los turnos de la criatura asustada, esta repite la salvación y, si la supera, el efecto termina para ella.\n\nUna vez que usas este rasgo, no puedes volver a usarlo hasta que termines un descanso largo, a menos que gastes un uso de tu Furia (no requiere ninguna acción) para recuperar su uso."
+   }
+  ]
+ },
+ {
+  "classId": "bard",
+  "edition": "2024",
+  "name": "Colegio del Conocimiento",
+  "aliases": [
+   "Conocimiento",
+   "Saber"
+  ],
+  "intro": "Los bardos del Colegio del Conocimiento reúnen conjuros y secretos de fuentes diversas, como tomos eruditos, ritos místicos y cuentos de campesinos. Los miembros del colegio se reúnen en bibliotecas y universidades para compartir sus conocimientos. También acuden a festivales y asuntos de Estado, donde pueden destapar la corrupción, desenredar mentiras y burlarse de las figuras de autoridad que se dan importancia.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Competencias adicionales",
+    "description": "Obtienes competencia en tres habilidades de tu elección."
+   },
+   {
+    "level": 3,
+    "name": "Palabras cortantes",
+    "description": "Aprendes a usar tu ingenio para distraer, confundir y minar de forma sobrenatural la confianza y la competencia de los demás. Cuando una criatura que puedas ver a 18 m o menos de ti hace una tirada de daño o supera una prueba de característica o una tirada de ataque, puedes realizar una reacción para gastar un uso de tu Inspiración bárdica; tira tu dado de Inspiración bárdica y resta el resultado de la tirada de la criatura, lo que reduce el daño o puede convertir el éxito en un fallo."
+   },
+   {
+    "level": 6,
+    "name": "Descubrimientos mágicos",
+    "description": "Aprendes dos conjuros de tu elección. Estos conjuros pueden ser de la lista de conjuros de clérigo, de druida o de mago, o de cualquier combinación de ellas. Un conjuro que elijas debe ser un truco o un conjuro para el que tengas espacios de conjuro, como se indica en la tabla de rasgos del bardo.\n\nSiempre tienes preparados los conjuros elegidos y, cada vez que subes un nivel de bardo, puedes sustituir uno de ellos por otro conjuro que cumpla estos requisitos."
+   },
+   {
+    "level": 14,
+    "name": "Habilidad sin parangón",
+    "description": "Cuando haces una prueba de característica o una tirada de ataque y fallas, puedes gastar un uso de Inspiración bárdica; tira el dado de Inspiración bárdica y suma el resultado al d20, lo que puede convertir el fallo en un éxito. Si sigue siendo un fallo, la Inspiración bárdica no se gasta."
+   }
+  ]
+ },
+ {
+  "classId": "cleric",
+  "edition": "2024",
+  "name": "Dominio de la Vida",
+  "aliases": [
+   "Vida"
+  ],
+  "intro": "El dominio de la Vida se centra en la energía positiva que ayuda a sostener toda la vida del multiverso. Los clérigos que recurren a este dominio son maestros de la curación, y usan esa fuerza vital para sanar muchos males.\n\nLa propia existencia depende de la energía positiva asociada a este dominio, por lo que un clérigo de casi cualquier tradición religiosa podría elegirlo. Este dominio está especialmente asociado a las deidades agrícolas, a los dioses de la curación o la resistencia y a los dioses del hogar y la comunidad. Las órdenes religiosas sanadoras también buscan la magia de este dominio.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Discípulo de la vida",
+    "description": "Cuando un conjuro que lanzas con un espacio de conjuro restablece puntos de golpe a una criatura, esa criatura recupera puntos de golpe adicionales en el turno en que lanzas el conjuro. Los puntos de golpe adicionales son 2 más el nivel del espacio de conjuro."
+   },
+   {
+    "level": 3,
+    "name": "Conjuros del dominio de la Vida",
+    "description": "Tu conexión con este dominio divino te asegura tener siempre ciertos conjuros listos. Cuando alcanzas un nivel de clérigo indicado en la lista, a partir de entonces siempre tienes preparados los conjuros indicados.\n\n• Nivel 3: auxilio, bendición, curar heridas, restablecimiento menor.\n\n• Nivel 5: palabra de curación en masa, revivir.\n\n• Nivel 7: aura de vida, guarda contra la muerte.\n\n• Nivel 9: restablecimiento mayor, curar heridas en masa."
+   },
+   {
+    "level": 3,
+    "name": "Preservar la vida",
+    "description": "Como acción de Magia, muestras tu símbolo sagrado y gastas un uso de tu Canalizar divinidad para evocar energía curativa que puede restablecer un número de puntos de golpe igual a cinco veces tu nivel de clérigo. Elige criaturas maltrechas que estén a 9 m o menos de ti (puedes incluirte) y reparte esos puntos de golpe entre ellas. Este rasgo no puede restablecer a una criatura más de la mitad de sus puntos de golpe máximos."
+   },
+   {
+    "level": 6,
+    "name": "Sanador bendito",
+    "description": "Los conjuros de curación que lanzas sobre otros también te curan a ti. Inmediatamente después de lanzar un conjuro con un espacio de conjuro que restablece puntos de golpe a una o más criaturas que no seas tú, recuperas puntos de golpe iguales a 2 más el nivel del espacio de conjuro."
+   },
+   {
+    "level": 17,
+    "name": "Sanación suprema",
+    "description": "Cuando normalmente tirarías uno o más dados para restablecer puntos de golpe a una criatura con un conjuro o con Canalizar divinidad, no tires esos dados para la curación; en su lugar, usa el número más alto posible de cada dado. Por ejemplo, en lugar de restablecer 2d6 puntos de golpe a una criatura con un conjuro, le restableces 12."
+   }
+  ]
+ },
+ {
+  "classId": "druid",
+  "edition": "2024",
+  "name": "Círculo de la Tierra",
+  "aliases": [
+   "Tierra"
+  ],
+  "intro": "El Círculo de la Tierra está formado por místicos y sabios que custodian conocimientos y ritos antiguos. Estos druidas se reúnen en círculos sagrados de árboles o de menhires para susurrar secretos primigenios en druídico. Los miembros más sabios del círculo presiden como sumos sacerdotes de sus comunidades.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Conjuros del Círculo de la Tierra",
+    "description": "Cada vez que terminas un descanso largo, elige un tipo de tierra: árida, polar, templada o tropical. Consulta la lista que corresponde al tipo elegido; tienes preparados los conjuros indicados para tu nivel de druida y los niveles inferiores.\n\n• Tierra árida. Nivel 3: contorno borroso, manos ardientes, descarga de fuego. Nivel 5: bola de fuego. Nivel 7: marchitar. Nivel 9: muro de piedra.\n\n• Tierra polar. Nivel 3: nube de oscurecimiento, inmovilizar persona, rayo de escarcha. Nivel 5: tormenta de aguanieve. Nivel 7: tormenta de hielo. Nivel 9: cono de frío.\n\n• Tierra templada. Nivel 3: paso brumoso, agarre electrizante, dormir. Nivel 5: relámpago. Nivel 7: libertad de movimiento. Nivel 9: paso arbóreo.\n\n• Tierra tropical. Nivel 3: salpicadura ácida, rayo de enfermedad, telaraña. Nivel 5: nube apestosa. Nivel 7: polimorfar. Nivel 9: plaga de insectos."
+   },
+   {
+    "level": 3,
+    "name": "Ayuda de la tierra",
+    "description": "Como acción de Magia, puedes gastar un uso de tu Forma salvaje y elegir un punto a 18 m o menos de ti. Aparecen por un momento flores que dan vitalidad y espinas que absorben la vida en una esfera de 3 m de radio centrada en ese punto. Cada criatura de tu elección que esté en la esfera debe hacer una tirada de salvación de Constitución contra tu CD de salvación de conjuros; recibe 2d6 de daño necrótico si la falla o la mitad de ese daño si la supera. Una criatura de tu elección que esté en esa área recupera 2d6 puntos de golpe.\n\nEl daño y la curación aumentan en 1d6 cuando alcanzas los niveles de druida 10 (3d6) y 14 (4d6)."
+   },
+   {
+    "level": 6,
+    "name": "Recuperación natural",
+    "description": "Puedes lanzar uno de los conjuros de nivel 1 o superior que tengas preparados gracias a tu rasgo Conjuros del círculo sin gastar un espacio de conjuro, y debes terminar un descanso largo antes de volver a hacerlo.\n\nAdemás, cuando terminas un descanso corto, puedes elegir espacios de conjuro gastados para recuperarlos. Los espacios de conjuro pueden tener un nivel combinado igual o menor que la mitad de tu nivel de druida (redondeando hacia arriba), y ninguno de ellos puede ser de nivel 6 o superior. Por ejemplo, si eres un druida de nivel 6, puedes recuperar hasta tres niveles de espacios de conjuro: un espacio de nivel 3, uno de nivel 2 y otro de nivel 1, o tres espacios de nivel 1. Una vez que recuperas espacios de conjuro con este rasgo, no puedes volver a hacerlo hasta que termines un descanso largo."
+   },
+   {
+    "level": 10,
+    "name": "Protección de la naturaleza",
+    "description": "Eres inmune al estado envenenado y tienes resistencia a un tipo de daño asociado a tu elección actual de tierra en el rasgo Conjuros del círculo:\n\n• Árida: fuego.\n\n• Polar: frío.\n\n• Templada: relámpago.\n\n• Tropical: veneno."
+   },
+   {
+    "level": 14,
+    "name": "Santuario de la naturaleza",
+    "description": "Como acción de Magia, puedes gastar un uso de tu Forma salvaje y hacer que aparezcan árboles y enredaderas espectrales en un cubo de 4,5 m de lado sobre el suelo a 36 m o menos de ti. Permanecen allí durante 1 minuto o hasta que tengas el estado incapacitado o mueras. Tú y tus aliados tenéis cobertura media mientras estéis en esa área, y tus aliados obtienen la resistencia actual de tu Protección de la naturaleza mientras estén allí.\n\nComo acción adicional, puedes mover el cubo hasta 18 m a un suelo que esté a 36 m o menos de ti."
+   }
+  ]
+ },
+ {
+  "classId": "fighter",
+  "edition": "2024",
+  "name": "Campeón",
+  "aliases": [],
+  "intro": "Un campeón se centra en desarrollar su destreza marcial en una búsqueda incansable de la victoria. Los campeones combinan un entrenamiento riguroso con la excelencia física para asestar golpes devastadores, resistir el peligro y ganar gloria. Ya sea en competiciones atléticas o en batallas sangrientas, los campeones luchan por la corona del vencedor.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Crítico mejorado",
+    "description": "Tus tiradas de ataque con armas y ataques sin armas pueden ser un golpe crítico con un resultado de 19 o 20 en el d20."
+   },
+   {
+    "level": 3,
+    "name": "Atleta sobresaliente",
+    "description": "Gracias a tu forma atlética, tienes ventaja en las tiradas de iniciativa y en las pruebas de Fuerza (Atletismo).\n\nAdemás, inmediatamente después de conseguir un golpe crítico, puedes moverte hasta la mitad de tu velocidad sin provocar ataques de oportunidad."
+   },
+   {
+    "level": 7,
+    "name": "Estilo de combate adicional",
+    "description": "Obtienes otra dote de Estilo de combate de tu elección."
+   },
+   {
+    "level": 10,
+    "name": "Guerrero heroico",
+    "description": "La emoción de la batalla te impulsa hacia la victoria. Durante un combate, puedes darte Inspiración heroica siempre que empieces tu turno sin ella."
+   },
+   {
+    "level": 15,
+    "name": "Crítico superior",
+    "description": "Tus tiradas de ataque con armas y ataques sin armas ahora pueden ser un golpe crítico con un resultado de 18 a 20 en el d20."
+   },
+   {
+    "level": 18,
+    "name": "Superviviente",
+    "description": "Alcanzas la cumbre de la resistencia en la batalla, lo que te da estos beneficios.\n\nDesafiar a la muerte. Tienes ventaja en las tiradas de salvación contra muerte. Además, cuando sacas de 18 a 20 en una tirada de salvación contra muerte, obtienes el beneficio de sacar un 20.\n\nRecuperación heroica. Al principio de cada uno de tus turnos, recuperas puntos de golpe iguales a 5 más tu modificador por Constitución si estás maltrecho y tienes al menos 1 punto de golpe."
+   }
+  ]
+ },
+ {
+  "classId": "monk",
+  "edition": "2024",
+  "name": "Guerrero de la Mano Abierta",
+  "aliases": [
+   "Camino de la Mano Abierta",
+   "Guerrero de la Mano Abierta",
+   "Mano Abierta"
+  ],
+  "intro": "Los guerreros de la Mano Abierta son maestros del combate sin armas. Aprenden técnicas para empujar y derribar a sus oponentes y para manipular su propia energía con el fin de protegerse del daño.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Técnica de la mano abierta",
+    "description": "Siempre que impactas a una criatura con un ataque que te da tu Ráfaga de golpes, puedes imponerle uno de los siguientes efectos a ese objetivo.\n\nDesconcertar. El objetivo no puede hacer ataques de oportunidad hasta el principio de su siguiente turno.\n\nEmpujar. El objetivo debe superar una tirada de salvación de Fuerza o será empujado hasta 4,5 m en dirección contraria a ti.\n\nDerribar. El objetivo debe superar una tirada de salvación de Destreza o tendrá el estado derribado."
+   },
+   {
+    "level": 6,
+    "name": "Plenitud del cuerpo",
+    "description": "Obtienes la capacidad de curarte. Como acción adicional, puedes tirar tu dado de Artes marciales. Recuperas un número de puntos de golpe igual al resultado más tu modificador por Sabiduría (como mínimo recuperas 1 punto de golpe).\n\nPuedes usar este rasgo un número de veces igual a tu modificador por Sabiduría (como mínimo una vez), y recuperas todos los usos gastados cuando terminas un descanso largo."
+   },
+   {
+    "level": 11,
+    "name": "Paso veloz",
+    "description": "Cuando realizas una acción adicional que no sea Paso del viento, también puedes usar Paso del viento inmediatamente después de esa acción adicional."
+   },
+   {
+    "level": 17,
+    "name": "Palma estremecedora",
+    "description": "Obtienes la capacidad de provocar vibraciones letales en el cuerpo de alguien. Cuando impactas a una criatura con un ataque sin armas, puedes gastar 4 puntos de concentración para iniciar estas vibraciones imperceptibles, que duran un número de días igual a tu nivel de monje. Las vibraciones son inofensivas a menos que realices una acción para ponerles fin. Como alternativa, cuando realizas la acción de Atacar en tu turno, puedes renunciar a uno de los ataques para ponerles fin. Para ponerles fin, tú y el objetivo debéis estar en el mismo plano de existencia. Cuando les pones fin, el objetivo debe hacer una tirada de salvación de Constitución; recibe 10d12 de daño de fuerza si la falla o la mitad de ese daño si la supera.\n\nSolo puedes tener a una criatura bajo el efecto de este rasgo a la vez. Puedes poner fin a las vibraciones sin causar daño (no requiere ninguna acción)."
+   }
+  ]
+ },
+ {
+  "classId": "paladin",
+  "edition": "2024",
+  "name": "Juramento de Devoción",
+  "aliases": [
+   "Juramento de Devoción",
+   "Devoción",
+   "Entrega"
+  ],
+  "intro": "El Juramento de Devoción vincula a los paladines con los ideales de la justicia y el orden. Estos paladines encarnan el arquetipo del caballero de brillante armadura. Se exigen los más altos estándares de conducta, y algunos, para bien o para mal, exigen lo mismo al resto del mundo.\n\nMuchos de los que prestan este juramento son devotos de dioses de la ley y el bien y usan los principios de sus dioses como medida de su devoción personal. Otros toman a los ángeles como ideal e incorporan imágenes de alas angelicales en sus yelmos o escudos de armas.\n\nEstos paladines comparten los siguientes principios:\n\n• Que tu palabra sea tu promesa.\n\n• Protege a los débiles y nunca temas actuar.\n\n• Que tus actos honorables sean un ejemplo.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Conjuros del Juramento de Devoción",
+    "description": "La magia de tu juramento te asegura tener siempre ciertos conjuros listos; cuando alcanzas un nivel de paladín indicado en la lista, a partir de entonces siempre tienes preparados los conjuros indicados.\n\n• Nivel 3: protección contra el bien y el mal, escudo de fe.\n\n• Nivel 5: auxilio, zona de la verdad.\n\n• Nivel 9: señal de esperanza, disipar magia.\n\n• Nivel 13: libertad de movimiento, guardián de la fe.\n\n• Nivel 17: comunión, golpe flamígero."
+   },
+   {
+    "level": 3,
+    "name": "Arma sagrada",
+    "description": "Cuando realizas la acción de Atacar, puedes gastar un uso de tu Canalizar divinidad para imbuir de energía positiva un arma cuerpo a cuerpo que sostengas. Durante 10 minutos o hasta que vuelvas a usar este rasgo, sumas tu modificador por Carisma a las tiradas de ataque que hagas con esa arma (bonificador mínimo de +1), y cada vez que impactas con ella, puedes hacer que cause su tipo de daño normal o daño radiante.\n\nEl arma también emite luz brillante en un radio de 6 m y luz tenue otros 6 m más allá.\n\nPuedes poner fin a este efecto antes (no requiere ninguna acción). Este efecto también termina si no llevas el arma."
+   },
+   {
+    "level": 7,
+    "name": "Aura de devoción",
+    "description": "Tú y tus aliados tenéis inmunidad al estado hechizado mientras estéis en tu Aura de protección. Si un aliado hechizado entra en el aura, ese estado no tiene efecto sobre él mientras esté allí."
+   },
+   {
+    "level": 15,
+    "name": "Castigo protector",
+    "description": "Tu castigo mágico ahora irradia energía protectora. Siempre que lanzas castigo divino, tú y tus aliados tenéis cobertura media mientras estéis en tu Aura de protección. El aura tiene este beneficio hasta el principio de tu siguiente turno."
+   },
+   {
+    "level": 20,
+    "name": "Nimbo sagrado",
+    "description": "Como acción adicional, puedes imbuir tu Aura de protección de poder sagrado, lo que otorga los beneficios siguientes durante 10 minutos o hasta que les pongas fin (no requiere ninguna acción). Una vez que usas este rasgo, no puedes volver a usarlo hasta que termines un descanso largo. También puedes recuperar su uso gastando un espacio de conjuro de nivel 5 (no requiere ninguna acción).\n\nGuarda sagrada. Tienes ventaja en cualquier tirada de salvación que te obligue a hacer un infernal o un muerto viviente.\n\nDaño radiante. Siempre que un enemigo empiece su turno en el aura, esa criatura recibe un daño radiante igual a tu modificador por Carisma más tu bonificador por competencia.\n\nLuz solar. El aura se llena de luz brillante que es luz solar."
+   }
+  ]
+ },
+ {
+  "classId": "ranger",
+  "edition": "2024",
+  "name": "Cazador",
+  "aliases": [],
+  "intro": "Acechas a tus presas en tierras salvajes y en otros lugares, y usas tus capacidades de cazador para proteger la naturaleza y a la gente de todas partes de las fuerzas que los destruirían.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Saber del cazador",
+    "description": "Puedes recurrir a las fuerzas de la naturaleza para que te revelen ciertas fortalezas y debilidades de tu presa. Mientras una criatura esté marcada por tu Marca del cazador, sabes si tiene alguna inmunidad, resistencia o vulnerabilidad y, si la tiene, sabes cuál es."
+   },
+   {
+    "level": 3,
+    "name": "Presa del cazador",
+    "description": "Obtienes una de las siguientes opciones de rasgo, a tu elección. Cada vez que terminas un descanso corto o largo, puedes sustituir la opción elegida por la otra.\n\nAsesino de colosos. Tu tenacidad puede agotar incluso a los enemigos más resistentes. Cuando impactas a una criatura con un arma, el arma causa 1d8 de daño adicional al objetivo si le falta algún punto de golpe. Solo puedes causar este daño adicional una vez por turno.\n\nRompehordas. Una vez en cada uno de tus turnos, cuando haces un ataque con un arma, puedes hacer otro ataque con la misma arma contra otra criatura que esté a 1,5 m o menos del objetivo original, que esté dentro del alcance del arma y a la que no hayas atacado este turno."
+   },
+   {
+    "level": 7,
+    "name": "Tácticas defensivas",
+    "description": "Obtienes una de las siguientes opciones de rasgo, a tu elección. Cada vez que terminas un descanso corto o largo, puedes sustituir la opción elegida por la otra.\n\nEscapar de la horda. Los ataques de oportunidad tienen desventaja contra ti.\n\nDefensa contra ataques múltiples. Cuando una criatura te impacta con una tirada de ataque, esa criatura tiene desventaja en todas las demás tiradas de ataque contra ti este turno."
+   },
+   {
+    "level": 11,
+    "name": "Presa superior del cazador",
+    "description": "Una vez por turno, cuando causas daño a una criatura marcada por tu Marca del cazador, también puedes causar el daño adicional de ese conjuro a otra criatura que puedas ver a 9 m o menos de la primera."
+   },
+   {
+    "level": 15,
+    "name": "Defensa superior del cazador",
+    "description": "Cuando recibes daño, puedes realizar una reacción para darte resistencia a ese daño y a cualquier otro daño del mismo tipo hasta el final del turno en curso."
+   }
+  ]
+ },
+ {
+  "classId": "rogue",
+  "edition": "2024",
+  "name": "Ladrón",
+  "aliases": [],
+  "intro": "Mezcla de ladrón, buscador de tesoros y explorador, eres el epítome del aventurero. Además de mejorar tu agilidad y tu sigilo, obtienes capacidades útiles para adentrarte en ruinas y sacar el máximo provecho de los objetos mágicos que encuentres allí.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Manos rápidas",
+    "description": "Como acción adicional, puedes hacer una de las siguientes cosas.\n\nJuego de manos. Hacer una prueba de Destreza (Juego de Manos) para forzar una cerradura o desactivar una trampa con herramientas de ladrón, o para robar un bolsillo.\n\nUsar un objeto. Realizar la acción de Utilizar, o realizar la acción de Magia para usar un objeto mágico que requiera esa acción."
+   },
+   {
+    "level": 3,
+    "name": "Balconero",
+    "description": "Te has entrenado para entrar en lugares especialmente difíciles de alcanzar, lo que te da estos beneficios.\n\nTrepador. Obtienes una velocidad trepando igual a tu velocidad.\n\nSaltador. Puedes determinar la distancia de tus saltos usando tu Destreza en lugar de tu Fuerza."
+   },
+   {
+    "level": 9,
+    "name": "Sigilo supremo",
+    "description": "Obtienes la siguiente opción de Golpe astuto.\n\nAtaque sigiloso (coste: 1d6). Si tienes el estado invisible de la acción de Esconderse, este ataque no te quita ese estado si terminas el turno detrás de cobertura de tres cuartos o cobertura total."
+   },
+   {
+    "level": 13,
+    "name": "Usar objetos mágicos",
+    "description": "Has aprendido a sacar el máximo provecho de los objetos mágicos, lo que te da los siguientes beneficios.\n\nSintonización. Puedes estar sintonizado con hasta cuatro objetos mágicos a la vez.\n\nCargas. Siempre que uses una propiedad de un objeto mágico que gaste cargas, tira 1d6. Si sacas un 6, usas la propiedad sin gastar las cargas.\n\nPergaminos. Puedes usar cualquier pergamino de conjuro, usando la Inteligencia como tu aptitud mágica para el conjuro. Si el conjuro es un truco o un conjuro de nivel 1, puedes lanzarlo sin riesgo. Si el pergamino contiene un conjuro de nivel superior, primero debes superar una prueba de Inteligencia (Conocimiento Arcano) (CD 10 más el nivel del conjuro). Si la superas, lanzas el conjuro del pergamino. Si la fallas, el pergamino se desintegra."
+   },
+   {
+    "level": 17,
+    "name": "Reflejos de ladrón",
+    "description": "Eres experto en tender emboscadas y en escapar rápidamente del peligro. Puedes realizar dos turnos durante el primer asalto de cualquier combate. Realizas tu primer turno con tu iniciativa normal y el segundo con tu iniciativa menos 10."
+   }
+  ]
+ },
+ {
+  "classId": "sorcerer",
+  "edition": "2024",
+  "name": "Hechicería dracónica",
+  "aliases": [
+   "Linaje dracónico",
+   "Hechicería dracónica",
+   "Dracónico"
+  ],
+  "intro": "Tu magia innata procede del don de un dragón. Quizá un dragón antiguo que se enfrentaba a la muerte os legó parte de su poder mágico a ti o a un antepasado tuyo. Puede que absorbieras la magia de un lugar impregnado del poder de los dragones. O quizá manejaste un tesoro sacado del botín de un dragón que estaba saturado de poder dracónico. O podrías tener a un dragón entre tus antepasados.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Resistencia dracónica",
+    "description": "La magia de tu cuerpo manifiesta rasgos físicos de tu don dracónico. Tus puntos de golpe máximos aumentan en 3, y aumentan en 1 cada vez que obtienes otro nivel de hechicero.\n\nAdemás, partes de tu cuerpo están cubiertas de escamas parecidas a las de un dragón. Mientras no lleves armadura, tu clase de armadura base es igual a 10 más tus modificadores por Destreza y Carisma."
+   },
+   {
+    "level": 3,
+    "name": "Conjuros dracónicos",
+    "description": "Cuando alcanzas un nivel de hechicero indicado en la lista, a partir de entonces siempre tienes preparados los conjuros indicados.\n\n• Nivel 3: alterar el propio aspecto, orbe cromático, orden imperiosa, aliento de dragón.\n\n• Nivel 5: terror, volar.\n\n• Nivel 7: ojo arcano, hechizar monstruo.\n\n• Nivel 9: conocer las leyendas, invocar dragón."
+   },
+   {
+    "level": 6,
+    "name": "Afinidad elemental",
+    "description": "Tu magia dracónica tiene afinidad con un tipo de daño asociado a los dragones. Elige uno de esos tipos: ácido, frío, fuego, relámpago o veneno.\n\nTienes resistencia a ese tipo de daño y, cuando lanzas un conjuro que causa daño de ese tipo, puedes sumar tu modificador por Carisma a una tirada de daño de ese conjuro."
+   },
+   {
+    "level": 14,
+    "name": "Alas de dragón",
+    "description": "Como acción adicional, puedes hacer que te broten alas dracónicas en la espalda. Las alas duran 1 hora o hasta que las retires (no requiere ninguna acción). Mientras duran, tienes una velocidad volando de 18 m.\n\nUna vez que usas este rasgo, no puedes volver a usarlo hasta que termines un descanso largo, a menos que gastes 3 puntos de hechicería (no requiere ninguna acción) para recuperar su uso."
+   },
+   {
+    "level": 18,
+    "name": "Compañero dracónico",
+    "description": "Puedes lanzar invocar dragón sin componente material. También puedes lanzarlo una vez sin espacio de conjuro, y recuperas la capacidad de lanzarlo de esta manera cuando terminas un descanso largo.\n\nCada vez que empiezas a lanzar el conjuro, puedes modificarlo para que no requiera concentración. Si lo haces, la duración del conjuro pasa a ser de 1 minuto para ese lanzamiento."
+   }
+  ]
+ },
+ {
+  "classId": "warlock",
+  "edition": "2024",
+  "name": "Patrón Infernal",
+  "aliases": [
+   "El Infernal",
+   "Patrón Infernal",
+   "Infernal",
+   "El Demonio"
+  ],
+  "intro": "Tu pacto se apoya en los planos Inferiores, los reinos de la perdición. Puede que hayas cerrado un trato con un señor demoníaco, un archidiablo u otro infernal especialmente poderoso. Los fines de ese patrón son malvados (la corrupción o la destrucción de todas las cosas, incluido tú a la larga), y tu camino se define por hasta qué punto te esfuerzas por oponerte a esos fines.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Bendición del Oscuro",
+    "description": "Cuando reduces a 0 los puntos de golpe de un enemigo, obtienes puntos de golpe temporales iguales a tu modificador por Carisma más tu nivel de brujo (como mínimo 1 punto de golpe temporal). También obtienes este beneficio si otro reduce a 0 los puntos de golpe de un enemigo que esté a 3 m o menos de ti."
+   },
+   {
+    "level": 3,
+    "name": "Conjuros del Infernal",
+    "description": "La magia de tu patrón te asegura tener siempre ciertos conjuros listos; cuando alcanzas un nivel de brujo indicado en la lista, a partir de entonces siempre tienes preparados los conjuros indicados.\n\n• Nivel 3: manos ardientes, orden imperiosa, rayo abrasador, sugestión.\n\n• Nivel 5: bola de fuego, nube apestosa.\n\n• Nivel 7: escudo de fuego, muro de fuego.\n\n• Nivel 9: geas, plaga de insectos."
+   },
+   {
+    "level": 6,
+    "name": "La suerte del Oscuro",
+    "description": "Puedes invocar a tu patrón infernal para alterar el destino a tu favor. Cuando haces una prueba de característica o una tirada de salvación, puedes usar este rasgo para sumar 1d10 a tu tirada. Puedes hacerlo después de ver la tirada, pero antes de que ocurra cualquiera de sus efectos.\n\nPuedes usar este rasgo un número de veces igual a tu modificador por Carisma (como mínimo una vez), pero no más de una vez por tirada. Recuperas todos los usos gastados cuando terminas un descanso largo."
+   },
+   {
+    "level": 10,
+    "name": "Resistencia infernal",
+    "description": "Cada vez que terminas un descanso corto o largo, elige un tipo de daño que no sea de fuerza. Tienes resistencia a ese tipo de daño hasta que elijas otro distinto con este rasgo."
+   },
+   {
+    "level": 14,
+    "name": "Arrojar al infierno",
+    "description": "Una vez por turno, cuando impactas a una criatura con una tirada de ataque, puedes intentar transportar al instante al objetivo a través de los planos Inferiores. El objetivo debe superar una tirada de salvación de Carisma contra tu CD de salvación de conjuros o desaparecerá y caerá a través de un paisaje de pesadilla. El objetivo recibe 8d10 de daño psíquico si no es un infernal, y tiene el estado incapacitado hasta el final de tu siguiente turno, momento en el que regresa al espacio que ocupaba antes o al espacio sin ocupar más cercano.\n\nUna vez que usas este rasgo, no puedes volver a usarlo hasta que termines un descanso largo, a menos que gastes un espacio de conjuro de Magia de pacto (no requiere ninguna acción) para recuperar su uso."
+   }
+  ]
+ },
+ {
+  "classId": "wizard",
+  "edition": "2024",
+  "name": "Evocador",
+  "aliases": [
+   "Escuela de Evocación",
+   "Evocador",
+   "Evocación"
+  ],
+  "intro": "Tus estudios se centran en la magia que crea poderosos efectos elementales, como el frío intenso, las llamas abrasadoras, el trueno retumbante, el relámpago crepitante y el ácido ardiente. Algunos evocadores encuentran empleo en las fuerzas militares, donde sirven como artillería para arrasar ejércitos desde lejos. Otros usan su poder para proteger a los demás, mientras que algunos buscan su propio beneficio.",
+  "features": [
+   {
+    "level": 3,
+    "name": "Experto en evocación",
+    "description": "Elige dos conjuros de mago de la escuela de evocación, cada uno de nivel 2 como máximo, y añádelos gratis a tu libro de conjuros.\n\nAdemás, cada vez que obtienes acceso a un nuevo nivel de espacios de conjuro en esta clase, puedes añadir gratis a tu libro de conjuros un conjuro de mago de la escuela de evocación. El conjuro elegido debe ser de un nivel para el que tengas espacios de conjuro."
+   },
+   {
+    "level": 3,
+    "name": "Truco potente",
+    "description": "Tus trucos que causan daño afectan incluso a las criaturas que evitan lo peor del efecto. Cuando lanzas un truco contra una criatura y fallas la tirada de ataque o el objetivo supera una tirada de salvación contra el truco, el objetivo recibe la mitad del daño del truco (si causa alguno), pero no sufre ningún efecto adicional del truco."
+   },
+   {
+    "level": 6,
+    "name": "Esculpir conjuros",
+    "description": "Puedes crear zonas de relativa seguridad dentro de los efectos de tus evocaciones. Cuando lanzas un conjuro de evocación que afecta a otras criaturas que puedas ver, puedes elegir un número de ellas igual a 1 más el nivel del conjuro. Las criaturas elegidas superan automáticamente sus tiradas de salvación contra el conjuro y no reciben daño si normalmente recibirían la mitad del daño al superar la salvación."
+   },
+   {
+    "level": 10,
+    "name": "Evocación potenciada",
+    "description": "Siempre que lanzas un conjuro de mago de la escuela de evocación, puedes sumar tu modificador por Inteligencia a una tirada de daño de ese conjuro."
+   },
+   {
+    "level": 14,
+    "name": "Sobrecanalizar",
+    "description": "Puedes aumentar el poder de tus conjuros. Cuando lanzas un conjuro de mago con un espacio de conjuro de nivel 1 a 5 que causa daño, puedes causar el daño máximo con ese conjuro en el turno en que lo lanzas.\n\nLa primera vez que lo haces, no sufres ningún efecto adverso. Si vuelves a usar este rasgo antes de terminar un descanso largo, recibes 2d12 de daño necrótico por cada nivel del espacio de conjuro inmediatamente después de lanzarlo. Este daño ignora la resistencia y la inmunidad.\n\nCada vez que vuelves a usar este rasgo antes de terminar un descanso largo, el daño necrótico por nivel del conjuro aumenta en 1d12."
+   }
+  ]
+ }
+]

@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { classesFor, featsFor, findClass, findFeat } from "../../content/characterOptions";
 import type { ClassDefinition } from "../../content/srd/classes";
+import { findSrdSubclass } from "../../content/srd/subclasses";
 import { updateCharacter } from "../../db/characterRepository";
 import type { Ability, Character } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
@@ -51,9 +52,18 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
   const hitDie = existing?.hitDie ?? definition?.hitDie ?? 8;
   const features = levelUpFeatures(definition, newClassLevel, character.edition);
   const needsImprovement = features.abilityImprovement || features.epicBoon;
-  const newClassFeatures = featuresAtLevel(definition?.id ?? null, character.edition, newClassLevel).filter(
-    (feature) => !feature.subclass,
-  );
+  // La subclase que tendrá: la que ya tiene, la que escribe ahora o (si deja vacío) la del SRD.
+  const subclassName =
+    existing?.subclass || (features.subclass ? subclass.trim() || definition?.srdSubclass || "" : "");
+  const srdSubclass = findSrdSubclass(definition?.id ?? null, character.edition, subclassName);
+  const newClassFeatures = [
+    ...featuresAtLevel(definition?.id ?? null, character.edition, newClassLevel)
+      .filter((feature) => !feature.subclass)
+      .map((feature) => ({ name: feature.name, text: feature.summary })),
+    ...(srdSubclass?.features ?? [])
+      .filter((feature) => feature.level === newClassLevel)
+      .map((feature) => ({ name: feature.name, text: `Rasgo de ${srdSubclass?.name}. Léelo completo en Rasgos.` })),
+  ];
 
   const conModifier = stats.modifiers.con;
   const average = averageHitDieRoll(hitDie);
@@ -189,7 +199,7 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
             <ul className="new-features">
               {newClassFeatures.map((feature) => (
                 <li key={feature.name}>
-                  <strong>{feature.name}:</strong> {feature.summary}
+                  <strong>{feature.name}:</strong> {feature.text}
                 </li>
               ))}
             </ul>

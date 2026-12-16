@@ -1930,6 +1930,32 @@ textarea:disabled {
 }
 
 /* 12.4: rasgos y recursos de clase */
+.subclass-heading {
+  margin: 0.9rem 0 0.4rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.95rem;
+  color: var(--gold);
+}
+
+.subclass-feature summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.subclass-feature summary::-webkit-details-marker {
+  display: none;
+}
+
+.subclass-feature summary::after {
+  content: " ▾";
+  color: var(--gold);
+  font-size: 0.8em;
+}
+
+.subclass-feature[open] summary::after {
+  content: " ▴";
+}
+
 .class-features + .class-features {
   margin-top: 1rem;
 }

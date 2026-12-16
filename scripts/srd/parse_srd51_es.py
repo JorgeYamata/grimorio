@@ -28,8 +28,11 @@ SCHOOL_RE = re.compile(
 FIELDS = ["Tiempo de lanzamiento:", "Alcance:", "Componentes:", "Duración:"]
 
 
-def page_lines(page):
-    """Líneas de una página en orden de lectura (columna izquierda y luego derecha)."""
+def page_lines(page, split_sizes=False):
+    """Líneas de una página en orden de lectura (columna izquierda y luego derecha).
+
+    split_sizes=True no une en un renglón trozos de distinto tamaño de letra (encabezado + texto).
+    """
     out = []
     width = page.rect.width
     for block_index, block in enumerate(page.get_text("dict")["blocks"]):
@@ -58,7 +61,12 @@ def page_lines(page):
     # Une los trozos que comparten renglón (mismo y en la misma columna).
     merged = []
     for line in out:
-        if merged and merged[-1]["col"] == line["col"] and abs(merged[-1]["y"] - line["y"]) < 2.5:
+        if (
+            merged
+            and merged[-1]["col"] == line["col"]
+            and abs(merged[-1]["y"] - line["y"]) < 2.5
+            and (not split_sizes or merged[-1]["size"] == line["size"])
+        ):
             merged[-1]["text"] += line["text"]
         else:
             merged.append(dict(line))

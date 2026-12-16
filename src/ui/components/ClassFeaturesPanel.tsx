@@ -29,9 +29,29 @@ export default function ClassFeaturesPanel({ character }: { character: Character
               </li>
             ))}
           </ul>
-          {group.upcoming.length > 0 && (
+          {group.subclassFeatures.length > 0 && (
+            <>
+              <h4 className="subclass-heading">{group.subclass}</h4>
+              <ul className="feat-list">
+                {group.subclassFeatures.map((feature) => (
+                  <li key={`${feature.level}-${feature.name}`} className="feat-item">
+                    <details className="subclass-feature">
+                      <summary>
+                        <strong>{feature.name}</strong> <span className="item-tag">Nivel {feature.level}</span>
+                      </summary>
+                      {feature.description.split(/\n{2,}/).map((paragraph, index) => (
+                        <p key={index}>{paragraph}</p>
+                      ))}
+                    </details>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+          {group.upcoming.length + group.subclassUpcoming.length > 0 && (
             <p className="hint">
-              En el nivel {group.classLevel + 1}: {group.upcoming.map((feature) => feature.name).join(", ")}.
+              En el nivel {group.classLevel + 1}:{" "}
+              {[...group.upcoming, ...group.subclassUpcoming].map((feature) => feature.name).join(", ")}.
             </p>
           )}
         </div>
@@ -43,7 +63,10 @@ export default function ClassFeaturesPanel({ character }: { character: Character
         </p>
       )}
       {groups.length === 0 && custom.length === 0 && <p className="muted">Sin rasgos de clase.</p>}
-      <p className="hint">Resúmenes de las reglas del SRD; los rasgos de subclase se anotan aparte.</p>
+      <p className="hint">
+        Los rasgos de clase son resúmenes. Si tu subclase es la del SRD, sus rasgos traen el texto oficial (toca uno
+        para leerlo); si es de un libro, anótalos aparte.
+      </p>
     </section>
   );
 }

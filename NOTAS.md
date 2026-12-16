@@ -84,7 +84,8 @@ Pendientes:
   - Cómo se genera: `python3 scripts/srd/build_spells.py fuentes/SRD_CC_v5.1_ES.pdf /tmp/srd-db` (necesita `pip install pymupdf` y clonar 5e-bits/5e-database en /tmp/srd-db). Escribe src/content/srd/data/hechizos-srd.json.
   - 2014: el script lee el PDF oficial en español (scripts/srd/parse_srd51_es.py). 2024: traducciones en scripts/srd/hechizos-2024/*.json. Nombres: scripts/srd/nombres.json (solo entran los hechizos que tengan nombre ahí). Tiradas: src/content/srd/spellEffects.ts.
   - Los hechizos escritos a mano en spells.ts se reemplazan solos cuando su versión oficial entra al JSON.
-  - Siguiente: rasgos de subclase del SRD y dotes del SRD 2024.
+  - Hecho: subclases del SRD (12 por edición) con texto oficial. Script: `python3 scripts/srd/build_subclasses.py fuentes/SRD_CC_v5.1_ES.pdf` → src/content/srd/data/subclases-srd.json (2024: scripts/srd/subclases-2024.json). Si la subclase escrita en la hoja coincide (o un alias) con la del SRD, en Rasgos salen sus rasgos con texto oficial y en Subir de nivel sus nombres.
+  - Siguiente: dotes del SRD 2024.
   - Pendiente menor: el JSON de hechizos subió el paquete principal a ~1,6 MB (410 KB comprimido). Si se nota lento al abrir en teléfonos, cargarlo aparte.
   - Pendiente menor: curaciones con número fijo (Curar 70, Curar en masa 700) no tiran solas; el efecto solo admite dados.
   - Tablas del PDF que salen como un solo párrafo: se separan en scripts/srd/correcciones-2014.json (solo saltos de línea, sin cambiar palabras). Después: rasgos de subclase del SRD y dotes del SRD 2024.
