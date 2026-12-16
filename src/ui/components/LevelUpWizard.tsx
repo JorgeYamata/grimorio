@@ -1,4 +1,5 @@
 import { useState } from "react";
+import RulesText from "./RulesText";
 import { classesFor, featsFor, findClass, findFeat } from "../../content/characterOptions";
 import type { ClassDefinition } from "../../content/srd/classes";
 import { findSrdSubclass } from "../../content/srd/subclasses";
@@ -321,7 +322,12 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
                   ))}
                 </select>
               </div>
-              {feat && <p className="hint">{feat.description}</p>}
+              {feat && (
+                <details className="feat-text">
+                  <summary>{feat.description}</summary>
+                  <RulesText text={feat.text} />
+                </details>
+              )}
               <p className="hint">Si la dote da +1 a una característica, elígela en el segundo selector.</p>
             </>
           )}

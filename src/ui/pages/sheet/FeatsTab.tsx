@@ -12,6 +12,7 @@ import {
 } from "../../../models/character";
 import { addFeat, featFromDefinition, removeFeat } from "../../../models/traits";
 import ClassFeaturesPanel from "../../components/ClassFeaturesPanel";
+import RulesText from "../../components/RulesText";
 import { describeEffect, effectTargetLabels, featCategoryLabels } from "../../labels";
 import { convertDistances, useDistanceUnits } from "../../units";
 
@@ -53,6 +54,7 @@ export default function FeatsTab() {
                   <strong>{feat.name}</strong> <span className="item-tag">{featCategoryLabels[feat.category]}</span>
                   {feat.source && <p className="muted">{feat.source}</p>}
                   {feat.description && <p>{feat.description}</p>}
+                  <FeatFullText featId={feat.featId} />
                   {feat.effects.length > 0 && (
                     <p className="hint">
                       Se aplica solo: {convertDistances(feat.effects.map(describeEffect).join(" · "), units)}
@@ -102,7 +104,12 @@ export default function FeatsTab() {
             Agregar
           </button>
         </div>
-        {selected && <p className="hint">{selected.description}</p>}
+        {selected && (
+          <details className="feat-text" open>
+            <summary>Texto completo del SRD</summary>
+            <RulesText text={selected.text} />
+          </details>
+        )}
         <p className="hint">
           Solo se muestran dotes de las reglas {character.edition}. Para una Mejora de característica, usa "Subir de
           nivel" en la pestaña Progreso: reparte los puntos por ti.
@@ -130,6 +137,18 @@ export default function FeatsTab() {
         )}
       </section>
     </div>
+  );
+}
+
+// El texto oficial se lee del catálogo, así no se guarda repetido en cada personaje.
+function FeatFullText({ featId }: { featId: string | null }) {
+  const definition = findFeat(featId);
+  if (!definition?.text) return null;
+  return (
+    <details className="feat-text">
+      <summary>Texto completo del SRD</summary>
+      <RulesText text={definition.text} />
+    </details>
   );
 }
 

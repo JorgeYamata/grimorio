@@ -138,7 +138,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         </p>
       )}
       <p className="hint">
-        Si el personaje está en una mesa, las tiradas se comparten. Estilos de combate como Tiro con arco o Duelista, y
+        Si el personaje está en una mesa, las tiradas se comparten. Estilos de combate como Tiro con arco o Duelo, y
         el ataque con la mano torpe, todavía se suman a mano con el bonificador del arma.
       </p>
     </section>

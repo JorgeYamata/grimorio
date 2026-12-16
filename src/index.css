@@ -1956,6 +1956,20 @@ textarea:disabled {
   content: " ▴";
 }
 
+.feat-text {
+  margin: 0.35rem 0 0.75rem;
+}
+
+.feat-text summary {
+  cursor: pointer;
+  color: var(--gold);
+  font-size: 0.9em;
+}
+
+.feat-text .rules-text p {
+  margin: 0.4rem 0 0;
+}
+
 .class-features + .class-features {
   margin-top: 1rem;
 }
