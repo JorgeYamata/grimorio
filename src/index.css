@@ -262,14 +262,11 @@ a {
 }
 
 .table-card .edition-badge {
-  position: absolute;
-  top: 1rem;
-  right: 1rem;
+  display: inline-block;
 }
 
 .table-card h2 {
-  margin: 0.5rem 0 0.25rem;
-  padding-right: 3.5rem;
+  margin: 0.6rem 0 0.25rem;
 }
 
 .table-card p {
@@ -1444,6 +1441,36 @@ button.button:disabled {
 }
 
 /* ===== Jugar a distancia ===== */
+.mode-switch {
+  display: inline-flex;
+  padding: 0.2rem;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  background: var(--bg-panel);
+}
+
+.mode-switch button {
+  padding: 0.3rem 0.85rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.mode-switch button[aria-pressed="true"] {
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.mode-switch button:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
 .call-button {
   display: flex;
   justify-content: center;
@@ -1451,6 +1478,11 @@ button.button:disabled {
   padding-block: 0.9rem;
   font-size: 1.1rem;
   text-decoration: none;
+}
+
+.dm-create {
+  max-width: 40rem;
+  margin-top: 1rem;
 }
 
 .join-invite h2 {
@@ -2405,7 +2437,11 @@ textarea:disabled {
   }
 
   .app-header {
-    justify-content: center;
+    justify-content: space-between;
+  }
+
+  .bottom-nav.bottom-nav-dm {
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .bottom-nav {

@@ -1,8 +1,8 @@
 import { Navigate, Route, Routes } from "react-router";
 import AppLayout from "./ui/AppLayout";
 import CatalogPage from "./ui/pages/CatalogPage";
-import CharacterListPage from "./ui/pages/CharacterListPage";
 import CharacterSheetPage from "./ui/pages/CharacterSheetPage";
+import HomePage from "./ui/pages/HomePage";
 import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
 import SettingsPage from "./ui/pages/SettingsPage";
@@ -23,7 +23,7 @@ export default function App() {
   return (
     <Routes>
       <Route element={<AppLayout />}>
-        <Route index element={<CharacterListPage />} />
+        <Route index element={<HomePage />} />
         <Route path="personaje/nuevo" element={<NewCharacterPage />} />
 
         <Route path="personaje/:id" element={<CharacterSheetPage />}>

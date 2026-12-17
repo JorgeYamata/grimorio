@@ -25,6 +25,7 @@ import {
   type TableMember,
   whatsappShareUrl,
 } from "../../../models/gameTable";
+import { useAppMode } from "../../appMode";
 import EditableField from "../../components/EditableField";
 import { characterSubtitle, conditionLabels } from "../../labels";
 import AwardsPanel from "./AwardsPanel";
@@ -48,6 +49,8 @@ function TableContent() {
   const [characters, setCharacters] = useState<Map<string, Character>>(new Map());
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0); // cambiarlo vuelve a cargar
+  const dmMode = useAppMode() === "dm";
+  const backTo = dmMode ? "/" : "/mesas";
 
   useEffect(() => {
     let cancelled = false;
@@ -79,7 +82,7 @@ function TableContent() {
       <section className="panel placeholder">
         <h1>Mesa no encontrada</h1>
         <p>No existe o ya no formas parte de ella.</p>
-        <Link to="/mesas" className="button">
+        <Link to={backTo} className="button">
           Volver a mis mesas
         </Link>
       </section>
@@ -89,12 +92,12 @@ function TableContent() {
   return (
     <section>
       <p>
-        <Link to="/mesas">← Mis mesas</Link>
+        <Link to={backTo}>← Mis mesas</Link>
       </p>
       {error && <p className="field-error">{error}</p>}
       {details &&
         (details.table.dm === userId ? (
-          <DmView details={details} characters={characters} reload={load} />
+          <DmView details={details} characters={characters} reload={load} dmMode={dmMode} />
         ) : (
           <PlayerView details={details} userId={userId} reload={load} />
         ))}
@@ -115,9 +118,10 @@ interface DmViewProps {
   details: TableDetails;
   characters: Map<string, Character>;
   reload: () => void;
+  dmMode: boolean;
 }
 
-function DmView({ details, characters, reload }: DmViewProps) {
+function DmView({ details, characters, reload, dmMode }: DmViewProps) {
   const navigate = useNavigate();
   const { table, members } = details;
   const [message, setMessage] = useState("");
@@ -173,7 +177,10 @@ function DmView({ details, characters, reload }: DmViewProps) {
         <h1>{table.name}</h1>
         <span className={`edition-badge edition-${table.edition}`}>Reglas {tableEditionLabel(table.edition)}</span>
       </div>
-      <p className="muted">Eres el DM de esta mesa.</p>
+      <p className="muted">
+        Eres el DM de esta mesa.
+        {!dmMode && " Consejo: cambia a DM en la barra de arriba y tus mesas serán tu inicio."}
+      </p>
 
       <CallPanel table={table} isDm reload={reload} />
 

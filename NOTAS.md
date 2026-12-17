@@ -91,6 +91,7 @@ Pendientes:
   - Pendiente menor: curaciones con número fijo (Curar 70, Curar en masa 700) no tiran solas; el efecto solo admite dados.
   - Tablas del PDF que salen como un solo párrafo: se separan en scripts/srd/correcciones-2014.json (solo saltos de línea, sin cambiar palabras). Después: rasgos de subclase del SRD y dotes del SRD 2024.
 - **Jugar a distancia y Modo DM** (antes del lanzamiento):
+  - Hecho (parte 2): Modo DM. Interruptor Jugador/DM en la barra de arriba (src/ui/appMode.ts, se guarda en el navegador). En DM el inicio es "Tus mesas" (solo las que diriges, con crear mesa) y la barra es Mis mesas · Catálogo · Ajustes.
   - Hecho (parte 1, requiere supabase/distancia.sql): enlace de invitación …/#/unirse/CODIGO (botón "Invitar por WhatsApp"; si no hay sesión, el código se guarda y aparece escrito en Mesas), vista previa de la mesa antes de unirse (función peek_game_table) y botón "Unirse a la llamada" con el enlace que pega el DM (columna call_link).
   - Modo DM: interruptor Jugador/DM; en DM, inicio con sus mesas y sin sus personajes.
   - Invitación con enlace: el DM la comparte por WhatsApp; al abrirla se entra directo a la mesa (sin escribir el código).

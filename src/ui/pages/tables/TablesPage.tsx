@@ -86,7 +86,7 @@ function TablesContent() {
   );
 }
 
-function TableList({ title, tables, empty }: { title: string; tables: GameTable[]; empty: string }) {
+export function TableList({ title, tables, empty }: { title: string; tables: GameTable[]; empty: string }) {
   return (
     <div className="panel">
       <h2>{title}</h2>
@@ -168,7 +168,7 @@ function JoinTableForm({ defaultName }: { defaultName: string }) {
   );
 }
 
-function CreateTableForm({ defaultName }: { defaultName: string }) {
+export function CreateTableForm({ defaultName }: { defaultName: string }) {
   const navigate = useNavigate();
   const [tableName, setTableName] = useState("");
   const [edition, setEdition] = useState<TableEdition>("mixed");

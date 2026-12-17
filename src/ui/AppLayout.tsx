@@ -2,6 +2,8 @@ import { lazy, Suspense, useEffect } from "react";
 import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
 import { listMyTables } from "../cloud/tablesApi";
+import { useAppMode } from "./appMode";
+import ModeSwitch from "./components/ModeSwitch";
 import NavIcon from "./components/NavIcon";
 import DiceTray from "./dice/DiceTray";
 import { setRollContext } from "./dice/diceStore";
@@ -17,6 +19,7 @@ export default function AppLayout() {
   const online = useOnlineStatus();
   const dice3d = useDice3dEnabled();
   const { received, userId } = useCloudState();
+  const dm = useAppMode() === "dm";
 
   // Arranca la sincronización con la nube (si está configurada y hay sesión iniciada).
   useEffect(() => startCloudSync(), []);
@@ -41,13 +44,22 @@ export default function AppLayout() {
           Grimorio
         </Link>
         <nav className="main-nav">
-          <NavLink to="/" end>
-            Personajes
-          </NavLink>
-          <NavLink to="/mesas">Mesas</NavLink>
+          {dm ? (
+            <NavLink to="/" end>
+              Mis mesas
+            </NavLink>
+          ) : (
+            <>
+              <NavLink to="/" end>
+                Personajes
+              </NavLink>
+              <NavLink to="/mesas">Mesas</NavLink>
+            </>
+          )}
           <NavLink to="/catalogo">Catálogo</NavLink>
           <NavLink to="/ajustes">Ajustes</NavLink>
         </nav>
+        <ModeSwitch />
       </header>
 
       {!online && (
@@ -61,15 +73,24 @@ export default function AppLayout() {
       </main>
 
       {/* En el teléfono, la navegación va abajo, al alcance del pulgar. */}
-      <nav className="bottom-nav" aria-label="Navegación principal">
-        <NavLink to="/" end>
-          <NavIcon name="characters" />
-          Personajes
-        </NavLink>
-        <NavLink to="/mesas">
-          <NavIcon name="tables" />
-          Mesas
-        </NavLink>
+      <nav className={dm ? "bottom-nav bottom-nav-dm" : "bottom-nav"} aria-label="Navegación principal">
+        {dm ? (
+          <NavLink to="/" end>
+            <NavIcon name="tables" />
+            Mis mesas
+          </NavLink>
+        ) : (
+          <>
+            <NavLink to="/" end>
+              <NavIcon name="characters" />
+              Personajes
+            </NavLink>
+            <NavLink to="/mesas">
+              <NavIcon name="tables" />
+              Mesas
+            </NavLink>
+          </>
+        )}
         <NavLink to="/catalogo">
           <NavIcon name="catalog" />
           Catálogo
@@ -81,8 +102,7 @@ export default function AppLayout() {
       </nav>
 
       <footer className="app-footer">
-        Herramienta personal no oficial, compatible con 5E. Incluye material del SRD 5.1 y
-        SRD 5.2.1 (CC-BY-4.0).
+        Herramienta personal no oficial, compatible con 5E. Incluye material del SRD 5.1 y SRD 5.2.1 (CC-BY-4.0).
       </footer>
 
       {received.length > 0 && (
