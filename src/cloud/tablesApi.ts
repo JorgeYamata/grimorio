@@ -42,6 +42,31 @@ export async function joinGameTable(code: string, displayName: string): Promise<
   return String(data);
 }
 
+export interface TablePreview {
+  id: string;
+  name: string;
+  dmName: string;
+  edition: TableEdition;
+  isDm: boolean;
+  isMember: boolean;
+}
+
+// A qué mesa invita un código (requiere supabase/distancia.sql). null si el código no existe.
+export async function peekGameTable(code: string): Promise<TablePreview | null> {
+  const { data, error } = await client().rpc("peek_game_table", { p_code: normalizeInviteCode(code) });
+  if (error) fail("revisar la invitación", error.message);
+  const row = (data as Record<string, unknown>[] | null)?.[0];
+  if (!row) return null;
+  return {
+    id: String(row.id),
+    name: String(row.name),
+    dmName: String(row.dm_name),
+    edition: gameTableSchema.shape.edition.parse(row.edition),
+    isDm: row.is_dm === true,
+    isMember: row.is_member === true,
+  };
+}
+
 export interface MyTables {
   asDm: GameTable[];
   asPlayer: GameTable[];
@@ -133,6 +158,12 @@ export async function renameGameTable(tableId: string, name: string): Promise<vo
 export async function setTableLevelMode(tableId: string, levelMode: "xp" | "milestone"): Promise<void> {
   const { error } = await client().from("game_tables").update({ level_mode: levelMode }).eq("id", tableId);
   if (error) fail("cambiar la forma de subir de nivel", error.message);
+}
+
+// Enlace de la videollamada (solo el DM; requiere supabase/distancia.sql). null lo quita.
+export async function setTableCallLink(tableId: string, link: string | null): Promise<void> {
+  const { error } = await client().from("game_tables").update({ call_link: link }).eq("id", tableId);
+  if (error) fail("guardar el enlace de la llamada", error.message);
 }
 
 export async function deleteGameTable(tableId: string): Promise<void> {

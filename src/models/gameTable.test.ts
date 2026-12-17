@@ -1,11 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { CURRENT_SCHEMA_VERSION, defaultCharacterData, type Character } from "./character";
 import {
+  callLinkLabel,
+  cleanCallLink,
   editionAllowed,
   formatInviteCode,
+  gameTableSchema,
+  inviteLink,
+  inviteMessage,
   isValidInviteCode,
   normalizeInviteCode,
   summarizeCharacter,
+  whatsappShareUrl,
 } from "./gameTable";
 
 describe("códigos de invitación", () => {
@@ -46,7 +52,17 @@ describe("resumen para el DM", () => {
       schemaVersion: CURRENT_SCHEMA_VERSION,
       edition: "2024",
       name: "Elara",
-      classes: [{ classId: "paladin", name: "Paladín", subclass: "", level: 3, casterType: "half", spellAbility: "cha", hitDie: 10 }],
+      classes: [
+        {
+          classId: "paladin",
+          name: "Paladín",
+          subclass: "",
+          level: 3,
+          casterType: "half",
+          spellAbility: "cha",
+          hitDie: 10,
+        },
+      ],
       species: "Tiefling",
       background: "",
       alignment: "",
@@ -58,9 +74,53 @@ describe("resumen para el DM", () => {
     } as Character;
 
     const summary = summarizeCharacter(character);
-    expect(summary).toMatchObject({ name: "Elara", level: 3, hpCurrent: 12, hpMax: 28, inspiration: 1, deleted: false });
+    expect(summary).toMatchObject({
+      name: "Elara",
+      level: 3,
+      hpCurrent: 12,
+      hpMax: 28,
+      inspiration: 1,
+      deleted: false,
+    });
     expect(summary.armorClass).toBe(10); // sin armadura, DES 10
     expect(summary.passivePerception).toBe(10);
     expect(summary.conditions).toEqual(["poisoned"]);
+  });
+});
+
+describe("invitaciones y llamada", () => {
+  it("arma el enlace directo a Unirme", () => {
+    expect(inviteLink("abc-123", "https://jorgeyamata.github.io/grimorio/")).toBe(
+      "https://jorgeyamata.github.io/grimorio/#/unirse/ABC123",
+    );
+  });
+
+  it("el texto de WhatsApp lleva el enlace y el código", () => {
+    const text = inviteMessage("Strahd", "ABC123", "https://x/#/unirse/ABC123");
+    expect(text).toContain("https://x/#/unirse/ABC123");
+    expect(text).toContain("ABC-123");
+    expect(whatsappShareUrl(text)).toMatch(/^https:\/\/wa\.me\/\?text=/);
+  });
+
+  it("solo acepta enlaces de llamada https", () => {
+    expect(cleanCallLink("  https://call.whatsapp.com/video/AbCd ")).toBe("https://call.whatsapp.com/video/AbCd");
+    expect(cleanCallLink("http://call.whatsapp.com/x")).toBeNull();
+    expect(cleanCallLink("javascript:alert(1)")).toBeNull();
+    expect(cleanCallLink("no es enlace")).toBeNull();
+    expect(callLinkLabel("https://call.whatsapp.com/video/x")).toBe("WhatsApp");
+    expect(callLinkLabel("https://meet.google.com/abc")).toBe("Google Meet");
+  });
+
+  it("las mesas sin la columna nueva no truenan", () => {
+    const table = gameTableSchema.parse({
+      id: "t",
+      name: "Mesa",
+      edition: "mixed",
+      dm: "u",
+      dm_name: "DM",
+      invite_code: "ABC123",
+      created_at: "2026-01-01",
+    });
+    expect(table.call_link).toBeNull();
   });
 });

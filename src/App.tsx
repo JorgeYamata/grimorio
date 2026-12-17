@@ -6,6 +6,7 @@ import CharacterSheetPage from "./ui/pages/CharacterSheetPage";
 import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
 import SettingsPage from "./ui/pages/SettingsPage";
+import JoinPage from "./ui/pages/tables/JoinPage";
 import TablePage from "./ui/pages/tables/TablePage";
 import TablesPage from "./ui/pages/tables/TablesPage";
 import AttributesTab from "./ui/pages/sheet/AttributesTab";
@@ -40,6 +41,7 @@ export default function App() {
 
         <Route path="mesas" element={<TablesPage />} />
         <Route path="mesa/:id" element={<TablePage />} />
+        <Route path="unirse/:code" element={<JoinPage />} />
         <Route path="catalogo" element={<CatalogPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Placeholder title="Página no encontrada" />} />

@@ -4,8 +4,12 @@ import { Link, useNavigate } from "react-router";
 import { useCloudState } from "../../../cloud/cloudSync";
 import { createGameTable, joinGameTable, listMyTables, type MyTables } from "../../../cloud/tablesApi";
 import {
+  clearPendingInvite,
   isValidInviteCode,
   normalizeInviteCode,
+  readPendingInvite,
+  readTableName,
+  saveTableName,
   tableEditionLabel,
   type GameTable,
   type TableEdition,
@@ -45,7 +49,7 @@ function TablesContent() {
 
   const load = () => setReloadKey((key) => key + 1);
 
-  const defaultName = cloud.email?.split("@")[0] ?? "";
+  const defaultName = readTableName(cloud.email?.split("@")[0] ?? "");
 
   return (
     <section>
@@ -107,7 +111,7 @@ function TableList({ title, tables, empty }: { title: string; tables: GameTable[
 
 function JoinTableForm({ defaultName }: { defaultName: string }) {
   const navigate = useNavigate();
-  const [code, setCode] = useState("");
+  const [code, setCode] = useState(readPendingInvite); // si abrió una invitación antes de iniciar sesión
   const [name, setName] = useState(defaultName);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -119,6 +123,8 @@ function JoinTableForm({ defaultName }: { defaultName: string }) {
     setBusy(true);
     try {
       const tableId = await joinGameTable(clean, name);
+      saveTableName(name);
+      clearPendingInvite();
       navigate(`/mesa/${tableId}`);
     } catch (joinError) {
       setError(joinError instanceof Error ? joinError.message : "No se pudo unir.");

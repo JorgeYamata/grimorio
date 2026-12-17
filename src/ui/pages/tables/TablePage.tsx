@@ -18,13 +18,17 @@ import type { Character } from "../../../models/character";
 import {
   editionAllowed,
   formatInviteCode,
+  inviteLink,
+  inviteMessage,
   summarizeCharacter,
   tableEditionLabel,
   type TableMember,
+  whatsappShareUrl,
 } from "../../../models/gameTable";
 import EditableField from "../../components/EditableField";
 import { characterSubtitle, conditionLabels } from "../../labels";
 import AwardsPanel from "./AwardsPanel";
+import CallPanel from "./CallPanel";
 import CloudGate from "./CloudGate";
 import TableRollsPanel from "./TableRollsPanel";
 
@@ -120,27 +124,31 @@ function DmView({ details, characters, reload }: DmViewProps) {
   const code = formatInviteCode(table.invite_code);
   const safe = makeSafeAction(setMessage);
 
-  async function copyCode() {
+  const link = inviteLink(table.invite_code);
+  const inviteText = inviteMessage(table.name, table.invite_code, link);
+
+  async function copyLink() {
     try {
-      await navigator.clipboard.writeText(table.invite_code);
-      setMessage("Código copiado.");
+      await navigator.clipboard.writeText(inviteText);
+      setMessage("Invitación copiada: pégala en el chat de tus jugadores.");
     } catch {
-      setMessage(`Tu código es ${code}.`);
+      setMessage(`Tu enlace es ${link}`);
     }
   }
 
-  async function shareCode() {
-    const text = `Únete a mi mesa "${table.name}" en Grimorio con el código ${code}: ${window.location.origin}${window.location.pathname}`;
+  async function shareLink() {
     if (navigator.share) {
-      await navigator.share({ title: "Grimorio", text }).catch(() => undefined);
+      await navigator.share({ title: "Grimorio", text: inviteText }).catch(() => undefined);
     } else {
-      await copyCode();
+      await copyLink();
     }
   }
 
   async function handleRegenerate() {
     if (
-      !window.confirm("¿Cambiar el código? El anterior dejará de funcionar (los jugadores que ya entraron se quedan).")
+      !window.confirm(
+        "¿Cambiar el código? El código y el enlace anteriores dejarán de funcionar (los jugadores que ya entraron se quedan).",
+      )
     )
       return;
     await regenerateInviteCode(table.id);
@@ -167,22 +175,35 @@ function DmView({ details, characters, reload }: DmViewProps) {
       </div>
       <p className="muted">Eres el DM de esta mesa.</p>
 
+      <CallPanel table={table} isDm reload={reload} />
+
       <div className="panel invite-panel">
-        <h2>Código para invitar</h2>
+        <h2>Invitar jugadores</h2>
         <p className="invite-code">{code}</p>
         <div className="backup-actions">
-          <button type="button" className="button button-primary" onClick={safe(shareCode)}>
+          <a
+            className="button button-primary"
+            href={whatsappShareUrl(inviteText)}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Invitar por WhatsApp
+          </a>
+          <button type="button" className="button" onClick={safe(shareLink)}>
             Compartir
           </button>
-          <button type="button" className="button" onClick={safe(copyCode)}>
-            Copiar
+          <button type="button" className="button" onClick={safe(copyLink)}>
+            Copiar invitación
           </button>
           <button type="button" className="button" onClick={safe(handleRegenerate)}>
             Cambiar código
           </button>
         </div>
         {message && <p className="hint">{message}</p>}
-        <p className="hint">Tus jugadores entran en Grimorio → Mesas → "Unirme a una mesa" y escriben este código.</p>
+        <p className="hint">
+          Al tocar el enlace, tus jugadores entran directo a la mesa. También pueden escribir el código en Mesas →
+          "Unirme a una mesa".
+        </p>
       </div>
 
       <div className="panel">
@@ -356,6 +377,8 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
         <span className={`edition-badge edition-${table.edition}`}>Reglas {tableEditionLabel(table.edition)}</span>
       </div>
       <p className="muted">DM: {table.dm_name}</p>
+
+      <CallPanel table={table} isDm={false} reload={reload} />
 
       <div className="panel form">
         <h2>Tu personaje en esta mesa</h2>

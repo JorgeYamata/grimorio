@@ -12,6 +12,7 @@ export const gameTableSchema = z.object({
   dm: z.string(),
   dm_name: z.string(),
   invite_code: z.string(),
+  call_link: z.string().nullable().default(null), // existe tras correr supabase/distancia.sql
   created_at: z.string(),
 });
 export type GameTable = z.infer<typeof gameTableSchema>;
@@ -50,6 +51,88 @@ export function isValidInviteCode(code: string): boolean {
 // "ABC123" → "ABC-123", más fácil de leer en voz alta.
 export function formatInviteCode(code: string): string {
   return code.length === 6 ? `${code.slice(0, 3)}-${code.slice(3)}` : code;
+}
+
+// Enlace que abre la app directo en "Unirme" con el código ya puesto: …/grimorio/#/unirse/ABC123
+export function inviteLink(code: string, base = `${window.location.origin}${window.location.pathname}`): string {
+  return `${base}#/unirse/${normalizeInviteCode(code)}`;
+}
+
+export function inviteMessage(tableName: string, code: string, link: string): string {
+  return `Únete a mi mesa "${tableName}" en Grimorio: ${link}\n(Si te lo pide, el código es ${formatInviteCode(code)}.)`;
+}
+
+// Abre WhatsApp para elegir a quién mandarle el texto.
+export function whatsappShareUrl(text: string): string {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
+
+// Enlace de la llamada: cualquier https corto (WhatsApp, Meet, Discord…). Devuelve null si no sirve.
+export function cleanCallLink(input: string): string | null {
+  const trimmed = input.trim();
+  if (trimmed.length === 0 || trimmed.length > 300) return null;
+  try {
+    const url = new URL(trimmed);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function callLinkLabel(link: string): string {
+  const host = new URL(link).hostname;
+  if (host.endsWith("whatsapp.com")) return "WhatsApp";
+  if (host === "meet.google.com") return "Google Meet";
+  if (host.endsWith("discord.gg") || host.endsWith("discord.com")) return "Discord";
+  if (host.endsWith("zoom.us")) return "Zoom";
+  return host;
+}
+
+// Código de una invitación abierta antes de iniciar sesión: se guarda para escribirlo solo después.
+const PENDING_INVITE_KEY = "grimorio.pendingInvite";
+
+export function savePendingInvite(code: string): void {
+  try {
+    window.localStorage.setItem(PENDING_INVITE_KEY, normalizeInviteCode(code));
+  } catch {
+    // sin almacenamiento: el jugador escribe el código a mano
+  }
+}
+
+export function readPendingInvite(): string {
+  try {
+    const code = window.localStorage.getItem(PENDING_INVITE_KEY) ?? "";
+    return isValidInviteCode(code) ? code : "";
+  } catch {
+    return "";
+  }
+}
+
+export function clearPendingInvite(): void {
+  try {
+    window.localStorage.removeItem(PENDING_INVITE_KEY);
+  } catch {
+    // nada que limpiar
+  }
+}
+
+// Último nombre que usó el jugador en una mesa, para no escribirlo cada vez.
+const TABLE_NAME_KEY = "grimorio.tableName";
+
+export function readTableName(fallback: string): string {
+  try {
+    return window.localStorage.getItem(TABLE_NAME_KEY) || fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveTableName(name: string): void {
+  try {
+    window.localStorage.setItem(TABLE_NAME_KEY, name.trim());
+  } catch {
+    // sin almacenamiento: no pasa nada
+  }
 }
 
 // Lo que el DM ve de cada personaje en la mesa.

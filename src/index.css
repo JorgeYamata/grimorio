@@ -1443,6 +1443,20 @@ button.button:disabled {
   color: var(--gold);
 }
 
+/* ===== Jugar a distancia ===== */
+.call-button {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  padding-block: 0.9rem;
+  font-size: 1.1rem;
+  text-decoration: none;
+}
+
+.join-invite h2 {
+  margin-bottom: 0.25rem;
+}
+
 .invite-input {
   font-size: 1.3rem;
   letter-spacing: 0.15em;
