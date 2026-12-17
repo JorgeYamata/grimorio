@@ -1630,6 +1630,15 @@ button.button:disabled {
   color: var(--gold);
 }
 
+.sheet-initiative p {
+  margin: 0.25rem 0;
+}
+
+.sheet-initiative .initiative-value {
+  margin-left: 0.25rem;
+}
+
+.sheet-initiative.my-turn,
 .initiative-panel.my-turn {
   border-color: var(--gold);
   box-shadow: 0 0 18px rgb(212 174 98 / 0.35);
@@ -1733,6 +1742,13 @@ button.button:disabled {
 .add-enemy-fields {
   display: grid;
   grid-template-columns: 2fr 1fr 1fr 1.3fr;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.add-player-fields {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
   gap: 0.5rem;
   margin-top: 0.75rem;
 }

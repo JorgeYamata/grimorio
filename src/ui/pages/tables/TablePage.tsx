@@ -192,7 +192,15 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
 
       <PartyPanel members={members} characters={characters} online={online} />
 
-      <InitiativePanel table={table} isDm userId={userId} character={null} reloadTable={reload} />
+      <InitiativePanel
+        table={table}
+        isDm
+        userId={userId}
+        character={null}
+        reloadTable={reload}
+        members={members}
+        characters={characters}
+      />
 
       <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
 

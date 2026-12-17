@@ -32,9 +32,28 @@ export async function rollInitiative(tableId: string, name: string, bonus: numbe
   if (error) fail("tirar iniciativa", error.message);
 }
 
-// Solo el DM: un enemigo con un valor que ya tiene.
-export async function addInitiativeEntry(tableId: string, name: string, initiative: number, bonus: number) {
-  const { error } = await client().from("table_initiative").insert({ table_id: tableId, name, initiative, bonus });
+// Solo el DM: tira por un jugador de la mesa (requiere supabase/iniciativa-2.sql).
+export async function rollInitiativeFor(tableId: string, userId: string, name: string, bonus: number) {
+  const { error } = await client().rpc("roll_initiative_for", {
+    p_table: tableId,
+    p_user: userId,
+    p_name: name,
+    p_bonus: bonus,
+  });
+  if (error) fail("tirar por el jugador", error.message);
+}
+
+// Solo el DM: un enemigo (o un jugador, con userId) con un valor que ya tiene.
+export async function addInitiativeEntry(
+  tableId: string,
+  name: string,
+  initiative: number,
+  bonus: number,
+  userId: string | null = null,
+) {
+  const { error } = await client()
+    .from("table_initiative")
+    .insert({ table_id: tableId, name, initiative, bonus, user_id: userId });
   if (error) fail("agregar a la iniciativa", error.message);
 }
 

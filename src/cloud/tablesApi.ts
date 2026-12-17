@@ -129,6 +129,23 @@ export async function getLinkedCharacters(members: TableMember[]): Promise<Map<s
   return result;
 }
 
+// Mesa donde este personaje está enlazado (la más reciente), o null.
+export async function findLinkedTable(userId: string, characterId: string): Promise<GameTable | null> {
+  const { data, error } = await client()
+    .from("table_members")
+    .select("table_id")
+    .eq("user_id", userId)
+    .eq("character_id", characterId)
+    .order("joined_at", { ascending: false })
+    .limit(1);
+  if (error) fail("buscar la mesa del personaje", error.message);
+  const tableId = (data as { table_id: string }[])[0]?.table_id;
+  if (!tableId) return null;
+  const table = await client().from("game_tables").select("*").eq("id", tableId).maybeSingle();
+  if (table.error) fail("cargar la mesa", table.error.message);
+  return table.data ? gameTableSchema.parse(table.data) : null;
+}
+
 export async function linkCharacter(tableId: string, userId: string, characterId: string | null): Promise<void> {
   const { error } = await client()
     .from("table_members")

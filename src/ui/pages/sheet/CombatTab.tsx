@@ -12,6 +12,7 @@ import AttacksPanel from "../../components/AttacksPanel";
 import { hpBonusParts } from "../../../rules/core/hitPointBonus";
 import ClassResourcesPanel from "../../components/ClassResourcesPanel";
 import EditableField from "../../components/EditableField";
+import SheetInitiative from "../../components/SheetInitiative";
 import { conditionLabels, formatModifier } from "../../labels";
 import { convertDistances, feetToMeters, formatSpeed, metersToFeet, useDistanceUnits } from "../../units";
 
@@ -87,6 +88,7 @@ export default function CombatTab() {
 
   return (
     <div className="combat">
+      <SheetInitiative character={character} />
       <section className="panel hp-panel">
         <h2>Puntos de golpe</h2>
 
