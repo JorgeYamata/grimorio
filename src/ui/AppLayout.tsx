@@ -5,6 +5,7 @@ import { listMyTables } from "../cloud/tablesApi";
 import { useAppMode } from "./appMode";
 import ModeSwitch from "./components/ModeSwitch";
 import NavIcon from "./components/NavIcon";
+import CritEffect from "./dice/CritEffect";
 import DiceTray from "./dice/DiceTray";
 import { setRollContext } from "./dice/diceStore";
 import { startRollFeed } from "./dice/rollFeed";
@@ -126,6 +127,7 @@ export default function AppLayout() {
       )}
 
       <DiceTray />
+      <CritEffect />
       {dice3d && (
         <Suspense fallback={null}>
           <Dice3DOverlay />

@@ -102,6 +102,8 @@ Pendientes:
   - Sala de la mesa: quién está conectado (presencia en tiempo real), historial de tiradas en grande y, para el DM, PG y CA de todos.
   - Orden de iniciativa: todos tiran, la app ordena y el DM marca el turno actual (visible para todos).
   - Botón "Unirse a la llamada": el DM pega el enlace de llamada de WhatsApp y todos entran con un toque.
+- Hecho: efecto de crítico y pifia (src/ui/dice/CritEffect.tsx). Cuando TU d20 saca 20 natural: estallido dorado "¡Crítico!" con chispas y vibración; 1 natural: viñeta roja, grieta, "Pifia" que cae y sacudida de pantalla. Espera a que termine la animación del dado; con "menos movimiento" del sistema solo sale el texto.
+- **Bestiario del SRD** (antes del lanzamiento): monstruos del SRD 5.1 (texto oficial en español del PDF) y del SRD 5.2.1 (nuestra traducción), CC-BY-4.0. Solo los del SRD (no hay contemplador, azotamentes, etc.). Para el DM: buscar, filtrar por VD/tipo, ver la ficha y "Agregar a la iniciativa" con su bonificador.
 - **Paquetes compartidos en la mesa** (antes del lanzamiento): el DM importa un paquete en la mesa y todos sus miembros ven esos hechizos (y dotes) mientras pertenezcan a ella; se guarda en Supabase con reglas de mesa. Los paquetes también deben poder traer dotes.
 - 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
