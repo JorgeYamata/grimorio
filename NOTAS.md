@@ -92,7 +92,8 @@ Pendientes:
   - Tablas del PDF que salen como un solo párrafo: se separan en scripts/srd/correcciones-2014.json (solo saltos de línea, sin cambiar palabras). Después: rasgos de subclase del SRD y dotes del SRD 2024.
 - **Jugar a distancia y Modo DM** (antes del lanzamiento):
   - Hecho (parte 3, requiere supabase/sala-en-vivo.sql): sala en vivo. Presencia (puntito verde, canal sala:<mesa>), panel "El grupo" del DM con PG (barra de color), CA, percepción pasiva, inspiración y estados; la mesa se recarga sola al cambiar jugadores, la mesa o los personajes (src/cloud/tableLive.ts); la tirada más reciente se ve en grande.
-  - Pendiente: orden de iniciativa.
+  - Hecho (parte 4, requiere supabase/iniciativa.sql): orden de iniciativa. El d20 lo tira el servidor (roll_initiative → roll_for_table, sale en el historial; las del DM son ocultas). Un jugador tira una sola vez (para repetir, el DM lo quita). El DM agrega enemigos (con "Cuántos" se numeran), corrige valores, empieza el combate, pasa turnos (Anterior/Siguiente, cuenta rondas) y lo termina. Al jugador le sale "¡Es tu turno!". Orden: mayor a menor, desempata el bonificador.
+  - Etapa "Jugar a distancia y Modo DM" completa. Siguiente: paquetes compartidos en la mesa.
   - Hecho (parte 2): Modo DM. Interruptor Jugador/DM en la barra de arriba (src/ui/appMode.ts, se guarda en el navegador). En DM el inicio es "Tus mesas" (solo las que diriges, con crear mesa) y la barra es Mis mesas · Catálogo · Ajustes.
   - Hecho (parte 1, requiere supabase/distancia.sql): enlace de invitación …/#/unirse/CODIGO (botón "Invitar por WhatsApp"; si no hay sesión, el código se guarda y aparece escrito en Mesas), vista previa de la mesa antes de unirse (función peek_game_table) y botón "Unirse a la llamada" con el enlace que pega el DM (columna call_link).
   - Modo DM: interruptor Jugador/DM; en DM, inicio con sus mesas y sin sus personajes.

@@ -30,6 +30,7 @@ import EditableField from "../../components/EditableField";
 import { characterSubtitle } from "../../labels";
 import AwardsPanel from "./AwardsPanel";
 import CallPanel from "./CallPanel";
+import InitiativePanel from "./InitiativePanel";
 import PartyPanel from "./PartyPanel";
 import CloudGate from "./CloudGate";
 import TableRollsPanel from "./TableRollsPanel";
@@ -190,6 +191,8 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
       <CallPanel table={table} isDm reload={reload} />
 
       <PartyPanel members={members} characters={characters} online={online} />
+
+      <InitiativePanel table={table} isDm userId={userId} character={null} reloadTable={reload} />
 
       <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
 
@@ -356,6 +359,14 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
       <p className="muted">DM: {table.dm_name}</p>
 
       <CallPanel table={table} isDm={false} reload={reload} />
+
+      <InitiativePanel
+        table={table}
+        isDm={false}
+        userId={userId}
+        character={(myCharacters ?? []).find((character) => character.id === me?.character_id) ?? null}
+        reloadTable={reload}
+      />
 
       <div className="panel form">
         <h2>Tu personaje en esta mesa</h2>

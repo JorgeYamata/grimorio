@@ -13,6 +13,8 @@ export const gameTableSchema = z.object({
   dm_name: z.string(),
   invite_code: z.string(),
   call_link: z.string().nullable().default(null), // existe tras correr supabase/distancia.sql
+  initiative_turn: z.string().nullable().default(null), // existe tras correr supabase/iniciativa.sql
+  initiative_round: z.number().int().default(0),
   created_at: z.string(),
 });
 export type GameTable = z.infer<typeof gameTableSchema>;
