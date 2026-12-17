@@ -170,3 +170,20 @@ export function summarizeCharacter(character: Character): MemberCharacterSummary
     deleted: character.deletedAt !== null,
   };
 }
+
+// Cómo va de salud un personaje, para colorear su barra de PG.
+export type HpState = "healthy" | "hurt" | "bloodied" | "down";
+
+export function hpState(current: number, max: number): HpState {
+  if (current <= 0) return "down";
+  if (max <= 0) return "healthy";
+  const ratio = current / max;
+  if (ratio <= 0.5) return "bloodied";
+  if (ratio < 1) return "hurt";
+  return "healthy";
+}
+
+export function hpPercent(current: number, max: number): number {
+  if (max <= 0) return 0;
+  return Math.max(0, Math.min(100, Math.round((current / max) * 100)));
+}

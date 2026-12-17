@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { syncNow, useCloudState } from "../../../cloud/cloudSync";
 import {
@@ -13,6 +13,7 @@ import {
   setTableLevelMode,
   type TableDetails,
 } from "../../../cloud/tablesApi";
+import { useTableChanges, useTablePresence } from "../../../cloud/tableLive";
 import { listCharacters } from "../../../db/characterRepository";
 import type { Character } from "../../../models/character";
 import {
@@ -20,16 +21,16 @@ import {
   formatInviteCode,
   inviteLink,
   inviteMessage,
-  summarizeCharacter,
   tableEditionLabel,
   type TableMember,
   whatsappShareUrl,
 } from "../../../models/gameTable";
 import { useAppMode } from "../../appMode";
 import EditableField from "../../components/EditableField";
-import { characterSubtitle, conditionLabels } from "../../labels";
+import { characterSubtitle } from "../../labels";
 import AwardsPanel from "./AwardsPanel";
 import CallPanel from "./CallPanel";
+import PartyPanel from "./PartyPanel";
 import CloudGate from "./CloudGate";
 import TableRollsPanel from "./TableRollsPanel";
 
@@ -74,7 +75,9 @@ function TableContent() {
     };
   }, [id, userId, reloadKey]);
 
-  const load = () => setReloadKey((key) => key + 1);
+  const load = useCallback(() => setReloadKey((key) => key + 1), []);
+  // En vivo: se recarga solo cuando cambian los jugadores, la mesa o (para el DM) sus personajes.
+  useTableChanges(id, details?.table.dm === userId, load);
 
   if (details === undefined && !error) return <p className="muted">Cargando la mesa…</p>;
   if (details === null) {
@@ -97,7 +100,7 @@ function TableContent() {
       {error && <p className="field-error">{error}</p>}
       {details &&
         (details.table.dm === userId ? (
-          <DmView details={details} characters={characters} reload={load} dmMode={dmMode} />
+          <DmView details={details} characters={characters} reload={load} dmMode={dmMode} userId={userId} />
         ) : (
           <PlayerView details={details} userId={userId} reload={load} />
         ))}
@@ -119,11 +122,13 @@ interface DmViewProps {
   characters: Map<string, Character>;
   reload: () => void;
   dmMode: boolean;
+  userId: string;
 }
 
-function DmView({ details, characters, reload, dmMode }: DmViewProps) {
+function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
   const navigate = useNavigate();
   const { table, members } = details;
+  const online = useTablePresence(table.id, userId, table.dm_name);
   const [message, setMessage] = useState("");
   const code = formatInviteCode(table.invite_code);
   const safe = makeSafeAction(setMessage);
@@ -184,6 +189,10 @@ function DmView({ details, characters, reload, dmMode }: DmViewProps) {
 
       <CallPanel table={table} isDm reload={reload} />
 
+      <PartyPanel members={members} characters={characters} online={online} />
+
+      <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
+
       <div className="panel invite-panel">
         <h2>Invitar jugadores</h2>
         <p className="invite-code">{code}</p>
@@ -227,7 +236,10 @@ function DmView({ details, characters, reload, dmMode }: DmViewProps) {
             {members.map((member) => (
               <li key={member.user_id} className="member-item">
                 <div className="member-header">
-                  <strong>{member.display_name}</strong>
+                  <span className="member-name">
+                    <span className={online.has(member.user_id) ? "presence-dot online" : "presence-dot"} />
+                    <strong>{member.display_name}</strong>
+                  </span>
                   <button
                     type="button"
                     className="button small button-danger"
@@ -236,17 +248,16 @@ function DmView({ details, characters, reload, dmMode }: DmViewProps) {
                     Sacar
                   </button>
                 </div>
-                <MemberCharacter member={member} character={characters.get(member.user_id)} />
+                <p className="muted">{memberCharacterLine(member, characters.get(member.user_id))}</p>
               </li>
             ))}
           </ul>
         )}
         <p className="hint">
-          Ves la hoja que cada jugador enlazó, pero no puedes cambiarla. La XP, las monedas y los objetos se dan abajo.
+          Ves la hoja que cada jugador enlazó (arriba, en "El grupo"), pero no puedes cambiarla. La XP, las monedas y
+          los objetos se dan abajo.
         </p>
       </div>
-
-      <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
 
       <AwardsPanel
         tableId={table.id}
@@ -296,53 +307,11 @@ function DmView({ details, characters, reload, dmMode }: DmViewProps) {
   );
 }
 
-function MemberCharacter({ member, character }: { member: TableMember; character: Character | undefined }) {
-  if (!member.character_id) return <p className="muted">Todavía no enlaza un personaje.</p>;
-  if (!character) {
-    return <p className="muted">Enlazó un personaje que todavía no se sube a la nube. Pídele que abra la app.</p>;
-  }
-  const summary = summarizeCharacter(character);
-  return (
-    <div className="member-character">
-      <p>
-        <strong>{summary.name}</strong>{" "}
-        <span className="muted">
-          · {characterSubtitle(character)} · Reglas {summary.edition}
-        </span>
-        {summary.deleted && <span className="item-tag tag-warning">en papelera</span>}
-      </p>
-      <div className="mini-stats">
-        <span>
-          PG <strong>{summary.hpCurrent}</strong>/{summary.hpMax}
-          {summary.hpTemp > 0 && ` (+${summary.hpTemp})`}
-        </span>
-        <span>
-          CA <strong>{summary.armorClass}</strong>
-        </span>
-        <span>
-          Percepción pasiva <strong>{summary.passivePerception}</strong>
-        </span>
-        <span>
-          Inspiración <strong>{summary.inspiration}</strong>
-        </span>
-        <span>
-          XP <strong>{summary.xp.toLocaleString("es-MX")}</strong>
-        </span>
-      </div>
-      {(summary.conditions.length > 0 || summary.exhaustion > 0) && (
-        <p className="hint">
-          {[
-            ...summary.conditions.map(
-              (condition) => conditionLabels[condition as keyof typeof conditionLabels] ?? condition,
-            ),
-            summary.exhaustion > 0 ? `Agotamiento ${summary.exhaustion}` : "",
-          ]
-            .filter(Boolean)
-            .join(" · ")}
-        </p>
-      )}
-    </div>
-  );
+function memberCharacterLine(member: TableMember, character: Character | undefined): string {
+  if (!member.character_id) return "Todavía no enlaza un personaje.";
+  if (!character) return "Enlazó un personaje que todavía no se sube a la nube. Pídele que abra la app.";
+  const deleted = character.deletedAt !== null ? " (en papelera)" : "";
+  return `${character.name} · ${characterSubtitle(character)} · Reglas ${character.edition}${deleted}`;
 }
 
 // ---------- Vista del jugador ----------
@@ -357,6 +326,7 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
   const navigate = useNavigate();
   const { table, members } = details;
   const me = members.find((member) => member.user_id === userId);
+  const online = useTablePresence(table.id, userId, me?.display_name ?? "Jugador");
   const myCharacters = useLiveQuery(listCharacters, []);
   const [message, setMessage] = useState("");
 
@@ -420,14 +390,15 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
       <div className="panel">
         <div className="section-header">
           <h2>Jugadores ({members.length})</h2>
-          <button type="button" className="button small" onClick={reload}>
-            Actualizar
-          </button>
+          <span className="muted">{online.has(table.dm) ? "Tu DM está conectado" : "Tu DM no está conectado"}</span>
         </div>
         <ul className="bonus-list">
           {members.map((member) => (
             <li key={member.user_id}>
-              <strong>{member.display_name}</strong>
+              <span className="member-name">
+                <span className={online.has(member.user_id) ? "presence-dot online" : "presence-dot"} />
+                <strong>{member.display_name}</strong>
+              </span>
               <span className="muted">
                 {member.user_id === userId ? "tú" : ""}
                 {member.character_id ? " · con personaje" : " · sin personaje todavía"}

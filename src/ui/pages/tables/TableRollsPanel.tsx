@@ -94,10 +94,10 @@ export default function TableRollsPanel({ tableId, tableName, isDm, character }:
         <p className="muted">Todavía nadie tira en esta mesa.</p>
       ) : (
         <ul className="table-rolls">
-          {rolls.map((entry) => {
+          {rolls.map((entry, index) => {
             const crit = criticalKind(entry.result);
             return (
-              <li key={entry.id} className={crit ?? ""}>
+              <li key={entry.id} className={[crit ?? "", index === 0 ? "roll-latest" : ""].join(" ").trim()}>
                 <div>
                   <strong>{entry.who}</strong>
                   {entry.label && <span> · {entry.label}</span>}

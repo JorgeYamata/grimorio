@@ -6,6 +6,8 @@ import {
   editionAllowed,
   formatInviteCode,
   gameTableSchema,
+  hpPercent,
+  hpState,
   inviteLink,
   inviteMessage,
   isValidInviteCode,
@@ -122,5 +124,21 @@ describe("invitaciones y llamada", () => {
       created_at: "2026-01-01",
     });
     expect(table.call_link).toBeNull();
+  });
+});
+
+describe("salud del grupo", () => {
+  it("clasifica los PG", () => {
+    expect(hpState(20, 20)).toBe("healthy");
+    expect(hpState(15, 20)).toBe("hurt");
+    expect(hpState(10, 20)).toBe("bloodied");
+    expect(hpState(0, 20)).toBe("down");
+  });
+
+  it("calcula el porcentaje de la barra sin salirse", () => {
+    expect(hpPercent(10, 20)).toBe(50);
+    expect(hpPercent(-3, 20)).toBe(0);
+    expect(hpPercent(25, 20)).toBe(100);
+    expect(hpPercent(5, 0)).toBe(0);
   });
 });
