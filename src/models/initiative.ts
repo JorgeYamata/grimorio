@@ -60,3 +60,24 @@ export interface EnemyHp {
 export function applyHpChange(hp: EnemyHp, amount: number): EnemyHp {
   return { ...hp, current: Math.max(0, Math.min(hp.max, hp.current - amount)) };
 }
+
+// Golpe de un jugador a una criatura del DM (tabla table_enemy_hits; solo la lee el DM).
+export const enemyHitSchema = z.object({
+  id: z.string(),
+  table_id: z.string(),
+  entry_id: z.string(),
+  entry_name: z.string(),
+  attacker_user: z.string(),
+  attacker_name: z.string(),
+  amount: z.number().int(),
+  label: z.string(),
+  hp_before: z.number().int().nullable(),
+  hp_after: z.number().int().nullable(),
+  created_at: z.string(),
+});
+export type EnemyHit = z.infer<typeof enemyHitSchema>;
+
+// Las criaturas del DM que un jugador puede atacar (en el orden de iniciativa).
+export function enemyEntries(sorted: InitiativeEntry[]): InitiativeEntry[] {
+  return sorted.filter((entry) => entry.user_id === null);
+}

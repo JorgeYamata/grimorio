@@ -6,8 +6,9 @@ import { useTableChanges } from "../../cloud/tableLive";
 import { findLinkedTable } from "../../cloud/tablesApi";
 import type { Character } from "../../models/character";
 import type { GameTable } from "../../models/gameTable";
-import { formatBonus, sortInitiative } from "../../models/initiative";
+import { enemyEntries, formatBonus, sortInitiative } from "../../models/initiative";
 import { computeStats } from "../../rules/characterStats";
+import HitEnemyForm from "../damage/HitEnemyForm";
 import { useOnlineStatus } from "../pwa/connection";
 
 // En la hoja: si el personaje está en una mesa con combate, tira iniciativa y ve el turno sin salir de aquí.
@@ -98,6 +99,7 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
         </div>
       )}
       {error && <p className="field-error">{error}</p>}
+      <HitEnemyForm enemies={enemyEntries(sorted)} attackerName={character.name} />
       <p className="hint">
         <Link to={`/mesa/${table.id}`}>Ver el orden completo en la mesa</Link>
       </p>

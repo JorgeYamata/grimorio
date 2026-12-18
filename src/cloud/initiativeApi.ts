@@ -1,5 +1,11 @@
-import { useEffect, useState } from "react";
-import { initiativeEntrySchema, type EnemyHp, type InitiativeEntry } from "../models/initiative";
+import { useEffect, useRef, useState } from "react";
+import {
+  enemyHitSchema,
+  initiativeEntrySchema,
+  type EnemyHit,
+  type EnemyHp,
+  type InitiativeEntry,
+} from "../models/initiative";
 import type { RollMode } from "../rules/dice";
 import { supabase } from "./supabaseClient";
 
@@ -49,6 +55,65 @@ export async function rollMonsterInitiative(
     p_hp: hp ?? 0,
   });
   if (error) fail("agregar al enemigo", error.message);
+}
+
+// Un jugador daña a una criatura del DM. Los PG se bajan en el servidor y nunca se le muestran
+// (requiere supabase/danio-enemigos.sql).
+export async function playerDamageEnemy(entryId: string, amount: number, label: string, attacker: string) {
+  const { error } = await client().rpc("player_damage_enemy", {
+    p_entry: entryId,
+    p_amount: amount,
+    p_label: label,
+    p_attacker: attacker,
+  });
+  if (error) {
+    const sqlMissing = /player_damage_enemy/.test(error.message) ? " (falta correr supabase/danio-enemigos.sql)" : "";
+    fail("dañar a la criatura", error.message + sqlMissing);
+  }
+}
+
+// Solo el DM: los golpes de los jugadores a sus criaturas, en vivo (los más nuevos primero).
+export function useEnemyHits(tableId: string, enabled: boolean, onHit: () => void): EnemyHit[] {
+  const [hits, setHits] = useState<EnemyHit[]>([]);
+  const callback = useRef(onHit);
+  useEffect(() => {
+    callback.current = onHit;
+  }, [onHit]);
+
+  useEffect(() => {
+    if (!enabled || !supabase) return;
+    const realtime = supabase;
+    let cancelled = false;
+    realtime
+      .from("table_enemy_hits")
+      .select("*")
+      .eq("table_id", tableId)
+      .order("created_at", { ascending: false })
+      .limit(5)
+      .then(({ data, error }) => {
+        if (cancelled || error) return; // sin el SQL: no hay registro
+        setHits(enemyHitSchema.array().parse(data));
+      });
+    const channel = realtime
+      .channel(`golpes:${tableId}`)
+      .on(
+        "postgres_changes",
+        { event: "INSERT", schema: "public", table: "table_enemy_hits", filter: `table_id=eq.${tableId}` },
+        (payload) => {
+          const parsed = enemyHitSchema.safeParse(payload.new);
+          if (!parsed.success) return;
+          setHits((current) => [parsed.data, ...current].slice(0, 5));
+          callback.current();
+        },
+      )
+      .subscribe();
+    return () => {
+      cancelled = true;
+      void realtime.removeChannel(channel);
+    };
+  }, [tableId, enabled]);
+
+  return hits;
 }
 
 // Solo el DM: PG de los enemigos de la mesa, por id de la fila de iniciativa.

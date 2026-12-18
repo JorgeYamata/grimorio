@@ -1819,6 +1819,66 @@ button.button:disabled {
   font-weight: 700;
 }
 
+.hit-enemy {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.hit-enemy h3,
+.enemy-hits h3 {
+  margin: 0 0 0.5rem;
+  color: var(--gold);
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+}
+
+.hit-enemy-fields {
+  display: grid;
+  grid-template-columns: 1.4fr 0.7fr 1.4fr;
+  gap: 0.5rem;
+}
+
+.hit-enemy .form-actions {
+  flex-wrap: wrap;
+  margin-top: 0.6rem;
+}
+
+@media (max-width: 640px) {
+  .hit-enemy-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .hit-enemy-fields label:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
+.enemy-hits {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--wine);
+  border-radius: var(--radius-small);
+  background: rgb(120 10 25 / 0.12);
+}
+
+.enemy-hits ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enemy-hit-hp {
+  color: var(--text-muted);
+}
+
+.enemy-hit-hp.down {
+  color: #ff8a8a;
+  font-weight: 700;
+}
+
 .damage-send {
   margin-top: 0.6rem;
   padding: 0.6rem 0.75rem;

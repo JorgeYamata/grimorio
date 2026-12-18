@@ -10,12 +10,14 @@ import {
   setEnemyHp,
   setInitiativeTurn,
   setInitiativeValue,
+  useEnemyHits,
   useInitiative,
 } from "../../../cloud/initiativeApi";
 import type { Character } from "../../../models/character";
 import type { GameTable, TableMember } from "../../../models/gameTable";
 import {
   applyHpChange,
+  enemyEntries,
   formatBonus,
   nextTurn,
   previousTurn,
@@ -24,6 +26,7 @@ import {
   type InitiativeEntry,
 } from "../../../models/initiative";
 import { computeStats } from "../../../rules/characterStats";
+import HitEnemyForm from "../../damage/HitEnemyForm";
 import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
@@ -65,6 +68,7 @@ export default function InitiativePanel({
   const [openSheet, setOpenSheet] = useState<string | null>(null);
   const [secretRolls, setSecretRolls] = useState(readSecretRolls);
   const enemyHp = useEnemyHp(table.id, isDm, entries);
+  const hits = useEnemyHits(table.id, isDm, enemyHp.reload); // golpes de los jugadores (solo el DM)
 
   const sorted = sortInitiative(entries);
   const inCombat = table.initiative_round > 0;
@@ -199,6 +203,30 @@ export default function InitiativePanel({
       )}
 
       {!isDm && <PlayerRoll tableId={table.id} character={character} mine={mine} busy={busy} run={run} />}
+      {!isDm && inCombat && (
+        <HitEnemyForm enemies={enemyEntries(sorted)} attackerName={character?.name ?? mine?.name ?? "Jugador"} />
+      )}
+
+      {isDm && hits.length > 0 && (
+        <div className="enemy-hits">
+          <h3>Golpes de los jugadores</h3>
+          <ul>
+            {hits.map((hit) => (
+              <li key={hit.id}>
+                <strong>{hit.attacker_name}</strong> le hizo <strong>{hit.amount}</strong> a {hit.entry_name}
+                {hit.label && ` (${hit.label})`}
+                {hit.hp_before !== null && (
+                  <span className={hit.hp_after === 0 ? "enemy-hit-hp down" : "enemy-hit-hp"}>
+                    {" "}
+                    · PG {hit.hp_before} → {hit.hp_after}
+                    {hit.hp_after === 0 && " ¡Derrotado!"}
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {isDm && (
         <>
