@@ -8,4 +8,10 @@ describe("aviso de daño", () => {
     );
     expect(damageText({ source: "El DM", amount: 3, damage_type: null, label: "" })).toBe("El DM te hizo 3 de daño");
   });
+
+  it("dice cuando es curación", () => {
+    expect(
+      damageText({ source: "Isolde", amount: 8, damage_type: null, label: "Curar heridas", kind: "healing" }),
+    ).toBe("Isolde te curó 8 PG (Curar heridas)");
+  });
 });

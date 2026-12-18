@@ -33,7 +33,7 @@ export function useTableChanges(tableId: string, watchCharacters: boolean, onCha
   }, [onChange]);
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || !tableId) return;
     const client = supabase;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const notify = () => {

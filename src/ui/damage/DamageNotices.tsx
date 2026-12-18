@@ -8,25 +8,39 @@ export default function DamageNotices() {
   return (
     <div className="damage-notices" role="status" aria-live="polite">
       {notices.map((notice) => (
-        <div key={notice.id} className={notice.hpAfter === 0 ? "damage-notice down" : "damage-notice"}>
+        <div
+          key={notice.id}
+          className={["damage-notice", notice.kind, notice.kind === "damage" && notice.hpAfter === 0 ? "down" : ""]
+            .filter(Boolean)
+            .join(" ")}
+        >
           <p>
-            {notice.text}{" "}
-            <strong>
-              PG {notice.before.hpCurrent} → {notice.hpAfter}/{notice.hpMax}
-            </strong>
-            {notice.hpAfter === 0 && " ¡Caes inconsciente!"}
+            {notice.text}
+            {notice.before && (
+              <>
+                {" "}
+                <strong>
+                  PG {notice.before.hpCurrent} → {notice.hpAfter}/{notice.hpMax}
+                </strong>
+                {notice.kind === "damage" && notice.hpAfter === 0 && " ¡Caes inconsciente!"}
+              </>
+            )}
           </p>
           <div className="damage-notice-actions">
-            <Link
-              to={`/personaje/${notice.characterId}`}
-              className="button small"
-              onClick={() => dismissNotice(notice.id)}
-            >
-              Ver hoja
-            </Link>
-            <button type="button" className="button small" onClick={() => void undoNotice(notice.id)}>
-              Deshacer
-            </button>
+            {notice.characterId && (
+              <Link
+                to={`/personaje/${notice.characterId}`}
+                className="button small"
+                onClick={() => dismissNotice(notice.id)}
+              >
+                Ver hoja
+              </Link>
+            )}
+            {notice.before && (
+              <button type="button" className="button small" onClick={() => void undoNotice(notice.id)}>
+                Deshacer
+              </button>
+            )}
             <button
               type="button"
               className="button small"

@@ -195,6 +195,7 @@ export function useInitiative(tableId: string): { entries: InitiativeEntry[]; er
   const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
+    if (!tableId) return; // sin mesa (la hoja de un personaje que no está en combate)
     let cancelled = false;
     listInitiative(tableId)
       .then((result) => {
@@ -211,7 +212,7 @@ export function useInitiative(tableId: string): { entries: InitiativeEntry[]; er
   }, [tableId, reloadKey]);
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase || !tableId) return;
     const realtime = supabase;
     const channel = realtime
       .channel(`iniciativa:${tableId}`)

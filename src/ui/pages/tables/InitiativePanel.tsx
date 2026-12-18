@@ -13,6 +13,7 @@ import {
   useEnemyHits,
   useInitiative,
 } from "../../../cloud/initiativeApi";
+import { useSaveRequests } from "../../../cloud/savesApi";
 import type { Character } from "../../../models/character";
 import type { GameTable, TableMember } from "../../../models/gameTable";
 import {
@@ -31,6 +32,7 @@ import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
 const EnemySheet = lazy(() => import("./EnemySheet"));
+const SaveRequestCard = lazy(() => import("./SaveRequestCard"));
 
 const SECRET_KEY = "grimorio.enemyRollsSecret";
 
@@ -69,6 +71,8 @@ export default function InitiativePanel({
   const [secretRolls, setSecretRolls] = useState(readSecretRolls);
   const enemyHp = useEnemyHp(table.id, isDm, entries);
   const hits = useEnemyHits(table.id, isDm, enemyHp.reload); // golpes de los jugadores (solo el DM)
+  const saveRequests = useSaveRequests(table.id, isDm); // salvaciones que piden los jugadores (solo el DM)
+  const [saveLog, setSaveLog] = useState<string[] | null>(null);
 
   const sorted = sortInitiative(entries);
   const inCombat = table.initiative_round > 0;
@@ -205,6 +209,45 @@ export default function InitiativePanel({
       {!isDm && <PlayerRoll tableId={table.id} character={character} mine={mine} busy={busy} run={run} />}
       {!isDm && inCombat && (
         <HitEnemyForm enemies={enemyEntries(sorted)} attackerName={character?.name ?? mine?.name ?? "Jugador"} />
+      )}
+
+      {isDm && saveRequests.requests.length > 0 && (
+        <div className="save-requests">
+          <h3>Salvaciones que piden tus jugadores</h3>
+          <Suspense fallback={<p className="muted">Cargando…</p>}>
+            {saveRequests.requests.map((request) => (
+              <SaveRequestCard
+                key={request.id}
+                request={request}
+                entries={sorted}
+                hp={enemyHp.map}
+                table={{ id: table.id, name: table.name }}
+                secret={secretRolls}
+                onResolved={(lines) => {
+                  setSaveLog(lines);
+                  enemyHp.reload();
+                  saveRequests.reload();
+                }}
+              />
+            ))}
+          </Suspense>
+        </div>
+      )}
+
+      {isDm && saveLog && (
+        <div className="enemy-hits">
+          <div className="section-header">
+            <h3>Resultado de las salvaciones</h3>
+            <button type="button" className="button small" onClick={() => setSaveLog(null)}>
+              ✕
+            </button>
+          </div>
+          <ul>
+            {saveLog.map((line, index) => (
+              <li key={index}>{index === 0 ? <strong>{line}</strong> : line}</li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {isDm && hits.length > 0 && (

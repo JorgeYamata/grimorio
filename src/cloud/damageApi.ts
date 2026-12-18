@@ -12,6 +12,7 @@ export const damageSchema = z.object({
   label: z.string(),
   amount: z.number().int(),
   damage_type: z.string().nullable(),
+  kind: z.enum(["damage", "healing"]).default("damage"), // existe tras correr supabase/hechizos-combate.sql
   created_at: z.string(),
   applied_at: z.string().nullable(),
 });

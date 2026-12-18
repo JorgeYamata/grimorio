@@ -1,9 +1,12 @@
+import { useState } from "react";
 import { useCloudState } from "../../cloud/cloudSync";
 import type { Character } from "../../models/character";
 import type { Spell, SpellEffect } from "../../models/spell";
 import type { CharacterStats } from "../../rules/characterStats";
 import { d20Formula } from "../../rules/dice";
 import { casterClassFor, planSpellCast } from "../../rules/core/spellEffects";
+import SpellTargets from "../combat/SpellTargets";
+import { useLinkedCombat } from "../combat/useLinkedCombat";
 import { roll } from "../dice/diceStore";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
@@ -20,6 +23,8 @@ interface SpellCastPanelProps {
 export default function SpellCastPanel({ spell, effect, castLevel, character, stats }: SpellCastPanelProps) {
   const cloud = useCloudState();
   const online = useOnlineStatus() && cloud.userId !== null;
+  const combat = useLinkedCombat(character); // si el personaje está en un combate de su mesa
+  const [rolled, setRolled] = useState<{ id: number; total: number } | null>(null);
   const casterClass = casterClassFor(spell, stats.spellcasting.classes, character.classes);
 
   if (!casterClass) {
@@ -53,12 +58,15 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
       ? "curación"
       : `daño${plan.amount.damageType ? ` de ${damageTypeLabels[plan.amount.damageType]}` : ""}`
     : "";
-  const rollThis = (formula: string, what: string) =>
+  const rollThis = (formula: string, what: string, keep = false) =>
     void roll({
       formula,
       label: `${spell.name} (${levelText}): ${what}`,
       character,
       online,
+    }).then((result) => {
+      // El daño o la curación que salió se propone para aplicarlo a los objetivos.
+      if (keep && result) setRolled({ id: Date.now(), total: result.result.total });
     });
 
   return (
@@ -86,7 +94,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
           <button
             type="button"
             className="roll-button"
-            onClick={() => rollThis(plan.amount!.formula, saveText ? `${amountText} · ${saveText}` : amountText)}
+            onClick={() => rollThis(plan.amount!.formula, saveText ? `${amountText} · ${saveText}` : amountText, true)}
           >
             {plan.amount.kind === "healing" ? "💚 Curación" : "🎲 Daño"} {plan.amount.formula}
           </button>
@@ -95,7 +103,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
           <button
             type="button"
             className="roll-button"
-            onClick={() => rollThis(plan.critical!, `crítico, ${amountText}`)}
+            onClick={() => rollThis(plan.critical!, `crítico, ${amountText}`, true)}
           >
             💥 Crítico {plan.critical}
           </button>
@@ -111,8 +119,19 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
       {plan.amount?.kind === "damage" && plan.attackBonus !== null && (
         <p className="hint">Tira el daño solo si el ataque impacta; con un 20 natural usa Crítico.</p>
       )}
-      {plan.save && !plan.amount && (
+      {plan.save && !plan.amount && !combat?.inCombat && (
         <p className="hint">No tiene daño: dile al DM la CD para que el objetivo haga su salvación.</p>
+      )}
+      {combat && (plan.amount || plan.save) && (
+        <SpellTargets
+          key={rolled?.id ?? 0}
+          combat={combat}
+          character={character}
+          spellName={spell.name}
+          plan={plan}
+          rolled={rolled?.total ?? null}
+          damageType={plan.amount?.damageType ? damageTypeLabels[plan.amount.damageType] : null}
+        />
       )}
     </div>
   );

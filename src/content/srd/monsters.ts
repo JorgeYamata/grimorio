@@ -1,3 +1,5 @@
+import type { Ability } from "../../models/character";
+import { parseSaveBonuses } from "../../models/saves";
 import data from "./data/monstruos-srd.json";
 
 // Bestiario del SRD (CC-BY-4.0). 2014: texto oficial en español del SRD 5.1.
@@ -68,6 +70,13 @@ export function abilityModifier(score: number): number {
 
 export function formatModifier(value: number): string {
   return value >= 0 ? `+${value}` : `${value}`;
+}
+
+const ABILITY_ORDER: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
+
+// Bonificador de salvación: el escrito en su ficha o, si no tiene, el modificador de la característica.
+export function monsterSaveBonus(monster: Monster, ability: Ability): number {
+  return parseSaveBonuses(monster.saves)[ability] ?? abilityModifier(monster.abilities[ABILITY_ORDER.indexOf(ability)]);
 }
 
 export function monsterInitiative(monster: Monster): number {

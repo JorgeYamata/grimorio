@@ -5,6 +5,7 @@ import {
   emptyMonsterFilters,
   filterMonsters,
   monsterInitiative,
+  monsterSaveBonus,
   SRD_MONSTERS,
 } from "./monsters";
 
@@ -49,5 +50,12 @@ describe("bestiario del SRD", () => {
     expect(dragons.every((monster) => monster.type === "Dragón" && monster.crValue >= 20)).toBe(true);
     expect(filterMonsters(SRD_MONSTERS, { ...emptyMonsterFilters, text: "golem" }).length).toBeGreaterThan(3);
     expect(CHALLENGE_RATINGS[0]).toBe("0");
+  });
+
+  it("da el bonificador de salvación de un monstruo", () => {
+    const goblin = find("Goblin");
+    expect(monsterSaveBonus(goblin, "dex")).toBe(2); // sin salvaciones escritas: su modificador
+    const withSaves = SRD_MONSTERS.find((monster) => monster.saves?.includes("Des +6"))!;
+    expect(monsterSaveBonus(withSaves, "dex")).toBe(6);
   });
 });
