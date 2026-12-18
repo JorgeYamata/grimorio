@@ -24,7 +24,7 @@ import {
   type InitiativeEntry,
 } from "../../../models/initiative";
 import { computeStats } from "../../../rules/characterStats";
-import { hpPercent } from "../../../models/gameTable";
+import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
 const EnemySheet = lazy(() => import("./EnemySheet"));
@@ -71,6 +71,20 @@ export default function InitiativePanel({
   const current = inCombat ? sorted.find((entry) => entry.id === table.initiative_turn) : undefined;
   const mine = sorted.find((entry) => entry.user_id === userId);
   const myTurn = Boolean(current && current.user_id === userId);
+
+  // A quién pueden atacar los enemigos: los jugadores en el orden (o, si aún no tiran, los de la mesa).
+  const playerEntries = sorted.filter((entry) => entry.user_id);
+  const targets = (
+    playerEntries.length > 0
+      ? playerEntries.map((entry) => ({ id: entry.user_id!, name: entry.name }))
+      : members.map((member) => ({
+          id: member.user_id,
+          name: characters.get(member.user_id)?.name ?? member.display_name,
+        }))
+  ).map((target) => {
+    const sheet = characters.get(target.id);
+    return { ...target, ac: sheet ? summarizeCharacter(sheet).armorClass : null };
+  });
 
   async function run(action: () => Promise<void>, after?: () => void) {
     setBusy(true);
@@ -169,6 +183,7 @@ export default function InitiativePanel({
                       monsterId={entry.monster_id}
                       displayName={entry.name}
                       rollTarget={{ table: { id: table.id, name: table.name }, secret: secretRolls }}
+                      targets={targets}
                     />
                   </Suspense>
                 ) : null

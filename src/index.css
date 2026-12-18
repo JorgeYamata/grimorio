@@ -1780,6 +1780,45 @@ button.button:disabled {
   font: inherit;
 }
 
+.enemy-target {
+  margin: 0.75rem 0;
+  padding: 0.6rem 0.75rem;
+  border: 1px dashed var(--border-gold);
+  border-radius: var(--radius-small);
+}
+
+.enemy-target-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem;
+}
+
+.enemy-target-row .field {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.enemy-target-ranges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 0.9rem;
+  margin: 0.5rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.enemy-target-ranges .chosen {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+
+.enemy-target-note {
+  margin: 0.5rem 0 0;
+  color: var(--gold);
+  font-weight: 700;
+}
+
 .enemy-roll-mode {
   display: flex;
   flex-wrap: wrap;

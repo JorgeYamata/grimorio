@@ -7,6 +7,7 @@ import {
   type Monster,
   type MonsterEntry,
 } from "../../content/srd/monsters";
+import type { ShownRoll } from "../../models/tableRoll";
 import { roll } from "../dice/diceStore";
 import { convertDistances, useDistanceUnits } from "../units";
 
@@ -18,26 +19,42 @@ export interface MonsterRollTarget {
   secret: boolean; // oculta: solo el DM; a la vista: sale en "Tiradas de la mesa"
 }
 
-type RollFn = (formula: string, what: string) => void;
+type RollKind = "attack" | "damage" | "other";
+type RollFn = (formula: string, what: string, kind?: RollKind) => void;
 
 interface MonsterCardProps {
   monster: Monster;
   children?: ReactNode; // acciones extra (agregar a la iniciativa)
   rollTarget?: MonsterRollTarget | null;
   displayName?: string; // "Goblin 2" en la iniciativa
+  targetName?: string | null; // a quién ataca: va en la etiqueta ("Cimitarra → Mago")
+  onRolled?: (kind: RollKind, what: string, result: ShownRoll) => void;
+  header?: ReactNode; // va arriba de las acciones (elegir objetivo)
 }
 
 // Bloque de estadísticas de un monstruo, con botones para tirar sus ataques y daños.
-export default function MonsterCard({ monster, children, rollTarget = null, displayName }: MonsterCardProps) {
+export default function MonsterCard({
+  monster,
+  children,
+  rollTarget = null,
+  displayName,
+  targetName = null,
+  onRolled,
+  header,
+}: MonsterCardProps) {
   const units = useDistanceUnits();
   const text = (value: string) => convertDistances(value, units);
   const who = displayName ?? monster.name;
-  const rollFor: RollFn = (formula, what) =>
+  const rollFor: RollFn = (formula, what, kind = "other") => {
+    const label = kind === "other" || !targetName ? what : `${what} → ${targetName}`;
     void roll(
       rollTarget
-        ? { formula, label: what, characterName: who, table: rollTarget.table, secret: rollTarget.secret, online: true }
-        : { formula, label: `${who} · ${what}` },
-    );
+        ? { formula, label, characterName: who, table: rollTarget.table, secret: rollTarget.secret, online: true }
+        : { formula, label: `${who} · ${label}` },
+    ).then((result) => {
+      if (result) onRolled?.(kind, what, result);
+    });
+  };
 
   const lines: [string, string | undefined][] = [
     ["Tiradas de salvación", monster.saves],
@@ -128,6 +145,7 @@ export default function MonsterCard({ monster, children, rollTarget = null, disp
       </p>
 
       {children}
+      {header}
 
       <EntryList entries={monster.traits} rollFor={rollFor} />
       <Section title="Acciones" entries={monster.actions} rollFor={rollFor} />
@@ -180,7 +198,9 @@ function EntryList({ entries, rollFor }: { entries?: MonsterEntry[]; rollFor: Ro
                     key={index}
                     type="button"
                     className={`button small ${item.kind === "attack" ? "button-primary" : ""}`}
-                    onClick={() => rollFor(item.formula, `${entry.name}${item.kind === "attack" ? "" : " (daño)"}`)}
+                    onClick={() =>
+                      rollFor(item.formula, `${entry.name}${item.kind === "attack" ? "" : " (daño)"}`, item.kind)
+                    }
                   >
                     {item.kind === "attack" ? `Atacar ${item.label}` : item.label}
                   </button>

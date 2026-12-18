@@ -82,7 +82,8 @@ function addHistory(roll: ShownRoll) {
   setState({ history: [roll, ...state.history.filter((entry) => entry.id !== roll.id)].slice(0, 50) });
 }
 
-export async function roll(request: RollRequest): Promise<void> {
+// Devuelve la tirada (o null si falló), por si quien tira necesita el resultado.
+export async function roll(request: RollRequest): Promise<ShownRoll | null> {
   const mode = request.mode ?? state.mode;
   const label = request.label ?? "";
   const table = request.table ?? (request.online ? (request.character?.dmTable ?? null) : null);
@@ -101,7 +102,7 @@ export async function roll(request: RollRequest): Promise<void> {
       const shown = tableRollToShown(saved, myUserId, table.name);
       addHistory(shown);
       setState({ current: shown, busy: false });
-      return;
+      return shown;
     }
     const result = rollFormula(request.formula, mode);
     const shown: ShownRoll = {
@@ -119,8 +120,10 @@ export async function roll(request: RollRequest): Promise<void> {
     };
     addHistory(shown);
     setState({ current: shown, busy: false });
+    return shown;
   } catch (error) {
     setState({ busy: false, error: error instanceof Error ? error.message : "No se pudo tirar." });
+    return null;
   }
 }
 
