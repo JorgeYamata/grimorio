@@ -8,11 +8,13 @@ import {
   rollInitiativeFor,
   rollMonsterInitiative,
   setEnemyHp,
+  setEntryConditions,
   setInitiativeTurn,
   setInitiativeValue,
   useEnemyHits,
   useInitiative,
 } from "../../../cloud/initiativeApi";
+import { sendCondition } from "../../../cloud/damageApi";
 import { usePlayerSaveResults } from "../../../cloud/playerSavesApi";
 import { useSaveRequests } from "../../../cloud/savesApi";
 import type { Character } from "../../../models/character";
@@ -28,14 +30,18 @@ import {
   type InitiativeEntry,
 } from "../../../models/initiative";
 import { computeStats } from "../../../rules/characterStats";
+import { CONDITIONS, toggleCondition } from "../../../rules/core/conditions";
 import HitEnemyForm from "../../damage/HitEnemyForm";
-import { abilityLabels } from "../../labels";
+import { abilityLabels, conditionLabels } from "../../labels";
 import AskPlayerSave from "./AskPlayerSave";
 import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
 const EnemySheet = lazy(() => import("./EnemySheet"));
 const SaveRequestCard = lazy(() => import("./SaveRequestCard"));
+const EndCombatPanel = lazy(() => import("./EndCombatPanel"));
+
+const conditionName = (id: string) => conditionLabels[id as keyof typeof conditionLabels] ?? id;
 
 const SECRET_KEY = "grimorio.enemyRollsSecret";
 
@@ -77,6 +83,7 @@ export default function InitiativePanel({
   const saveRequests = useSaveRequests(table.id, isDm); // salvaciones que piden los jugadores (solo el DM)
   const [saveLog, setSaveLog] = useState<string[] | null>(null);
   const playerSaves = usePlayerSaveResults(table.id, isDm); // salvaciones que el DM pidió a los jugadores
+  const [ending, setEnding] = useState(false); // panel de XP al terminar el combate
 
   const sorted = sortInitiative(entries);
   const inCombat = table.initiative_round > 0;
@@ -124,9 +131,45 @@ export default function InitiativePanel({
   const changeTurn = (state: { turn: string | null; round: number }) =>
     run(() => setInitiativeTurn(table.id, state.turn, state.round), reloadTable);
 
-  function handleEnd() {
-    if (!window.confirm("¿Terminar el combate? Se borra el orden de iniciativa para todos.")) return;
-    void run(() => endCombat(table.id), reloadTable);
+  function finishCombat() {
+    void run(
+      () => endCombat(table.id),
+      () => {
+        setEnding(false);
+        reloadTable();
+      },
+    );
+  }
+
+  function sheetOf(entry: InitiativeEntry): Character | null {
+    if (!entry.user_id) return null;
+    if (entry.user_id === userId) return character;
+    return isDm ? (characters.get(entry.user_id) ?? null) : null;
+  }
+
+  // Estados que ve cada fila: los de la criatura (todos los ven) o los de la hoja del jugador.
+  function conditionsOf(entry: InitiativeEntry): string[] {
+    return entry.user_id ? (sheetOf(entry)?.combat.conditions ?? []) : entry.conditions;
+  }
+
+  // Solo el DM: a una criatura se le cambia aquí; a un jugador se le manda y su app lo pone en su hoja.
+  function toggleEntryCondition(entry: InitiativeEntry, condition: string) {
+    const current = conditionsOf(entry);
+    if (!entry.user_id) {
+      void run(() => setEntryConditions(entry.id, toggleCondition(current, condition)));
+      return;
+    }
+    const member = members.find((item) => item.user_id === entry.user_id);
+    void run(async () => {
+      await sendCondition({
+        tableId: table.id,
+        targetUser: entry.user_id!,
+        characterId: member?.character_id ?? null,
+        source: "El DM",
+        condition,
+        add: !current.includes(condition),
+      });
+    });
   }
 
   return (
@@ -191,6 +234,9 @@ export default function InitiativePanel({
               onRemove={() => void run(() => removeInitiativeEntry(entry.id))}
               hp={isDm ? enemyHp.map.get(entry.id) : undefined}
               onHp={(hp) => void run(() => setEnemyHp(table.id, entry.id, hp), enemyHp.reload)}
+              conditions={conditionsOf(entry)}
+              concentrating={Boolean(sheetOf(entry)?.spellcasting.concentration)}
+              onToggleCondition={isDm ? (condition) => toggleEntryCondition(entry, condition) : undefined}
               sheetOpen={openSheet === entry.id}
               onToggleSheet={() => setOpenSheet(openSheet === entry.id ? null : entry.id)}
               sheet={
@@ -270,6 +316,7 @@ export default function InitiativePanel({
                     <span className={save.passed ? "save-ok" : "save-fail"}>
                       {save.total} {save.passed ? "✓ superó" : "✗ falló"}
                       {save.damage_taken ? ` → ${save.damage_taken} de daño` : ""}
+                      {!save.passed && save.condition ? ` · queda ${conditionName(save.condition).toLowerCase()}` : ""}
                     </span>
                   )}
                 </li>
@@ -333,10 +380,33 @@ export default function InitiativePanel({
                   Empezar combate
                 </button>
               )}
-              <button type="button" className="button button-danger" disabled={busy} onClick={handleEnd}>
+              <button
+                type="button"
+                className="button button-danger"
+                disabled={busy}
+                aria-expanded={ending}
+                onClick={() => setEnding(!ending)}
+              >
                 Terminar combate
               </button>
             </div>
+          )}
+          {sorted.length > 0 && ending && (
+            <Suspense fallback={<p className="muted">Cargando…</p>}>
+              <EndCombatPanel
+                tableId={table.id}
+                entries={sorted}
+                hp={enemyHp.map}
+                players={targets.map((target) => ({
+                  userId: target.id,
+                  characterId: target.characterId,
+                  name: target.name,
+                }))}
+                busy={busy}
+                onEnd={finishCombat}
+                onCancel={() => setEnding(false)}
+              />
+            </Suspense>
           )}
           <AddPlayerForm
             tableId={table.id}
@@ -376,6 +446,9 @@ interface InitiativeRowProps {
   onRemove: () => void;
   hp?: EnemyHp; // solo el DM, solo enemigos con PG
   onHp: (hp: EnemyHp) => void;
+  conditions: string[];
+  concentrating: boolean; // el jugador mantiene un hechizo de concentración
+  onToggleCondition?: (condition: string) => void; // solo el DM
   sheetOpen: boolean;
   onToggleSheet: () => void;
   sheet: React.ReactNode;
@@ -391,12 +464,16 @@ function InitiativeRow({
   onRemove,
   hp,
   onHp,
+  conditions,
+  concentrating,
+  onToggleCondition,
   sheetOpen,
   onToggleSheet,
   sheet,
 }: InitiativeRowProps) {
   const [draft, setDraft] = useState(String(entry.initiative));
   const [editingHp, setEditingHp] = useState(false);
+  const [editingConditions, setEditingConditions] = useState(false);
   const down = hp !== undefined && hp.current === 0;
   const classes = [
     "initiative-row",
@@ -429,6 +506,16 @@ function InitiativeRow({
             onClick={() => setEditingHp(!editingHp)}
           >
             {down ? "Derrotado" : `PG ${hp.current}/${hp.max}`}
+          </button>
+        )}
+        {onToggleCondition && (
+          <button
+            type="button"
+            className="button small"
+            aria-expanded={editingConditions}
+            onClick={() => setEditingConditions(!editingConditions)}
+          >
+            Estados
           </button>
         )}
         {isDm && entry.monster_id && (
@@ -466,6 +553,35 @@ function InitiativeRow({
       {hp && (
         <div className="initiative-extra enemy-hp-bar" aria-hidden="true">
           <span style={{ width: `${hpPercent(hp.current, hp.max)}%` }} />
+        </div>
+      )}
+      {(conditions.length > 0 || concentrating) && (
+        <div className="initiative-extra initiative-conditions">
+          {concentrating && <span className="condition-tag concentrating">Concentración</span>}
+          {conditions.map((condition) => (
+            <span key={condition} className="condition-tag">
+              {conditionName(condition)}
+            </span>
+          ))}
+        </div>
+      )}
+      {onToggleCondition && editingConditions && (
+        <div className="initiative-extra chip-list condition-picker">
+          {CONDITIONS.map((id) => {
+            const active = conditions.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`chip ${active ? "active" : ""}`}
+                aria-pressed={active}
+                disabled={busy}
+                onClick={() => onToggleCondition(id)}
+              >
+                {conditionLabels[id]}
+              </button>
+            );
+          })}
         </div>
       )}
       {hp && editingHp && (

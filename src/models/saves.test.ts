@@ -1,5 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { damageAfterSave, damagePhrase, parseActionSave, parseSaveBonuses, savePassed, saveSummary } from "./saves";
+import {
+  breaksConcentration,
+  concentrationDc,
+  conditionFromText,
+  damageAfterSave,
+  damagePhrase,
+  parseActionSave,
+  parseSaveBonuses,
+  savePassed,
+  saveSummary,
+} from "./saves";
 
 describe("salvaciones en combate", () => {
   it("daño completo, mitad o nada", () => {
@@ -44,12 +54,33 @@ describe("salvaciones en combate", () => {
       parseActionSave(
         "Todas las criaturas situadas en la zona deberán hacer una tirada de salvación de Destreza con CD 21; sufrirán 63 (18d6) de daño de fuego si la fallan o la mitad del daño si la superan.",
       ),
-    ).toEqual({ ability: "dex", dc: 21, halfOnSave: true });
+    ).toEqual({ ability: "dex", dc: 21, halfOnSave: true, condition: null });
     expect(parseActionSave("debe superar una tirada de salvación de Sabiduría CD 13 o quedará asustado")).toEqual({
       ability: "wis",
       dc: 13,
       halfOnSave: false,
+      condition: "frightened",
     });
     expect(parseActionSave("Ataque con arma cuerpo a cuerpo: +4 a impactar")).toBeNull();
+  });
+
+  it("calcula la CD de concentración", () => {
+    expect(concentrationDc(7, "2014")).toBe(10);
+    expect(concentrationDc(23, "2014")).toBe(11);
+    expect(concentrationDc(90, "2014")).toBe(45);
+    expect(concentrationDc(90, "2024")).toBe(30);
+  });
+
+  it("sabe qué estados rompen la concentración", () => {
+    expect(breaksConcentration("stunned")).toBe(true);
+    expect(breaksConcentration("prone")).toBe(false);
+  });
+
+  it("encuentra el estado que deja una acción", () => {
+    expect(conditionFromText("debe superar una tirada de salvación de Sabiduría CD 13 o quedará asustado")).toBe(
+      "frightened",
+    );
+    expect(conditionFromText("o quedará envenenada durante 1 minuto; si queda inconsciente…")).toBe("poisoned");
+    expect(conditionFromText("sufrirán 63 (18d6) de daño de fuego")).toBeNull();
   });
 });

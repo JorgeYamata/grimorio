@@ -168,6 +168,15 @@ export async function setInitiativeValue(entryId: string, initiative: number) {
   if (error) fail("cambiar la iniciativa", error.message);
 }
 
+// Solo el DM: estados de una criatura (los ve toda la mesa).
+export async function setEntryConditions(entryId: string, conditions: string[]) {
+  const { error } = await client().from("table_initiative").update({ conditions }).eq("id", entryId);
+  if (error) {
+    const sqlMissing = /conditions/.test(error.message) ? " (falta correr supabase/estados-y-xp.sql)" : "";
+    throw new Error(`No se pudo cambiar el estado: ${error.message}${sqlMissing}`);
+  }
+}
+
 export async function removeInitiativeEntry(entryId: string) {
   const { error } = await client().from("table_initiative").delete().eq("id", entryId);
   if (error) fail("quitar de la iniciativa", error.message);

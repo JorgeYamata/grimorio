@@ -1,57 +1,16 @@
-import { useSyncExternalStore } from "react";
 import { claimDamage, damageSchema, listPendingDamage, type PendingDamage } from "../../cloud/damageApi";
 import { supabase } from "../../cloud/supabaseClient";
 import { getCharacter, updateCharacter } from "../../db/characterRepository";
-import type { Character } from "../../models/character";
 import { damagePhrase, saveRequestSchema, saveSummary } from "../../models/saves";
 import { applyDamage, applyHealing } from "../../rules/core/hitPoints";
+import { conditionLabels } from "../labels";
+import { afterCondition, afterDamage } from "./concentration";
+import { pushNotice } from "./notices";
 
-// En la app del jugador: recibe el daño que manda el DM y lo resta de la hoja (PG temporales primero).
-// Muestra un aviso con "Deshacer" por si tiene resistencia o fue un error.
+// En la app del jugador: recibe el daño (o curación, o estado) que manda el DM y lo aplica a la hoja
+// (PG temporales primero). Muestra un aviso con "Deshacer" por si tiene resistencia o fue un error.
 
-export interface DamageNotice {
-  id: string;
-  kind: "damage" | "healing" | "info"; // info: resultado de una salvación que pediste
-  text: string;
-  characterId: string | null;
-  before: Pick<Character["combat"], "hpCurrent" | "hpTemp" | "deathSaves"> | null;
-  hpAfter: number;
-  hpMax: number;
-}
-
-export function pushNotice(notice: DamageNotice) {
-  notices = [...notices.filter((entry) => entry.id !== notice.id), notice].slice(-4);
-  emit();
-}
-
-let notices: DamageNotice[] = [];
-const listeners = new Set<() => void>();
-const emit = () => listeners.forEach((listener) => listener());
-
-export function useDamageNotices(): DamageNotice[] {
-  return useSyncExternalStore(
-    (listener) => {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-    () => notices,
-    () => notices,
-  );
-}
-
-export function dismissNotice(id: string) {
-  notices = notices.filter((notice) => notice.id !== id);
-  emit();
-}
-
-// Regresa los PG a como estaban antes de ese daño.
-export async function undoNotice(id: string) {
-  const notice = notices.find((entry) => entry.id === id);
-  if (!notice?.characterId || !notice.before) return;
-  const character = await getCharacter(notice.characterId);
-  if (character) await updateCharacter(character.id, { combat: { ...character.combat, ...notice.before } });
-  dismissNotice(id);
-}
+export { dismissNotice, pushNotice, undoNotice, useDamageNotices, type DamageNotice } from "./notices";
 
 export function damageText(
   damage: Pick<PendingDamage, "source" | "amount" | "damage_type" | "label"> & { kind?: PendingDamage["kind"] },
@@ -63,12 +22,42 @@ export function damageText(
 
 let queue = Promise.resolve();
 
+function conditionName(condition: string | null): string {
+  return (conditionLabels[condition as keyof typeof conditionLabels] ?? condition ?? "un estado").toLowerCase();
+}
+
 async function applyOne(damage: PendingDamage) {
   if (!damage.character_id) return;
   const character = await getCharacter(damage.character_id);
   // Si el personaje no está en este aparato (o está en la papelera), lo aplicará el aparato que sí lo tenga.
   if (!character || character.deletedAt !== null) return;
   if (!(await claimDamage(damage.id))) return; // ya lo aplicó otro aparato
+
+  if (damage.kind === "condition_add" || damage.kind === "condition_remove") {
+    const add = damage.kind === "condition_add";
+    const condition = damage.condition ?? "";
+    const current = character.combat.conditions;
+    const conditions = add
+      ? current.includes(condition)
+        ? current
+        : [...current, condition]
+      : current.filter((entry) => entry !== condition);
+    await updateCharacter(character.id, { combat: { ...character.combat, conditions } });
+    pushNotice({
+      id: damage.id,
+      kind: "info",
+      text: add
+        ? `${damage.source}: quedas ${conditionName(condition)}.`
+        : `${damage.source}: ya no estás ${conditionName(condition)}.`,
+      characterId: character.id,
+      before: null,
+      hpAfter: 0,
+      hpMax: 0,
+      undo: { conditions: current },
+    });
+    if (add) await afterCondition(character, condition);
+    return;
+  }
 
   const healing = damage.kind === "healing";
   const combat = healing ? applyHealing(character.combat, damage.amount) : applyDamage(character.combat, damage.amount);
@@ -86,6 +75,7 @@ async function applyOne(damage: PendingDamage) {
     hpAfter: combat.hpCurrent,
     hpMax: combat.hpMax,
   });
+  if (!healing) await afterDamage(character, damage.amount, combat.hpCurrent);
 }
 
 function enqueue(damage: PendingDamage) {

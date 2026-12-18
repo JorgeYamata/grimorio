@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { dismissNotice, undoNotice, useDamageNotices } from "./damageFeed";
+import { canUndo, dismissNotice, undoNotice, useDamageNotices } from "./notices";
 
 // Avisos del daño que mandó el DM y que ya se restó de la hoja.
 export default function DamageNotices() {
@@ -36,7 +36,7 @@ export default function DamageNotices() {
                 Ver hoja
               </Link>
             )}
-            {notice.before && (
+            {canUndo(notice) && (
               <button type="button" className="button small" onClick={() => void undoNotice(notice.id)}>
                 Deshacer
               </button>

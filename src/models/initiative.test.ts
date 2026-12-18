@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { applyHpChange, nextTurn, previousTurn, sortInitiative, type InitiativeEntry } from "./initiative";
+import {
+  applyHpChange,
+  defeatedSummary,
+  splitXp,
+  nextTurn,
+  previousTurn,
+  sortInitiative,
+  type InitiativeEntry,
+} from "./initiative";
 
 const entry = (id: string, initiative: number, bonus = 0, created_at = "2026-01-01T00:00:00Z"): InitiativeEntry => ({
   id,
@@ -9,6 +17,7 @@ const entry = (id: string, initiative: number, bonus = 0, created_at = "2026-01-
   initiative,
   bonus,
   monster_id: null,
+  conditions: [],
   created_at,
 });
 
@@ -48,5 +57,17 @@ describe("PG de los enemigos", () => {
     expect(applyHpChange({ current: 7, max: 7 }, 5)).toEqual({ current: 2, max: 7 });
     expect(applyHpChange({ current: 2, max: 7 }, 10)).toEqual({ current: 0, max: 7 });
     expect(applyHpChange({ current: 2, max: 7 }, -20)).toEqual({ current: 7, max: 7 });
+  });
+});
+
+describe("XP del combate", () => {
+  it("reparte en partes iguales", () => {
+    expect(splitXp(1100, 4)).toBe(275);
+    expect(splitXp(100, 3)).toBe(33);
+    expect(splitXp(100, 0)).toBe(0);
+  });
+
+  it("resume a los derrotados", () => {
+    expect(defeatedSummary(["Goblin 1", "Goblin 2", "Lobo"])).toBe("Goblin ×2, Lobo");
   });
 });

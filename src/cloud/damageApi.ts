@@ -12,7 +12,9 @@ export const damageSchema = z.object({
   label: z.string(),
   amount: z.number().int(),
   damage_type: z.string().nullable(),
-  kind: z.enum(["damage", "healing"]).default("damage"), // existe tras correr supabase/hechizos-combate.sql
+  // kind existe tras correr supabase/hechizos-combate.sql; los estados, tras supabase/estados-y-xp.sql
+  kind: z.enum(["damage", "healing", "condition_add", "condition_remove"]).default("damage"),
+  condition: z.string().nullable().default(null),
   created_at: z.string(),
   applied_at: z.string().nullable(),
 });
@@ -73,4 +75,35 @@ export async function claimDamage(id: string): Promise<boolean> {
     .select("id");
   if (error) throw new Error(error.message);
   return (data ?? []).length > 0;
+}
+
+export interface ConditionToSend {
+  tableId: string;
+  targetUser: string;
+  characterId: string | null;
+  source: string;
+  condition: string;
+  add: boolean;
+}
+
+// Solo el DM: pone o quita un estado en la hoja de un jugador (su app lo aplica).
+export async function sendCondition(change: ConditionToSend) {
+  const { error } = await client()
+    .from("table_damage")
+    .insert({
+      table_id: change.tableId,
+      target_user: change.targetUser,
+      character_id: change.characterId,
+      source: change.source.slice(0, 60),
+      label: "",
+      amount: 0,
+      kind: change.add ? "condition_add" : "condition_remove",
+      condition: change.condition,
+    });
+  if (error) {
+    const sqlMissing = /condition|kind_check|amount_check/.test(error.message)
+      ? " (falta correr supabase/estados-y-xp.sql)"
+      : "";
+    throw new Error(`No se pudo cambiar el estado: ${error.message}${sqlMissing}`);
+  }
 }

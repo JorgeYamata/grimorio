@@ -13,6 +13,7 @@ import { hpBonusParts } from "../../../rules/core/hitPointBonus";
 import ClassResourcesPanel from "../../components/ClassResourcesPanel";
 import EditableField from "../../components/EditableField";
 import SheetInitiative from "../../components/SheetInitiative";
+import { afterCondition, afterDamage } from "../../damage/concentration";
 import { conditionLabels, formatModifier } from "../../labels";
 import { convertDistances, feetToMeters, formatSpeed, metersToFeet, useDistanceUnits } from "../../units";
 
@@ -37,7 +38,11 @@ export default function CombatTab() {
 
   function handleAmount(apply: (current: Combat, value: number) => Combat) {
     if (!validAmount) return;
-    void saveCombat(apply(combat, parsedAmount));
+    const next = apply(combat, parsedAmount);
+    void saveCombat(next).then(() => {
+      // Si se concentraba, pide la salvación de Constitución (o la pierde si cayó a 0).
+      if (apply === applyDamage) void afterDamage(character, parsedAmount, next.hpCurrent);
+    });
     setAmount("");
   }
 
@@ -246,7 +251,10 @@ export default function CombatTab() {
                 type="button"
                 className={`chip ${active ? "active" : ""}`}
                 aria-pressed={active}
-                onClick={() => void saveCombat({ ...combat, conditions: toggleCondition(combat.conditions, id) })}
+                onClick={() => {
+                  void saveCombat({ ...combat, conditions: toggleCondition(combat.conditions, id) });
+                  if (!active) void afterCondition(character, id); // aturdido, paralizado… rompen la concentración
+                }}
               >
                 {conditionLabels[id]}
               </button>

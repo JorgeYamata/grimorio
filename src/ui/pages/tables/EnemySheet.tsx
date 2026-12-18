@@ -189,6 +189,7 @@ export default function EnemySheet({
           halfOnSave: save.halfOnSave,
           formula: damageInfo?.formula ?? null,
           damageType: damageInfo?.type || null,
+          condition: save.condition,
         })
       }
       onRolled={(kind, what, result, detail) => {

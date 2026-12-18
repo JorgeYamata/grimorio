@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { askPlayerSaves } from "../../../cloud/playerSavesApi";
 import type { Ability } from "../../../models/character";
 import { roll } from "../../dice/diceStore";
-import { abilityLabels } from "../../labels";
+import { CONDITIONS } from "../../../rules/core/conditions";
+import { abilityLabels, conditionLabels } from "../../labels";
 
 export interface SaveAskTarget {
   id: string; // usuario
@@ -18,6 +19,7 @@ export interface SaveAskPreset {
   halfOnSave: boolean;
   formula: string | null; // daño a tirar ("18d6")
   damageType: string | null;
+  condition: string | null; // estado que deja si falla ("asustado")
 }
 
 interface AskPlayerSaveProps {
@@ -38,6 +40,7 @@ export default function AskPlayerSave({ table, targets, secret, preset, onSent }
   const [amount, setAmount] = useState("");
   const [half, setHalf] = useState(preset?.halfOnSave ?? true);
   const [label, setLabel] = useState(preset?.label ?? "");
+  const [condition, setCondition] = useState(preset?.condition ?? "");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const box = useRef<HTMLDivElement>(null);
@@ -80,6 +83,7 @@ export default function AskPlayerSave({ table, targets, secret, preset, onSent }
         amount: amountValue > 0 ? amountValue : null,
         damageType: preset?.damageType ?? null,
         halfOnSave: half,
+        condition: condition || null,
         targets: chosen.map((target) => ({ userId: target.id, characterId: target.characterId })),
       });
       setMessage(`Pedida a ${chosen.map((target) => target.name).join(", ")}. Abajo ves sus resultados.`);
@@ -143,6 +147,17 @@ export default function AskPlayerSave({ table, targets, secret, preset, onSent }
             placeholder={preset?.formula ?? "—"}
             onChange={(e) => setAmount(e.target.value)}
           />
+        </label>
+        <label className="field">
+          <span>Si falla, queda</span>
+          <select value={condition} onChange={(event) => setCondition(event.target.value)}>
+            <option value="">— Sin estado —</option>
+            {CONDITIONS.map((id) => (
+              <option key={id} value={id}>
+                {conditionLabels[id]}
+              </option>
+            ))}
+          </select>
         </label>
         {!preset && (
           <label className="field">

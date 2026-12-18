@@ -1,31 +1,60 @@
 import { useState } from "react";
 import { damagePhrase } from "../../models/saves";
 import type { RollMode } from "../../rules/dice";
-import { abilityLabels } from "../labels";
+import { abilityLabels, conditionLabels } from "../labels";
 import { rollSavePrompt, useSavePrompts } from "./saveFeed";
 
-// "¡Tira salvación de Destreza! CD 21": aparece encima de todo cuando el DM la pide.
+// "¡Tira salvación de Destreza! CD 21": aparece encima de todo cuando el DM la pide,
+// o "¡Mantén la concentración!" cuando el personaje recibe daño mientras se concentra.
 export default function SavePrompts() {
   const prompts = useSavePrompts();
   const [mode, setMode] = useState<RollMode>("normal");
   if (prompts.length === 0) return null;
-  const { save, character, bonus } = prompts[0];
-  const ability = abilityLabels[save.ability];
+  const prompt = prompts[0];
+  const { character, bonus } = prompt;
 
   return (
     <div className="save-prompt-backdrop">
-      <div className="save-prompt" role="alertdialog" aria-labelledby="save-prompt-title">
-        <p className="save-prompt-source">
-          {save.source}
-          {save.label ? ` · ${save.label}` : ""}
-        </p>
-        <h2 id="save-prompt-title">¡Tira salvación de {ability.long}!</h2>
-        <p className="save-prompt-dc">CD {save.dc}</p>
-        {save.amount && (
-          <p>
-            {save.amount} de {damagePhrase(save.damage_type)}
-            {save.half_on_save ? "; si la superas, la mitad." : "; si la superas, nada."}
-          </p>
+      <div
+        className={prompt.kind === "concentration" ? "save-prompt concentration" : "save-prompt"}
+        role="alertdialog"
+        aria-labelledby="save-prompt-title"
+      >
+        {prompt.kind === "dm" ? (
+          <>
+            <p className="save-prompt-source">
+              {prompt.save.source}
+              {prompt.save.label ? ` · ${prompt.save.label}` : ""}
+            </p>
+            <h2 id="save-prompt-title">¡Tira salvación de {abilityLabels[prompt.save.ability].long}!</h2>
+            <p className="save-prompt-dc">CD {prompt.save.dc}</p>
+            {prompt.save.amount && (
+              <p>
+                {prompt.save.amount} de {damagePhrase(prompt.save.damage_type)}
+                {prompt.save.half_on_save ? "; si la superas, la mitad." : "; si la superas, nada."}
+              </p>
+            )}
+            {prompt.save.condition && (
+              <p>
+                Si fallas, quedas{" "}
+                <strong>
+                  {(
+                    conditionLabels[prompt.save.condition as keyof typeof conditionLabels] ?? prompt.save.condition
+                  ).toLowerCase()}
+                </strong>
+                .
+              </p>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="save-prompt-source">Recibiste {prompt.damage} de daño</p>
+            <h2 id="save-prompt-title">¡Mantén la concentración!</h2>
+            <p className="save-prompt-dc">CD {prompt.dc}</p>
+            <p>
+              Salvación de Constitución. Si fallas, pierdes <strong>{prompt.spellName}</strong>.
+            </p>
+          </>
         )}
         <div className="mode-switch save-prompt-mode" role="group" aria-label="Ventaja o desventaja">
           {(
@@ -44,7 +73,7 @@ export default function SavePrompts() {
           type="button"
           className="button button-primary save-prompt-roll"
           onClick={() => {
-            void rollSavePrompt(save.id, mode);
+            void rollSavePrompt(prompt.id, mode);
             setMode("normal");
           }}
         >

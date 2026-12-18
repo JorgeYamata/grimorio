@@ -10,6 +10,7 @@ export const initiativeEntrySchema = z.object({
   initiative: z.number().int(),
   bonus: z.number().int(),
   monster_id: z.string().nullable().default(null), // existe tras correr supabase/iniciativa-3.sql
+  conditions: z.array(z.string()).default([]), // existe tras correr supabase/estados-y-xp.sql
   created_at: z.string(),
 });
 export type InitiativeEntry = z.infer<typeof initiativeEntrySchema>;
@@ -80,4 +81,22 @@ export type EnemyHit = z.infer<typeof enemyHitSchema>;
 // Las criaturas del DM que un jugador puede atacar (en el orden de iniciativa).
 export function enemyEntries(sorted: InitiativeEntry[]): InitiativeEntry[] {
   return sorted.filter((entry) => entry.user_id === null);
+}
+
+// ---------- XP al terminar el combate ----------
+
+// Partes iguales para cada jugador (lo que sobra se pierde, como en el libro).
+export function splitXp(total: number, players: number): number {
+  return players > 0 ? Math.floor(total / players) : 0;
+}
+
+// "Dragón rojo adulto, Goblin ×2" para la nota de la recompensa.
+export function defeatedSummary(names: string[]): string {
+  const counts = new Map<string, number>();
+  // "Goblin 2" y "Goblin 3" cuentan como el mismo tipo de criatura.
+  for (const name of names) {
+    const base = name.replace(/\s+\d+$/, "");
+    counts.set(base, (counts.get(base) ?? 0) + 1);
+  }
+  return [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name)).join(", ");
 }

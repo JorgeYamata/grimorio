@@ -253,7 +253,9 @@ a {
 .table-card {
   position: relative;
   display: block;
-  transition: border-color 0.15s, transform 0.15s;
+  transition:
+    border-color 0.15s,
+    transform 0.15s;
 }
 
 .table-card:hover {
@@ -4190,4 +4192,74 @@ textarea:disabled {
     margin: 0 0.4rem 0.6rem;
     padding: 0.8rem;
   }
+}
+
+/* ---------- Estados, concentración y XP al terminar el combate ---------- */
+
+.initiative-conditions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+
+.condition-tag {
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--wine);
+  border-radius: 999px;
+  background: rgb(120 10 25 / 0.18);
+  font-size: 0.75rem;
+}
+
+.condition-tag.concentrating {
+  border-color: #6f8fd8;
+  background: rgb(80 110 200 / 0.18);
+}
+
+.condition-picker {
+  margin-top: 0.25rem;
+}
+
+.save-prompt.concentration {
+  border-color: #6f8fd8;
+  box-shadow: 0 0 30px rgb(111 143 216 / 0.4);
+}
+
+.save-prompt.concentration h2,
+.save-prompt.concentration .save-prompt-dc {
+  color: #9fb6ec;
+}
+
+.end-combat {
+  margin: 0.75rem 0;
+  padding: 0.75rem;
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-small);
+  background: var(--bg-panel-hover);
+}
+
+.end-combat h3 {
+  margin: 0 0 0.5rem;
+}
+
+.end-combat-list {
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.end-combat-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.2rem 0;
+}
+
+.end-combat-xp {
+  width: 6rem;
+}
+
+.end-combat-total {
+  margin: 0.75rem 0 0.5rem;
+  font-size: 1.05rem;
 }

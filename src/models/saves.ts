@@ -1,5 +1,6 @@
 import { z } from "zod";
-import type { Ability } from "./character";
+import type { Ability, Edition } from "./character";
+import type { ConditionId } from "../rules/core/conditions";
 
 // Salvación que un jugador le pide al DM para sus criaturas (tabla table_save_requests).
 
@@ -94,6 +95,7 @@ export const playerSaveSchema = z.object({
   total: z.number().int().nullable(),
   passed: z.boolean().nullable(),
   damage_taken: z.number().int().nullable(),
+  condition: z.string().nullable().default(null), // existe tras correr supabase/estados-y-xp.sql
   created_at: z.string(),
   rolled_at: z.string().nullable(),
 });
@@ -112,6 +114,7 @@ export interface ActionSave {
   ability: Ability;
   dc: number;
   halfOnSave: boolean;
+  condition: ConditionId | null; // "o quedará asustado"
 }
 
 // "…tirada de salvación de Destreza con CD 21; sufrirán 63 (18d6) de daño de fuego si la fallan o la mitad…"
@@ -124,5 +127,50 @@ export function parseActionSave(text: string): ActionSave | null {
     ability: ABILITY_NAMES[match[1].toLowerCase()],
     dc: Number(match[2]),
     halfOnSave: /la mitad/i.test(text),
+    condition: conditionFromText(text),
   };
+}
+
+// ---------- Concentración ----------
+
+// CD para mantener la concentración al recibir daño: 10 o la mitad del daño, lo que sea mayor (2024: máximo 30).
+export function concentrationDc(damage: number, edition: Edition): number {
+  const dc = Math.max(10, Math.floor(damage / 2));
+  return edition === "2024" ? Math.min(30, dc) : dc;
+}
+
+// Estados que dejan incapacitado (y por eso rompen la concentración).
+const INCAPACITATING = new Set<string>(["incapacitated", "paralyzed", "petrified", "stunned", "unconscious"]);
+
+export function breaksConcentration(condition: string): boolean {
+  return INCAPACITATING.has(condition);
+}
+
+// ---------- Estados en el texto de una acción ----------
+
+// Raíces en español: "queda envenenado/envenenada", "derribado", "aturdida"…
+const CONDITION_STEMS: [RegExp, ConditionId][] = [
+  [/\bcegad[oa]s?\b/i, "blinded"],
+  [/\bhechizad[oa]s?\b/i, "charmed"],
+  [/\bensordecid[oa]s?\b/i, "deafened"],
+  [/\basustad[oa]s?\b/i, "frightened"],
+  [/\bagarrad[oa]s?\b/i, "grappled"],
+  [/\bincapacitad[oa]s?\b/i, "incapacitated"],
+  [/\bparalizad[oa]s?\b/i, "paralyzed"],
+  [/\bpetrificad[oa]s?\b/i, "petrified"],
+  [/\benvenenad[oa]s?\b/i, "poisoned"],
+  [/\bderribad[oa]s?\b/i, "prone"],
+  [/\bapresad[oa]s?\b/i, "restrained"],
+  [/\baturdid[oa]s?\b/i, "stunned"],
+  [/\binconscientes?\b/i, "unconscious"],
+];
+
+// El primer estado que menciona la acción (el DM puede cambiarlo antes de pedir la salvación).
+export function conditionFromText(text: string): ConditionId | null {
+  let best: { index: number; id: ConditionId } | null = null;
+  for (const [pattern, id] of CONDITION_STEMS) {
+    const match = pattern.exec(text);
+    if (match && (!best || match.index < best.index)) best = { index: match.index, id };
+  }
+  return best?.id ?? null;
 }

@@ -11,7 +11,11 @@ function client() {
 }
 
 function fail(action: string, message: string): never {
-  const sqlMissing = /table_player_saves/.test(message) ? " (falta correr supabase/salvaciones-jugadores.sql)" : "";
+  const sqlMissing = /condition/.test(message)
+    ? " (falta correr supabase/estados-y-xp.sql)"
+    : /table_player_saves/.test(message)
+      ? " (falta correr supabase/salvaciones-jugadores.sql)"
+      : "";
   throw new Error(`No se pudo ${action}: ${message}${sqlMissing}`);
 }
 
@@ -24,6 +28,7 @@ export interface PlayerSaveAsk {
   amount: number | null;
   damageType: string | null;
   halfOnSave: boolean;
+  condition?: string | null; // estado que queda si falla
   targets: { userId: string; characterId: string | null }[];
 }
 
@@ -40,6 +45,8 @@ export async function askPlayerSaves(ask: PlayerSaveAsk) {
     amount: ask.amount && ask.amount > 0 ? Math.min(999, ask.amount) : null,
     damage_type: ask.damageType?.slice(0, 30) ?? null,
     half_on_save: ask.halfOnSave,
+    // Solo se manda si hay estado, así sigue funcionando aunque no hayan corrido estados-y-xp.sql.
+    ...(ask.condition ? { condition: ask.condition } : {}),
   }));
   const { error } = await client().from("table_player_saves").insert(rows);
   if (error) fail("pedir la salvación", error.message);
