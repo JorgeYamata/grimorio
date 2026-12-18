@@ -75,3 +75,54 @@ export function damagePhrase(type: string | null | undefined): string {
   if (!type) return "daño";
   return NOUN_TYPES.has(type.toLowerCase()) ? `daño de ${type}` : `daño ${type}`;
 }
+
+// ---------- Salvaciones que el DM pide a los jugadores (tabla table_player_saves) ----------
+
+export const playerSaveSchema = z.object({
+  id: z.string(),
+  table_id: z.string(),
+  target_user: z.string(),
+  character_id: z.string().nullable(),
+  source: z.string(),
+  label: z.string(),
+  ability: z.enum(["str", "dex", "con", "int", "wis", "cha"]),
+  dc: z.number().int(),
+  amount: z.number().int().nullable(),
+  damage_type: z.string().nullable(),
+  half_on_save: z.boolean(),
+  status: z.enum(["pending", "rolled", "cancelled"]),
+  total: z.number().int().nullable(),
+  passed: z.boolean().nullable(),
+  damage_taken: z.number().int().nullable(),
+  created_at: z.string(),
+  rolled_at: z.string().nullable(),
+});
+export type PlayerSave = z.infer<typeof playerSaveSchema>;
+
+const ABILITY_NAMES: Record<string, Ability> = {
+  fuerza: "str",
+  destreza: "dex",
+  constitución: "con",
+  inteligencia: "int",
+  sabiduría: "wis",
+  carisma: "cha",
+};
+
+export interface ActionSave {
+  ability: Ability;
+  dc: number;
+  halfOnSave: boolean;
+}
+
+// "…tirada de salvación de Destreza con CD 21; sufrirán 63 (18d6) de daño de fuego si la fallan o la mitad…"
+export function parseActionSave(text: string): ActionSave | null {
+  const match = /salvación de (Fuerza|Destreza|Constitución|Inteligencia|Sabiduría|Carisma)(?: con)? CD (\d+)/i.exec(
+    text,
+  );
+  if (!match) return null;
+  return {
+    ability: ABILITY_NAMES[match[1].toLowerCase()],
+    dc: Number(match[2]),
+    halfOnSave: /la mitad/i.test(text),
+  };
+}

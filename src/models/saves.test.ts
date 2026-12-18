@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { damageAfterSave, damagePhrase, parseSaveBonuses, savePassed, saveSummary } from "./saves";
+import { damageAfterSave, damagePhrase, parseActionSave, parseSaveBonuses, savePassed, saveSummary } from "./saves";
 
 describe("salvaciones en combate", () => {
   it("daño completo, mitad o nada", () => {
@@ -37,5 +37,19 @@ describe("salvaciones en combate", () => {
     expect(damagePhrase("fuego")).toBe("daño de fuego");
     expect(damagePhrase("cortante")).toBe("daño cortante");
     expect(damagePhrase(null)).toBe("daño");
+  });
+
+  it("lee la salvación que pide una acción de monstruo", () => {
+    expect(
+      parseActionSave(
+        "Todas las criaturas situadas en la zona deberán hacer una tirada de salvación de Destreza con CD 21; sufrirán 63 (18d6) de daño de fuego si la fallan o la mitad del daño si la superan.",
+      ),
+    ).toEqual({ ability: "dex", dc: 21, halfOnSave: true });
+    expect(parseActionSave("debe superar una tirada de salvación de Sabiduría CD 13 o quedará asustado")).toEqual({
+      ability: "wis",
+      dc: 13,
+      halfOnSave: false,
+    });
+    expect(parseActionSave("Ataque con arma cuerpo a cuerpo: +4 a impactar")).toBeNull();
   });
 });

@@ -19,7 +19,7 @@ export interface DamageNotice {
   hpMax: number;
 }
 
-function pushNotice(notice: DamageNotice) {
+export function pushNotice(notice: DamageNotice) {
   notices = [...notices.filter((entry) => entry.id !== notice.id), notice].slice(-4);
   emit();
 }

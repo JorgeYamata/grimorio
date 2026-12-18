@@ -1881,6 +1881,81 @@ button.button:disabled {
   }
 }
 
+.ask-save {
+  margin-top: 0.5rem;
+}
+
+.ask-save-fields {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr 1fr 1.4fr;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+@media (max-width: 640px) {
+  .ask-save-fields {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.save-ok {
+  color: #8fe0a5;
+}
+
+.save-fail {
+  color: #ff8a8a;
+}
+
+/* Aviso al jugador: el DM le pide una salvación */
+.save-prompt-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgb(8 4 12 / 0.7);
+}
+
+.save-prompt {
+  width: min(26rem, 100%);
+  padding: 1.25rem;
+  border: 2px solid var(--gold);
+  border-radius: var(--radius);
+  background: var(--bg-deep);
+  box-shadow: 0 0 30px rgb(212 174 98 / 0.35);
+  text-align: center;
+  animation: damage-in 0.35s ease-out both;
+}
+
+.save-prompt h2 {
+  margin: 0.25rem 0;
+  font-size: 1.5rem;
+}
+
+.save-prompt-source {
+  margin: 0;
+  color: var(--text-muted);
+}
+
+.save-prompt-dc {
+  margin: 0.25rem 0 0.6rem;
+  font-family: var(--font-title);
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--gold-bright);
+}
+
+.save-prompt-mode {
+  margin: 0.75rem 0;
+}
+
+.save-prompt-roll {
+  width: 100%;
+  padding-block: 0.9rem;
+  font-size: 1.1rem;
+}
+
 .save-requests {
   margin: 0 0 1rem;
   padding: 0.6rem 0.75rem;

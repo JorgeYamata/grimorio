@@ -7,11 +7,20 @@ import {
   type Monster,
   type MonsterEntry,
 } from "../../content/srd/monsters";
+import { parseActionSave, type ActionSave } from "../../models/saves";
 import type { ShownRoll } from "../../models/tableRoll";
 import { roll } from "../dice/diceStore";
 import { convertDistances, useDistanceUnits } from "../units";
 
 const ABILITIES = ["FUE", "DES", "CON", "INT", "SAB", "CAR"];
+const abilityShort: Record<ActionSave["ability"], string> = {
+  str: "FUE",
+  dex: "DES",
+  con: "CON",
+  int: "INT",
+  wis: "SAB",
+  cha: "CAR",
+};
 
 // Dónde caen las tiradas: sin esto son locales (solo las ve quien tira).
 export interface MonsterRollTarget {
@@ -21,6 +30,8 @@ export interface MonsterRollTarget {
 
 type RollKind = "attack" | "damage" | "other";
 type RollFn = (formula: string, what: string, kind?: RollKind, detail?: string) => void;
+// Una acción que pide salvación ("Aliento de fuego: DES CD 21"), con su daño si lo tiene.
+export type AskSaveFn = (action: string, save: ActionSave, damage: { formula: string; type: string } | null) => void;
 
 interface MonsterCardProps {
   monster: Monster;
@@ -31,6 +42,7 @@ interface MonsterCardProps {
   // detail: para el daño, su fórmula y tipo ("1d6+2 cortante")
   onRolled?: (kind: RollKind, what: string, result: ShownRoll, detail: string) => void;
   header?: ReactNode; // va arriba de las acciones (elegir objetivo)
+  onAskSave?: AskSaveFn; // en la iniciativa: pedir esa salvación a los jugadores
 }
 
 // Bloque de estadísticas de un monstruo, con botones para tirar sus ataques y daños.
@@ -42,6 +54,7 @@ export default function MonsterCard({
   targetName = null,
   onRolled,
   header,
+  onAskSave,
 }: MonsterCardProps) {
   const units = useDistanceUnits();
   const text = (value: string) => convertDistances(value, units);
@@ -148,38 +161,58 @@ export default function MonsterCard({
       {children}
       {header}
 
-      <EntryList entries={monster.traits} rollFor={rollFor} />
-      <Section title="Acciones" entries={monster.actions} rollFor={rollFor} />
-      <Section title="Acciones adicionales" entries={monster.bonusActions} rollFor={rollFor} />
-      <Section title="Reacciones" entries={monster.reactions} rollFor={rollFor} />
+      <EntryList entries={monster.traits} rollFor={rollFor} onAskSave={onAskSave} />
+      <Section title="Acciones" entries={monster.actions} rollFor={rollFor} onAskSave={onAskSave} />
+      <Section title="Acciones adicionales" entries={monster.bonusActions} rollFor={rollFor} onAskSave={onAskSave} />
+      <Section title="Reacciones" entries={monster.reactions} rollFor={rollFor} onAskSave={onAskSave} />
       {monster.legendary && (
         <section>
           <h4 className="monster-section">Acciones legendarias</h4>
           {monster.legendaryIntro && <p>{text(monster.legendaryIntro)}</p>}
-          <EntryList entries={monster.legendary} rollFor={rollFor} />
+          <EntryList entries={monster.legendary} rollFor={rollFor} onAskSave={onAskSave} />
         </section>
       )}
     </article>
   );
 }
 
-function Section({ title, entries, rollFor }: { title: string; entries?: MonsterEntry[]; rollFor: RollFn }) {
+function Section({
+  title,
+  entries,
+  rollFor,
+  onAskSave,
+}: {
+  title: string;
+  entries?: MonsterEntry[];
+  rollFor: RollFn;
+  onAskSave?: AskSaveFn;
+}) {
   if (!entries?.length) return null;
   return (
     <section>
       <h4 className="monster-section">{title}</h4>
-      <EntryList entries={entries} rollFor={rollFor} />
+      <EntryList entries={entries} rollFor={rollFor} onAskSave={onAskSave} />
     </section>
   );
 }
 
-function EntryList({ entries, rollFor }: { entries?: MonsterEntry[]; rollFor: RollFn }) {
+function EntryList({
+  entries,
+  rollFor,
+  onAskSave,
+}: {
+  entries?: MonsterEntry[];
+  rollFor: RollFn;
+  onAskSave?: AskSaveFn;
+}) {
   const units = useDistanceUnits();
   if (!entries?.length) return null;
   return (
     <>
       {entries.map((entry) => {
         const rolls = actionRolls(entry.text);
+        const save = onAskSave ? parseActionSave(entry.text) : null;
+        const firstDamage = rolls.find((item) => item.kind === "damage");
         const [first, ...rest] = convertDistances(entry.text, units).split(/\n{2,}/);
         return (
           <div key={entry.name} className="monster-entry">
@@ -192,8 +225,25 @@ function EntryList({ entries, rollFor }: { entries?: MonsterEntry[]; rollFor: Ro
             {rest.map((paragraph, index) => (
               <p key={index}>{paragraph}</p>
             ))}
-            {rolls.length > 0 && (
+            {(rolls.length > 0 || save) && (
               <div className="monster-rolls">
+                {save && onAskSave && (
+                  <button
+                    type="button"
+                    className="button small button-danger"
+                    onClick={() =>
+                      onAskSave(
+                        entry.name,
+                        save,
+                        firstDamage
+                          ? { formula: firstDamage.formula, type: firstDamage.label.split(" ").slice(1).join(" ") }
+                          : null,
+                      )
+                    }
+                  >
+                    Pedir salvación ({abilityShort[save.ability]} CD {save.dc})
+                  </button>
+                )}
                 {rolls.map((item, index) => (
                   <button
                     key={index}

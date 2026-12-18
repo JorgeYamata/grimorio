@@ -1,0 +1,181 @@
+import { useEffect, useRef, useState } from "react";
+import { askPlayerSaves } from "../../../cloud/playerSavesApi";
+import type { Ability } from "../../../models/character";
+import { roll } from "../../dice/diceStore";
+import { abilityLabels } from "../../labels";
+
+export interface SaveAskTarget {
+  id: string; // usuario
+  name: string;
+  characterId: string | null;
+}
+
+export interface SaveAskPreset {
+  source: string; // "Dragón rojo adulto"
+  label: string; // "Aliento de fuego"
+  ability: Ability;
+  dc: number;
+  halfOnSave: boolean;
+  formula: string | null; // daño a tirar ("18d6")
+  damageType: string | null;
+}
+
+interface AskPlayerSaveProps {
+  table: { id: string; name: string };
+  targets: SaveAskTarget[];
+  secret: boolean;
+  preset?: SaveAskPreset;
+  onSent?: () => void;
+}
+
+const ABILITIES: Ability[] = ["str", "dex", "con", "int", "wis", "cha"];
+
+// El DM pide una salvación a uno o varios jugadores; a cada uno le llega "¡Tira salvación!" en su teléfono.
+export default function AskPlayerSave({ table, targets, secret, preset, onSent }: AskPlayerSaveProps) {
+  const [selected, setSelected] = useState<string[]>([]);
+  const [ability, setAbility] = useState<Ability>(preset?.ability ?? "dex");
+  const [dc, setDc] = useState(String(preset?.dc ?? 13));
+  const [amount, setAmount] = useState("");
+  const [half, setHalf] = useState(preset?.halfOnSave ?? true);
+  const [label, setLabel] = useState(preset?.label ?? "");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const box = useRef<HTMLDivElement>(null);
+
+  // Al abrirlo desde una acción del monstruo, se acerca a la vista.
+  useEffect(() => {
+    if (preset) box.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+  }, [preset]);
+
+  if (targets.length === 0) {
+    return <p className="hint">Cuando tus jugadores estén en la mesa, aquí podrás pedirles salvaciones.</p>;
+  }
+  const dcValue = Number.parseInt(dc, 10);
+  const amountValue = Number.parseInt(amount, 10);
+  const chosen = targets.filter((target) => selected.includes(target.id));
+
+  async function rollDamage() {
+    if (!preset?.formula) return;
+    const shown = await roll({
+      formula: preset.formula,
+      label: `${preset.label} (daño)`,
+      characterName: preset.source,
+      table,
+      secret,
+      online: true,
+    });
+    if (shown) setAmount(String(shown.result.total));
+  }
+
+  async function handleSend() {
+    setBusy(true);
+    setMessage("");
+    try {
+      await askPlayerSaves({
+        tableId: table.id,
+        source: preset?.source ?? "El DM",
+        label: label.trim(),
+        ability,
+        dc: dcValue,
+        amount: amountValue > 0 ? amountValue : null,
+        damageType: preset?.damageType ?? null,
+        halfOnSave: half,
+        targets: chosen.map((target) => ({ userId: target.id, characterId: target.characterId })),
+      });
+      setMessage(`Pedida a ${chosen.map((target) => target.name).join(", ")}. Abajo ves sus resultados.`);
+      setSelected([]);
+      onSent?.();
+    } catch (sendError) {
+      setMessage(sendError instanceof Error ? sendError.message : "No se pudo pedir la salvación.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="ask-save" ref={box}>
+      <div className="spell-target-options">
+        {targets.map((target) => (
+          <label key={target.id} className="checkbox">
+            <input
+              type="checkbox"
+              checked={selected.includes(target.id)}
+              onChange={() =>
+                setSelected(
+                  selected.includes(target.id) ? selected.filter((id) => id !== target.id) : [...selected, target.id],
+                )
+              }
+            />
+            {target.name}
+          </label>
+        ))}
+      </div>
+      <div className="ask-save-fields">
+        <label className="field">
+          <span>Salvación de</span>
+          <select value={ability} onChange={(event) => setAbility(event.target.value as Ability)}>
+            {ABILITIES.map((key) => (
+              <option key={key} value={key}>
+                {abilityLabels[key].long}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>CD</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={40}
+            value={dc}
+            onChange={(e) => setDc(e.target.value)}
+          />
+        </label>
+        <label className="field">
+          <span>Daño (opcional)</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={999}
+            value={amount}
+            placeholder={preset?.formula ?? "—"}
+            onChange={(e) => setAmount(e.target.value)}
+          />
+        </label>
+        {!preset && (
+          <label className="field">
+            <span>Qué es (opcional)</span>
+            <input
+              value={label}
+              maxLength={60}
+              placeholder="Ej. Trampa de dardos"
+              onChange={(e) => setLabel(e.target.value)}
+            />
+          </label>
+        )}
+      </div>
+      <label className="checkbox">
+        <input type="checkbox" checked={half} onChange={(event) => setHalf(event.target.checked)} />
+        Si la supera, recibe la mitad del daño
+      </label>
+      <div className="form-actions">
+        {preset?.formula && (
+          <button type="button" className="button" disabled={busy} onClick={() => void rollDamage()}>
+            Tirar daño ({preset.formula})
+          </button>
+        )}
+        <button
+          type="button"
+          className="button button-primary"
+          disabled={busy || chosen.length === 0 || !(dcValue > 0)}
+          onClick={() => void handleSend()}
+        >
+          Pedir salvación{chosen.length > 1 ? ` a ${chosen.length}` : ""}
+        </button>
+      </div>
+      {message && <p className="hint spell-target-message">{message}</p>}
+    </div>
+  );
+}

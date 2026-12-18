@@ -13,6 +13,7 @@ import {
   useEnemyHits,
   useInitiative,
 } from "../../../cloud/initiativeApi";
+import { usePlayerSaveResults } from "../../../cloud/playerSavesApi";
 import { useSaveRequests } from "../../../cloud/savesApi";
 import type { Character } from "../../../models/character";
 import type { GameTable, TableMember } from "../../../models/gameTable";
@@ -28,6 +29,8 @@ import {
 } from "../../../models/initiative";
 import { computeStats } from "../../../rules/characterStats";
 import HitEnemyForm from "../../damage/HitEnemyForm";
+import { abilityLabels } from "../../labels";
+import AskPlayerSave from "./AskPlayerSave";
 import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
@@ -73,6 +76,7 @@ export default function InitiativePanel({
   const hits = useEnemyHits(table.id, isDm, enemyHp.reload); // golpes de los jugadores (solo el DM)
   const saveRequests = useSaveRequests(table.id, isDm); // salvaciones que piden los jugadores (solo el DM)
   const [saveLog, setSaveLog] = useState<string[] | null>(null);
+  const playerSaves = usePlayerSaveResults(table.id, isDm); // salvaciones que el DM pidió a los jugadores
 
   const sorted = sortInitiative(entries);
   const inCombat = table.initiative_round > 0;
@@ -250,6 +254,31 @@ export default function InitiativePanel({
         </div>
       )}
 
+      {isDm && playerSaves.length > 0 && (
+        <div className="enemy-hits player-saves">
+          <h3>Salvaciones de tus jugadores</h3>
+          <ul>
+            {playerSaves.map((save) => {
+              const who = targets.find((target) => target.id === save.target_user)?.name ?? "Jugador";
+              const what = `${abilityLabels[save.ability].short} CD ${save.dc}${save.label ? ` (${save.label})` : ""}`;
+              return (
+                <li key={save.id}>
+                  <strong>{who}</strong> · {what}:{" "}
+                  {save.status === "pending" || save.total === null ? (
+                    <span className="muted">esperando su tirada…</span>
+                  ) : (
+                    <span className={save.passed ? "save-ok" : "save-fail"}>
+                      {save.total} {save.passed ? "✓ superó" : "✗ falló"}
+                      {save.damage_taken ? ` → ${save.damage_taken} de daño` : ""}
+                    </span>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      )}
+
       {isDm && hits.length > 0 && (
         <div className="enemy-hits">
           <h3>Golpes de los jugadores</h3>
@@ -317,6 +346,18 @@ export default function InitiativePanel({
             run={run}
           />
           <AddEnemyForm tableId={table.id} busy={busy} run={run} />
+          <details className="add-enemy">
+            <summary>Pedir salvación a jugadores</summary>
+            <p className="hint">
+              Para trampas o efectos que no vienen de una ficha. Las acciones de tus criaturas que piden salvación
+              tienen su propio botón en su Ficha.
+            </p>
+            <AskPlayerSave
+              table={{ id: table.id, name: table.name }}
+              targets={targets.map((target) => ({ id: target.id, name: target.name, characterId: target.characterId }))}
+              secret={secretRolls}
+            />
+          </details>
         </>
       )}
 

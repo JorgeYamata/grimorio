@@ -4,6 +4,8 @@ import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSy
 import { listMyTables } from "../cloud/tablesApi";
 import { useAppMode } from "./appMode";
 import DamageNotices from "./damage/DamageNotices";
+import SavePrompts from "./damage/SavePrompts";
+import { startSaveFeed } from "./damage/saveFeed";
 import { startDamageFeed } from "./damage/damageFeed";
 import ModeSwitch from "./components/ModeSwitch";
 import NavIcon from "./components/NavIcon";
@@ -38,9 +40,11 @@ export default function AppLayout() {
       .catch(() => undefined);
     const stopRolls = startRollFeed(userId);
     const stopDamage = startDamageFeed(userId); // daño que manda el DM a mis personajes
+    const stopSaves = startSaveFeed(userId); // salvaciones que me pide el DM
     return () => {
       stopRolls();
       stopDamage();
+      stopSaves();
     };
   }, [userId]);
 
@@ -145,6 +149,7 @@ export default function AppLayout() {
       <DiceTray />
       <CritEffect />
       <DamageNotices />
+      <SavePrompts />
       {dice3d && (
         <Suspense fallback={null}>
           <Dice3DOverlay />

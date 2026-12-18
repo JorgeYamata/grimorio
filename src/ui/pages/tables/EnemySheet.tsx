@@ -3,6 +3,7 @@ import { sendDamage } from "../../../cloud/damageApi";
 import { SRD_MONSTERS } from "../../../content/srd/monsters";
 import { attackHits, rangeLabel, targetForRoll, targetPlan } from "../../../models/targeting";
 import MonsterCard, { type MonsterRollTarget } from "../../components/MonsterCard";
+import AskPlayerSave, { type SaveAskPreset } from "./AskPlayerSave";
 import { roll } from "../../dice/diceStore";
 
 export interface EnemyTarget {
@@ -35,6 +36,7 @@ export default function EnemySheet({
   const [targetId, setTargetId] = useState<string | null>(null);
   const [damage, setDamage] = useState<DamageDraft | null>(null);
   const [sending, setSending] = useState(false);
+  const [askSave, setAskSave] = useState<SaveAskPreset | null>(null);
   const [note, setNoteNow] = useState("");
   // El aviso espera a que el dado termine de rodar, para no adelantar el resultado.
   const setNote = (text: string) => (text ? window.setTimeout(() => setNoteNow(text), 1000) : setNoteNow(""));
@@ -123,6 +125,25 @@ export default function EnemySheet({
       )}
       {targets.length === 0 && <p className="hint">Cuando tus jugadores tiren iniciativa, aquí podrás elegirlos.</p>}
       {note && <p className="enemy-target-note">{note}</p>}
+      {askSave && (
+        <div className="damage-send">
+          <div className="section-header">
+            <p>
+              <strong>{askSave.label}</strong>: ¿a quién le pides la salvación?
+            </p>
+            <button type="button" className="button small" aria-label="Cerrar" onClick={() => setAskSave(null)}>
+              ✕
+            </button>
+          </div>
+          <AskPlayerSave
+            key={askSave.label}
+            table={rollTarget.table}
+            targets={targets.map((entry) => ({ id: entry.id, name: entry.name, characterId: entry.characterId }))}
+            secret={rollTarget.secret}
+            preset={askSave}
+          />
+        </div>
+      )}
       {damage && damageTarget && (
         <div className="damage-send">
           <p>
@@ -159,6 +180,17 @@ export default function EnemySheet({
       rollTarget={rollTarget}
       targetName={target?.name ?? null}
       header={picker}
+      onAskSave={(action, save, damageInfo) =>
+        setAskSave({
+          source: displayName,
+          label: action,
+          ability: save.ability,
+          dc: save.dc,
+          halfOnSave: save.halfOnSave,
+          formula: damageInfo?.formula ?? null,
+          damageType: damageInfo?.type || null,
+        })
+      }
       onRolled={(kind, what, result, detail) => {
         if (kind === "attack" && target) {
           if (target.ac === null) return setNote(`${what}: ${result.result.total} contra ${target.name}.`);
