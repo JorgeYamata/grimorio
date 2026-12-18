@@ -1819,6 +1819,101 @@ button.button:disabled {
   font-weight: 700;
 }
 
+.damage-send {
+  margin-top: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--wine);
+  border-radius: var(--radius-small);
+  background: rgb(120 10 25 / 0.15);
+}
+
+.damage-send p {
+  margin: 0 0 0.4rem;
+}
+
+.damage-send-actions,
+.party-damage-form,
+.damage-notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.party-damage {
+  grid-column: 1 / -1;
+}
+
+.party-damage .hint {
+  margin: 0.3rem 0 0;
+}
+
+.party-damage-form input {
+  width: 7rem;
+  padding: 0.3rem 0.5rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-small);
+  background: var(--bg-panel);
+  color: var(--text);
+  font: inherit;
+}
+
+.party-damage-form input:not([type="number"]) {
+  flex: 1 1 9rem;
+}
+
+/* Aviso al jugador: el DM le hizo daño */
+.damage-notices {
+  position: fixed;
+  right: 1rem;
+  bottom: 6.5rem;
+  left: 1rem;
+  z-index: 70;
+  display: grid;
+  gap: 0.5rem;
+  max-width: 30rem;
+  margin-inline: auto;
+}
+
+.damage-notice {
+  padding: 0.75rem 0.9rem;
+  border: 1px solid #c0444f;
+  border-left: 4px solid #c0444f;
+  border-radius: var(--radius);
+  background: var(--bg-deep);
+  box-shadow: 0 6px 20px rgb(0 0 0 / 0.5);
+  animation: damage-in 0.35s ease-out both;
+}
+
+.damage-notice.down {
+  border-color: #ff5a5f;
+  box-shadow: 0 0 18px rgb(192 68 79 / 0.6);
+}
+
+.damage-notice p {
+  margin: 0 0 0.5rem;
+}
+
+.damage-notice strong {
+  color: #ff8a8a;
+}
+
+@keyframes damage-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .damage-notice {
+    animation: none;
+  }
+}
+
 .enemy-roll-mode {
   display: flex;
   flex-wrap: wrap;

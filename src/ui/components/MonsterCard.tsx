@@ -20,7 +20,7 @@ export interface MonsterRollTarget {
 }
 
 type RollKind = "attack" | "damage" | "other";
-type RollFn = (formula: string, what: string, kind?: RollKind) => void;
+type RollFn = (formula: string, what: string, kind?: RollKind, detail?: string) => void;
 
 interface MonsterCardProps {
   monster: Monster;
@@ -28,7 +28,8 @@ interface MonsterCardProps {
   rollTarget?: MonsterRollTarget | null;
   displayName?: string; // "Goblin 2" en la iniciativa
   targetName?: string | null; // a quién ataca: va en la etiqueta ("Cimitarra → Mago")
-  onRolled?: (kind: RollKind, what: string, result: ShownRoll) => void;
+  // detail: para el daño, su fórmula y tipo ("1d6+2 cortante")
+  onRolled?: (kind: RollKind, what: string, result: ShownRoll, detail: string) => void;
   header?: ReactNode; // va arriba de las acciones (elegir objetivo)
 }
 
@@ -45,14 +46,14 @@ export default function MonsterCard({
   const units = useDistanceUnits();
   const text = (value: string) => convertDistances(value, units);
   const who = displayName ?? monster.name;
-  const rollFor: RollFn = (formula, what, kind = "other") => {
+  const rollFor: RollFn = (formula, what, kind = "other", detail = "") => {
     const label = kind === "other" || !targetName ? what : `${what} → ${targetName}`;
     void roll(
       rollTarget
         ? { formula, label, characterName: who, table: rollTarget.table, secret: rollTarget.secret, online: true }
         : { formula, label: `${who} · ${label}` },
     ).then((result) => {
-      if (result) onRolled?.(kind, what, result);
+      if (result) onRolled?.(kind, what, result, detail);
     });
   };
 
@@ -199,7 +200,12 @@ function EntryList({ entries, rollFor }: { entries?: MonsterEntry[]; rollFor: Ro
                     type="button"
                     className={`button small ${item.kind === "attack" ? "button-primary" : ""}`}
                     onClick={() =>
-                      rollFor(item.formula, `${entry.name}${item.kind === "attack" ? "" : " (daño)"}`, item.kind)
+                      rollFor(
+                        item.formula,
+                        `${entry.name}${item.kind === "attack" ? "" : " (daño)"}`,
+                        item.kind,
+                        item.label,
+                      )
                     }
                   >
                     {item.kind === "attack" ? `Atacar ${item.label}` : item.label}

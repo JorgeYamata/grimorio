@@ -1,15 +1,18 @@
+import { useState } from "react";
+import { sendDamage } from "../../../cloud/damageApi";
 import type { Character } from "../../../models/character";
 import { hpPercent, hpState, summarizeCharacter, type TableMember } from "../../../models/gameTable";
 import { characterSubtitle, conditionLabels } from "../../labels";
 
 interface PartyPanelProps {
+  tableId: string;
   members: TableMember[];
   characters: Map<string, Character>;
   online: Set<string>;
 }
 
 // Vista rápida del DM: PG, CA y estados de todo el grupo, actualizada en vivo.
-export default function PartyPanel({ members, characters, online }: PartyPanelProps) {
+export default function PartyPanel({ tableId, members, characters, online }: PartyPanelProps) {
   const connected = members.filter((member) => online.has(member.user_id)).length;
 
   return (
@@ -27,6 +30,7 @@ export default function PartyPanel({ members, characters, online }: PartyPanelPr
           {members.map((member) => (
             <PartyRow
               key={member.user_id}
+              tableId={tableId}
               member={member}
               character={characters.get(member.user_id)}
               isOnline={online.has(member.user_id)}
@@ -39,7 +43,17 @@ export default function PartyPanel({ members, characters, online }: PartyPanelPr
   );
 }
 
-function PartyRow({ member, character, isOnline }: { member: TableMember; character?: Character; isOnline: boolean }) {
+function PartyRow({
+  tableId,
+  member,
+  character,
+  isOnline,
+}: {
+  tableId: string;
+  member: TableMember;
+  character?: Character;
+  isOnline: boolean;
+}) {
   const dot = (
     <span
       className={isOnline ? "presence-dot online" : "presence-dot"}
@@ -107,6 +121,84 @@ function PartyRow({ member, character, isOnline }: { member: TableMember; charac
         </div>
       </dl>
       {conditions.length > 0 && <p className="party-conditions">{conditions.join(" · ")}</p>}
+      <SendDamage tableId={tableId} member={member} name={summary.name} />
     </li>
+  );
+}
+
+// El DM le manda daño a un jugador (trampa, hechizo, caída…): su app lo resta de la hoja.
+function SendDamage({ tableId, member, name }: { tableId: string; member: TableMember; name: string }) {
+  const [open, setOpen] = useState(false);
+  const [amount, setAmount] = useState("");
+  const [source, setSource] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const value = Number.parseInt(amount, 10);
+
+  async function handleSend() {
+    setBusy(true);
+    setMessage("");
+    try {
+      await sendDamage({
+        tableId,
+        targetUser: member.user_id,
+        characterId: member.character_id,
+        source: source.trim() || "El DM",
+        label: "",
+        amount: value,
+        damageType: null,
+      });
+      setMessage(`Enviado: ${name} recibe ${value} de daño.`);
+      setAmount("");
+      setSource("");
+      setOpen(false);
+    } catch (sendError) {
+      setMessage(sendError instanceof Error ? sendError.message : "No se pudo mandar el daño.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="party-damage">
+      {open ? (
+        <div className="party-damage-form">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            max={999}
+            placeholder="Daño"
+            aria-label={`Daño para ${name}`}
+            value={amount}
+            autoFocus
+            onChange={(e) => setAmount(e.target.value)}
+          />
+          <input
+            placeholder="De qué (opcional)"
+            aria-label="De dónde viene el daño"
+            maxLength={60}
+            value={source}
+            onChange={(e) => setSource(e.target.value)}
+          />
+          <button
+            type="button"
+            className="button small button-danger"
+            disabled={busy || !(value > 0)}
+            onClick={() => void handleSend()}
+          >
+            Mandar
+          </button>
+          <button type="button" className="button small" onClick={() => setOpen(false)}>
+            Cancelar
+          </button>
+        </div>
+      ) : (
+        <button type="button" className="button small" onClick={() => setOpen(true)}>
+          Daño
+        </button>
+      )}
+      {message && <p className="hint">{message}</p>}
+    </div>
   );
 }

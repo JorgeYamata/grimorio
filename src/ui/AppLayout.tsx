@@ -3,6 +3,8 @@ import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
 import { listMyTables } from "../cloud/tablesApi";
 import { useAppMode } from "./appMode";
+import DamageNotices from "./damage/DamageNotices";
+import { startDamageFeed } from "./damage/damageFeed";
 import ModeSwitch from "./components/ModeSwitch";
 import NavIcon from "./components/NavIcon";
 import CritEffect from "./dice/CritEffect";
@@ -34,7 +36,12 @@ export default function AppLayout() {
         setRollContext(userId, new Map([...asDm, ...asPlayer].map((table) => [table.id, table.name]))),
       )
       .catch(() => undefined);
-    return startRollFeed(userId);
+    const stopRolls = startRollFeed(userId);
+    const stopDamage = startDamageFeed(userId); // daño que manda el DM a mis personajes
+    return () => {
+      stopRolls();
+      stopDamage();
+    };
   }, [userId]);
 
   return (
@@ -137,6 +144,7 @@ export default function AppLayout() {
 
       <DiceTray />
       <CritEffect />
+      <DamageNotices />
       {dice3d && (
         <Suspense fallback={null}>
           <Dice3DOverlay />

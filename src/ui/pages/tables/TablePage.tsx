@@ -190,7 +190,7 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
 
       <CallPanel table={table} isDm reload={reload} />
 
-      <PartyPanel members={members} characters={characters} online={online} />
+      <PartyPanel tableId={table.id} members={members} characters={characters} online={online} />
 
       <InitiativePanel
         table={table}

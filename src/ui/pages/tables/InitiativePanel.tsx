@@ -83,7 +83,12 @@ export default function InitiativePanel({
         }))
   ).map((target) => {
     const sheet = characters.get(target.id);
-    return { ...target, ac: sheet ? summarizeCharacter(sheet).armorClass : null };
+    const member = members.find((entry) => entry.user_id === target.id);
+    return {
+      ...target,
+      ac: sheet ? summarizeCharacter(sheet).armorClass : null,
+      characterId: member?.character_id ?? null,
+    };
   });
 
   async function run(action: () => Promise<void>, after?: () => void) {
