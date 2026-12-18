@@ -46,9 +46,12 @@ export default function AppLayout() {
         </Link>
         <nav className="main-nav">
           {dm ? (
-            <NavLink to="/" end>
-              Mis mesas
-            </NavLink>
+            <>
+              <NavLink to="/" end>
+                Mis mesas
+              </NavLink>
+              <NavLink to="/bestiario">Bestiario</NavLink>
+            </>
           ) : (
             <>
               <NavLink to="/" end>
@@ -74,12 +77,18 @@ export default function AppLayout() {
       </main>
 
       {/* En el teléfono, la navegación va abajo, al alcance del pulgar. */}
-      <nav className={dm ? "bottom-nav bottom-nav-dm" : "bottom-nav"} aria-label="Navegación principal">
+      <nav className="bottom-nav" aria-label="Navegación principal">
         {dm ? (
-          <NavLink to="/" end>
-            <NavIcon name="tables" />
-            Mis mesas
-          </NavLink>
+          <>
+            <NavLink to="/" end>
+              <NavIcon name="tables" />
+              Mis mesas
+            </NavLink>
+            <NavLink to="/bestiario">
+              <NavIcon name="bestiary" />
+              Bestiario
+            </NavLink>
+          </>
         ) : (
           <>
             <NavLink to="/" end>

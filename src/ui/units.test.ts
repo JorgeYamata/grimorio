@@ -36,4 +36,9 @@ describe("unidades de distancia", () => {
     expect(convertDistances("36 m", "m")).toBe("36 m");
     expect(convertDistances("120 pies", "ft")).toBe("120 pies");
   });
+
+  it("convierte alcances de armas a distancia", () => {
+    expect(convertDistances("alcance 24/96 m, un objetivo", "ft")).toBe("alcance 80/320 pies, un objetivo");
+    expect(convertDistances("alcance 80/320 pies", "m")).toBe("alcance 24/96 m");
+  });
 });

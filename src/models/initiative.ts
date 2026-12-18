@@ -9,6 +9,7 @@ export const initiativeEntrySchema = z.object({
   name: z.string(),
   initiative: z.number().int(),
   bonus: z.number().int(),
+  monster_id: z.string().nullable().default(null), // existe tras correr supabase/iniciativa-3.sql
   created_at: z.string(),
 });
 export type InitiativeEntry = z.infer<typeof initiativeEntrySchema>;
@@ -47,4 +48,15 @@ export function previousTurn(sorted: InitiativeEntry[], current: string | null, 
 
 export function formatBonus(bonus: number): string {
   return bonus >= 0 ? `+${bonus}` : `${bonus}`;
+}
+
+// PG de un enemigo (solo los ve el DM; tabla table_initiative_hp).
+export interface EnemyHp {
+  current: number;
+  max: number;
+}
+
+// Aplica daño (positivo) o curación (negativa) sin salirse de 0..máximo.
+export function applyHpChange(hp: EnemyHp, amount: number): EnemyHp {
+  return { ...hp, current: Math.max(0, Math.min(hp.max, hp.current - amount)) };
 }

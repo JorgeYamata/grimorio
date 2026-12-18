@@ -72,6 +72,7 @@ export interface RollRequest {
   mode?: RollMode;
   label?: string;
   character?: Character | null; // si está en una mesa, la tirada se comparte ahí
+  characterName?: string; // quién tira, si no es un personaje (un monstruo del DM)
   table?: { id: string; name: string } | null; // para tirar directo en una mesa (el DM)
   secret?: boolean;
   online?: boolean; // si hay sesión e internet
@@ -84,7 +85,7 @@ function addHistory(roll: ShownRoll) {
 export async function roll(request: RollRequest): Promise<void> {
   const mode = request.mode ?? state.mode;
   const label = request.label ?? "";
-  const table = request.table ?? (request.online ? request.character?.dmTable ?? null : null);
+  const table = request.table ?? (request.online ? (request.character?.dmTable ?? null) : null);
   setState({ open: true, error: "", busy: true, mode: "normal" }); // la ventaja vale para una sola tirada
 
   try {
@@ -94,7 +95,7 @@ export async function roll(request: RollRequest): Promise<void> {
         formula: request.formula,
         mode,
         label,
-        characterName: request.character?.name ?? "",
+        characterName: request.character?.name ?? request.characterName ?? "",
         secret: request.secret ?? false,
       });
       const shown = tableRollToShown(saved, myUserId, table.name);
@@ -105,7 +106,7 @@ export async function roll(request: RollRequest): Promise<void> {
     const result = rollFormula(request.formula, mode);
     const shown: ShownRoll = {
       id: crypto.randomUUID(),
-      who: request.character?.name ?? "Tú",
+      who: request.character?.name ?? request.characterName ?? "Tú",
       label,
       formula: request.formula,
       mode,

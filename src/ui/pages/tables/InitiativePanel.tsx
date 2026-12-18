@@ -1,18 +1,43 @@
-import { useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import {
   addInitiativeEntry,
   endCombat,
+  listEnemyHp,
   removeInitiativeEntry,
   rollInitiative,
   rollInitiativeFor,
+  rollMonsterInitiative,
+  setEnemyHp,
   setInitiativeTurn,
   setInitiativeValue,
   useInitiative,
 } from "../../../cloud/initiativeApi";
 import type { Character } from "../../../models/character";
 import type { GameTable, TableMember } from "../../../models/gameTable";
-import { formatBonus, nextTurn, previousTurn, sortInitiative, type InitiativeEntry } from "../../../models/initiative";
+import {
+  applyHpChange,
+  formatBonus,
+  nextTurn,
+  previousTurn,
+  sortInitiative,
+  type EnemyHp,
+  type InitiativeEntry,
+} from "../../../models/initiative";
 import { computeStats } from "../../../rules/characterStats";
+import { hpPercent } from "../../../models/gameTable";
+
+// La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
+const EnemySheet = lazy(() => import("./EnemySheet"));
+
+const SECRET_KEY = "grimorio.enemyRollsSecret";
+
+function readSecretRolls(): boolean {
+  try {
+    return window.localStorage.getItem(SECRET_KEY) !== "no";
+  } catch {
+    return true;
+  }
+}
 
 interface InitiativePanelProps {
   table: GameTable;
@@ -37,6 +62,9 @@ export default function InitiativePanel({
   const { entries, error: loadError, reload } = useInitiative(table.id);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+  const [openSheet, setOpenSheet] = useState<string | null>(null);
+  const [secretRolls, setSecretRolls] = useState(readSecretRolls);
+  const enemyHp = useEnemyHp(table.id, isDm, entries);
 
   const sorted = sortInitiative(entries);
   const inCombat = table.initiative_round > 0;
@@ -84,6 +112,34 @@ export default function InitiativePanel({
         </p>
       )}
 
+      {isDm && sorted.some((entry) => entry.monster_id) && (
+        <div className="enemy-roll-mode">
+          <span className="muted">Tiradas de los enemigos:</span>
+          <div className="mode-switch" role="group" aria-label="Tiradas de los enemigos">
+            {[
+              { value: true, label: "Ocultas" },
+              { value: false, label: "A la vista" },
+            ].map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={secretRolls === option.value}
+                onClick={() => {
+                  setSecretRolls(option.value);
+                  try {
+                    window.localStorage.setItem(SECRET_KEY, option.value ? "si" : "no");
+                  } catch {
+                    // vale solo mientras la app esté abierta
+                  }
+                }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {sorted.length === 0 ? (
         <p className="muted">
           {isDm
@@ -102,6 +158,21 @@ export default function InitiativePanel({
               busy={busy}
               onChange={(value) => void run(() => setInitiativeValue(entry.id, value))}
               onRemove={() => void run(() => removeInitiativeEntry(entry.id))}
+              hp={isDm ? enemyHp.map.get(entry.id) : undefined}
+              onHp={(hp) => void run(() => setEnemyHp(table.id, entry.id, hp), enemyHp.reload)}
+              sheetOpen={openSheet === entry.id}
+              onToggleSheet={() => setOpenSheet(openSheet === entry.id ? null : entry.id)}
+              sheet={
+                isDm && entry.monster_id && openSheet === entry.id ? (
+                  <Suspense fallback={<p className="muted">Abriendo la ficha…</p>}>
+                    <EnemySheet
+                      monsterId={entry.monster_id}
+                      displayName={entry.name}
+                      rollTarget={{ table: { id: table.id, name: table.name }, secret: secretRolls }}
+                    />
+                  </Suspense>
+                ) : null
+              }
             />
           ))}
         </ol>
@@ -171,11 +242,36 @@ interface InitiativeRowProps {
   busy: boolean;
   onChange: (value: number) => void;
   onRemove: () => void;
+  hp?: EnemyHp; // solo el DM, solo enemigos con PG
+  onHp: (hp: EnemyHp) => void;
+  sheetOpen: boolean;
+  onToggleSheet: () => void;
+  sheet: React.ReactNode;
 }
 
-function InitiativeRow({ entry, isCurrent, isMine, isDm, busy, onChange, onRemove }: InitiativeRowProps) {
+function InitiativeRow({
+  entry,
+  isCurrent,
+  isMine,
+  isDm,
+  busy,
+  onChange,
+  onRemove,
+  hp,
+  onHp,
+  sheetOpen,
+  onToggleSheet,
+  sheet,
+}: InitiativeRowProps) {
   const [draft, setDraft] = useState(String(entry.initiative));
-  const classes = ["initiative-row", isCurrent ? "current" : "", entry.user_id ? "" : "enemy"].filter(Boolean);
+  const [editingHp, setEditingHp] = useState(false);
+  const down = hp !== undefined && hp.current === 0;
+  const classes = [
+    "initiative-row",
+    isCurrent ? "current" : "",
+    entry.user_id ? "" : "enemy",
+    down ? "down" : "",
+  ].filter(Boolean);
 
   function commit() {
     const value = Number.parseInt(draft, 10);
@@ -193,6 +289,21 @@ function InitiativeRow({ entry, isCurrent, isMine, isDm, busy, onChange, onRemov
         {isMine && <span className="item-tag">Tú</span>}
         {!entry.user_id && isDm && <span className="item-tag">Enemigo</span>}
         <span className="muted"> {formatBonus(entry.bonus)}</span>
+        {hp && (
+          <button
+            type="button"
+            className="enemy-hp-chip"
+            aria-expanded={editingHp}
+            onClick={() => setEditingHp(!editingHp)}
+          >
+            {down ? "Derrotado" : `PG ${hp.current}/${hp.max}`}
+          </button>
+        )}
+        {isDm && entry.monster_id && (
+          <button type="button" className="button small" aria-expanded={sheetOpen} onClick={onToggleSheet}>
+            {sheetOpen ? "Cerrar ficha" : "Ficha"}
+          </button>
+        )}
       </span>
       {isDm ? (
         <input
@@ -220,13 +331,91 @@ function InitiativeRow({ entry, isCurrent, isMine, isDm, busy, onChange, onRemov
           ✕
         </button>
       )}
+      {hp && (
+        <div className="initiative-extra enemy-hp-bar" aria-hidden="true">
+          <span style={{ width: `${hpPercent(hp.current, hp.max)}%` }} />
+        </div>
+      )}
+      {hp && editingHp && (
+        <HpEditor
+          hp={hp}
+          busy={busy}
+          onApply={(next) => {
+            onHp(next);
+            setEditingHp(false);
+          }}
+        />
+      )}
+      {sheet && <div className="initiative-extra">{sheet}</div>}
     </li>
   );
+}
+
+// Daño o curación a un enemigo (el DM escribe la cantidad).
+function HpEditor({ hp, busy, onApply }: { hp: EnemyHp; busy: boolean; onApply: (hp: EnemyHp) => void }) {
+  const [amount, setAmount] = useState("");
+  const value = Number.parseInt(amount, 10);
+  const valid = !Number.isNaN(value) && value > 0;
+
+  return (
+    <div className="initiative-extra enemy-hp-editor">
+      <input
+        type="number"
+        inputMode="numeric"
+        min={1}
+        placeholder="Cantidad"
+        aria-label="Cantidad de daño o curación"
+        value={amount}
+        autoFocus
+        onChange={(e) => setAmount(e.target.value)}
+      />
+      <button
+        type="button"
+        className="button small button-danger"
+        disabled={busy || !valid}
+        onClick={() => onApply(applyHpChange(hp, value))}
+      >
+        Daño
+      </button>
+      <button
+        type="button"
+        className="button small"
+        disabled={busy || !valid}
+        onClick={() => onApply(applyHpChange(hp, -value))}
+      >
+        Curar
+      </button>
+    </div>
+  );
+}
+
+// PG de los enemigos (solo el DM). Se vuelven a leer cuando cambia la lista.
+function useEnemyHp(tableId: string, isDm: boolean, entries: InitiativeEntry[]) {
+  const [map, setMap] = useState<Map<string, EnemyHp>>(() => new Map());
+  const [reloadKey, setReloadKey] = useState(0);
+  const entriesKey = entries.map((entry) => entry.id).join(",");
+
+  useEffect(() => {
+    if (!isDm) return;
+    let cancelled = false;
+    listEnemyHp(tableId)
+      .then((result) => {
+        if (!cancelled) setMap(result);
+      })
+      .catch(() => undefined); // sin iniciativa-3.sql: simplemente no hay PG
+    return () => {
+      cancelled = true;
+    };
+  }, [tableId, isDm, entriesKey, reloadKey]);
+
+  return { map, reload: () => setReloadKey((key) => key + 1) };
 }
 
 type Run = (action: () => Promise<void>, after?: () => void) => Promise<void>;
 
 function missingSqlHint(message: string): string {
+  if (/roll_initiative_monster|table_initiative_hp|monster_id/.test(message))
+    return " (falta correr supabase/iniciativa-3.sql)";
   if (/roll_initiative_for|row-level security/.test(message)) return " (falta correr supabase/iniciativa-2.sql)";
   if (/table_initiative|initiative_|roll_initiative/.test(message)) return " (falta correr supabase/iniciativa.sql)";
   return "";
@@ -357,6 +546,7 @@ function AddEnemyForm({ tableId, busy, run }: { tableId: string; busy: boolean; 
   const [bonus, setBonus] = useState("0");
   const [count, setCount] = useState("1");
   const [fixed, setFixed] = useState("");
+  const [hp, setHp] = useState("");
 
   const cleanName = name.trim();
   const bonusValue = Math.max(-30, Math.min(30, Number.parseInt(bonus, 10) || 0));
@@ -368,14 +558,21 @@ function AddEnemyForm({ tableId, busy, run }: { tableId: string; busy: boolean; 
     const fixedValue = Number.parseInt(fixed, 10);
     void run(
       async () => {
+        const hpValue = Number.parseInt(hp, 10) > 0 ? Math.min(9999, Number.parseInt(hp, 10)) : null;
         for (const entryName of names) {
-          if (roll || Number.isNaN(fixedValue)) await rollInitiative(tableId, entryName, bonusValue);
-          else await addInitiativeEntry(tableId, entryName, Math.max(-50, Math.min(100, fixedValue)), bonusValue);
+          if (roll || Number.isNaN(fixedValue)) {
+            if (hpValue) await rollMonsterInitiative(tableId, entryName, bonusValue, null, hpValue);
+            else await rollInitiative(tableId, entryName, bonusValue);
+          } else {
+            const value = Math.max(-50, Math.min(100, fixedValue));
+            await addInitiativeEntry(tableId, entryName, value, bonusValue, null, hpValue);
+          }
         }
       },
       () => {
         setName("");
         setFixed("");
+        setHp("");
         setCount("1");
       },
     );
@@ -414,6 +611,17 @@ function AddEnemyForm({ tableId, busy, run }: { tableId: string; busy: boolean; 
             onChange={(e) => setFixed(e.target.value)}
           />
         </label>
+        <label className="field">
+          <span>PG (opcional)</span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={1}
+            value={hp}
+            placeholder="—"
+            onChange={(e) => setHp(e.target.value)}
+          />
+        </label>
       </div>
       <div className="form-actions">
         <button
@@ -435,7 +643,8 @@ function AddEnemyForm({ tableId, busy, run }: { tableId: string; busy: boolean; 
       </div>
       <p className="hint">
         Las tiradas de tus enemigos son ocultas: tus jugadores solo ven el orden. Con "Cuántos" se numeran solos (Goblin
-        1, Goblin 2…).
+        1, Goblin 2…). Con PG, los llevas aquí mismo; solo tú los ves. Para traer la ficha completa con sus ataques,
+        agrégalos desde el Bestiario.
       </p>
     </details>
   );

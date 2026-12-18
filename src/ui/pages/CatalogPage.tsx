@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { isCustomSpell } from "../../content/spellCatalog";
 import { emptySpellFilters, filterSpells, type SpellFilters } from "../../content/spellFilters";
 import { countCharactersUsingSpell, deleteCustomSpell } from "../../db/spellRepository";
@@ -40,9 +41,14 @@ export default function CatalogPage() {
     <section className="catalog">
       <div className="page-title">
         <h1>Catálogo de hechizos</h1>
-        <button type="button" className="button" onClick={() => openForm("new")}>
-          + Nuevo hechizo
-        </button>
+        <div className="page-title-actions">
+          <Link to="/bestiario" className="button">
+            Bestiario
+          </Link>
+          <button type="button" className="button" onClick={() => openForm("new")}>
+            + Nuevo hechizo
+          </button>
+        </div>
       </div>
 
       {editing && (
@@ -79,9 +85,7 @@ export default function CatalogPage() {
           <span>Nivel</span>
           <select
             value={String(filters.level)}
-            onChange={(event) =>
-              update({ level: event.target.value === "all" ? "all" : Number(event.target.value) })
-            }
+            onChange={(event) => update({ level: event.target.value === "all" ? "all" : Number(event.target.value) })}
           >
             <option value="all">Todos</option>
             {levels.map((level) => (
@@ -192,8 +196,8 @@ export default function CatalogPage() {
       )}
 
       <p className="hint">
-        Muestra inicial basada en el SRD 5.1 y el SRD 5.2.1 (CC-BY-4.0). Las descripciones del SRD son resúmenes.
-        Tus hechizos personalizados y los de tus paquetes de contenido se guardan en este dispositivo y, si iniciaste
+        Muestra inicial basada en el SRD 5.1 y el SRD 5.2.1 (CC-BY-4.0). Las descripciones del SRD son resúmenes. Tus
+        hechizos personalizados y los de tus paquetes de contenido se guardan en este dispositivo y, si iniciaste
         sesión, en tu cuenta (solo los ves tú).
       </p>
     </section>

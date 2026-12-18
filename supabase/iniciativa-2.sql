@@ -4,6 +4,7 @@
 -- (Supabase avisa de "destructive operations" por el "drop policy": solo reemplaza esa regla, no borra datos.)
 
 -- El DM agrega enemigos (sin user_id) o a un jugador de su mesa.
+;
 drop policy if exists "El DM agrega enemigos" on public.table_initiative;
 drop policy if exists "El DM agrega enemigos y jugadores" on public.table_initiative;
 create policy "El DM agrega enemigos y jugadores" on public.table_initiative

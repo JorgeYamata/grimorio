@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { initiativeEntrySchema, type InitiativeEntry } from "../models/initiative";
+import { initiativeEntrySchema, type EnemyHp, type InitiativeEntry } from "../models/initiative";
 import type { RollMode } from "../rules/dice";
 import { supabase } from "./supabaseClient";
 
@@ -32,6 +32,43 @@ export async function rollInitiative(tableId: string, name: string, bonus: numbe
   if (error) fail("tirar iniciativa", error.message);
 }
 
+// Solo el DM: un enemigo (del bestiario o escrito a mano) con tirada oculta y sus PG
+// (requiere supabase/iniciativa-3.sql).
+export async function rollMonsterInitiative(
+  tableId: string,
+  name: string,
+  bonus: number,
+  monsterId: string | null,
+  hp: number | null,
+) {
+  const { error } = await client().rpc("roll_initiative_monster", {
+    p_table: tableId,
+    p_name: name,
+    p_bonus: bonus,
+    p_monster: monsterId,
+    p_hp: hp ?? 0,
+  });
+  if (error) fail("agregar al enemigo", error.message);
+}
+
+// Solo el DM: PG de los enemigos de la mesa, por id de la fila de iniciativa.
+export async function listEnemyHp(tableId: string): Promise<Map<string, EnemyHp>> {
+  const { data, error } = await client()
+    .from("table_initiative_hp")
+    .select("entry_id, hp_current, hp_max")
+    .eq("table_id", tableId);
+  if (error) fail("cargar los PG de los enemigos", error.message);
+  const rows = data as { entry_id: string; hp_current: number; hp_max: number }[];
+  return new Map(rows.map((row) => [row.entry_id, { current: row.hp_current, max: row.hp_max }]));
+}
+
+export async function setEnemyHp(tableId: string, entryId: string, hp: EnemyHp) {
+  const { error } = await client()
+    .from("table_initiative_hp")
+    .upsert({ entry_id: entryId, table_id: tableId, hp_current: hp.current, hp_max: hp.max });
+  if (error) fail("guardar los PG", error.message);
+}
+
 // Solo el DM: tira por un jugador de la mesa (requiere supabase/iniciativa-2.sql).
 export async function rollInitiativeFor(tableId: string, userId: string, name: string, bonus: number) {
   const { error } = await client().rpc("roll_initiative_for", {
@@ -43,18 +80,22 @@ export async function rollInitiativeFor(tableId: string, userId: string, name: s
   if (error) fail("tirar por el jugador", error.message);
 }
 
-// Solo el DM: un enemigo (o un jugador, con userId) con un valor que ya tiene.
+// Solo el DM: un enemigo (o un jugador, con userId) con un valor que ya tiene. Con hp, guarda sus PG.
 export async function addInitiativeEntry(
   tableId: string,
   name: string,
   initiative: number,
   bonus: number,
   userId: string | null = null,
+  hp: number | null = null,
 ) {
-  const { error } = await client()
+  const { data, error } = await client()
     .from("table_initiative")
-    .insert({ table_id: tableId, name, initiative, bonus, user_id: userId });
+    .insert({ table_id: tableId, name, initiative, bonus, user_id: userId })
+    .select("id")
+    .single();
   if (error) fail("agregar a la iniciativa", error.message);
+  if (hp && hp > 0) await setEnemyHp(tableId, (data as { id: string }).id, { current: hp, max: hp });
 }
 
 export async function setInitiativeValue(entryId: string, initiative: number) {

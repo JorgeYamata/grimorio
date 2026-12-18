@@ -1,3 +1,4 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router";
 import AppLayout from "./ui/AppLayout";
 import CatalogPage from "./ui/pages/CatalogPage";
@@ -18,6 +19,9 @@ import NotesTab from "./ui/pages/sheet/NotesTab";
 import ProgressTab from "./ui/pages/sheet/ProgressTab";
 import SpellbookTab from "./ui/pages/sheet/SpellbookTab";
 import SummaryTab from "./ui/pages/sheet/SummaryTab";
+
+// El bestiario pesa ~0,5 MB: se descarga solo cuando alguien lo abre.
+const BestiaryPage = lazy(() => import("./ui/pages/BestiaryPage"));
 
 export default function App() {
   return (
@@ -43,6 +47,14 @@ export default function App() {
         <Route path="mesa/:id" element={<TablePage />} />
         <Route path="unirse/:code" element={<JoinPage />} />
         <Route path="catalogo" element={<CatalogPage />} />
+        <Route
+          path="bestiario"
+          element={
+            <Suspense fallback={<p className="muted">Abriendo el bestiario…</p>}>
+              <BestiaryPage />
+            </Suspense>
+          }
+        />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Placeholder title="Página no encontrada" />} />
       </Route>

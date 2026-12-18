@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextTurn, previousTurn, sortInitiative, type InitiativeEntry } from "./initiative";
+import { applyHpChange, nextTurn, previousTurn, sortInitiative, type InitiativeEntry } from "./initiative";
 
 const entry = (id: string, initiative: number, bonus = 0, created_at = "2026-01-01T00:00:00Z"): InitiativeEntry => ({
   id,
@@ -8,6 +8,7 @@ const entry = (id: string, initiative: number, bonus = 0, created_at = "2026-01-
   name: id,
   initiative,
   bonus,
+  monster_id: null,
   created_at,
 });
 
@@ -39,5 +40,13 @@ describe("orden de iniciativa", () => {
     expect(previousTurn(sorted, "b", 2)).toEqual({ turn: "a", round: 2 });
     expect(previousTurn(sorted, "a", 2)).toEqual({ turn: "b", round: 1 });
     expect(previousTurn(sorted, "a", 1)).toEqual({ turn: "a", round: 1 });
+  });
+});
+
+describe("PG de los enemigos", () => {
+  it("resta daño y suma curación sin salirse de los límites", () => {
+    expect(applyHpChange({ current: 7, max: 7 }, 5)).toEqual({ current: 2, max: 7 });
+    expect(applyHpChange({ current: 2, max: 7 }, 10)).toEqual({ current: 0, max: 7 });
+    expect(applyHpChange({ current: 2, max: 7 }, -20)).toEqual({ current: 7, max: 7 });
   });
 });
