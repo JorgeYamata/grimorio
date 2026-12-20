@@ -124,7 +124,11 @@ Pendientes:
   - Siguiente: 2024 por lotes (341 monstruos del SRD 5.2.1, traducidos en scripts/srd/monstruos-2024/*.json con los campos de src/content/srd/monsters.ts; en 2024 la iniciativa viene escrita y hay "Acciones adicionales").
 - **Paquetes compartidos en la mesa** (antes del lanzamiento): el DM importa un paquete en la mesa y todos sus miembros ven esos hechizos (y dotes) mientras pertenezcan a ella; se guarda en Supabase con reglas de mesa. Los paquetes también deben poder traer dotes.
 - 17: lanzamiento: borrar cuenta, política de privacidad, términos, reporte de errores, TWA para Play Store, prueba cerrada, lanzar gratis.
+  - Va al final del plan (pedido por Jorge el 18 dic 2026), después de todo lo demás.
+  - Dos versiones (decidido el 18 dic 2026): pública en Play Store con solo SRD (CC-BY); privada para Jorge y sus amigos con el contenido de sus manuales en paquetes privados en Supabase (solo los ve su grupo, por reglas de acceso), nunca en el código ni en el repo público. Es la misma app: no se mantienen dos códigos.
+  - Antes de lanzar: revisar el diseño con Unslop (skill de Claude, github.com/heydamir/unslop) para que las pantallas no se vean "hechas por IA". Ojo: el estilo morado/negro con dorado es elegido a propósito; se conserva.
 - 18: Pro e internacional: Google Play Billing, diseños por clase, imagen de perfil con IA (de pago, en servidor), inglés.
+  - Dados Pro (pedido por Jorge el 18 dic 2026): diseños diferentes para los dados (materiales como metal, cristal, piedra o hueso; dados a juego con la clase; cada jugador elige los suyos y la mesa los ve).
   - Diseños por clase (idea de Jorge, con arte de Midjourney): encabezado ilustrado por clase, paleta de colores por clase, adornos en esquinas y separadores con motivos de la clase, emblema en la tarjeta. Unas 4 imágenes por clase (~50), cargadas solo al abrir un personaje de esa clase. Además, botón "Hoja para imprimir": PDF ilustrado por clase con los datos llenos (estilo hoja ilustrada). Arte original: no copiar hojas de otros ilustradores ni poner nombres de artistas en los prompts.
 
 ## Pendientes pequeños
