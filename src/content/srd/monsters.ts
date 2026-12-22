@@ -89,9 +89,28 @@ export interface MonsterFilters {
   type: string; // "" = todos
   crMin: string; // "" = sin límite
   crMax: string;
+  size?: string; // "" = todos
+  movement?: "" | "volar" | "nadar" | "trepar" | "excavar";
 }
 
-export const emptyMonsterFilters: MonsterFilters = { text: "", edition: "all", type: "", crMin: "", crMax: "" };
+export const emptyMonsterFilters: MonsterFilters = {
+  text: "",
+  edition: "all",
+  type: "",
+  crMin: "",
+  crMax: "",
+  size: "",
+  movement: "",
+};
+
+export const MONSTER_SIZES = ["Diminuto", "Pequeño", "Mediano", "Grande", "Enorme", "Gargantuesco"];
+
+export const MOVEMENTS: { id: NonNullable<MonsterFilters["movement"]>; label: string }[] = [
+  { id: "volar", label: "Vuela" },
+  { id: "nadar", label: "Nada" },
+  { id: "trepar", label: "Trepa" },
+  { id: "excavar", label: "Excava" },
+];
 
 function normalize(text: string): string {
   return text
@@ -111,6 +130,8 @@ export function filterMonsters(monsters: Monster[], filters: MonsterFilters): Mo
         (filters.type === "" || monster.type === filters.type) &&
         monster.crValue >= min &&
         monster.crValue <= max &&
+        (!filters.size || monster.size === filters.size) &&
+        (!filters.movement || new RegExp(`\\b${filters.movement}\\b`, "i").test(monster.speed)) &&
         (query === "" || normalize(monster.name).includes(query)),
     )
     .sort((a, b) => a.name.localeCompare(b.name, "es") || a.edition.localeCompare(b.edition));

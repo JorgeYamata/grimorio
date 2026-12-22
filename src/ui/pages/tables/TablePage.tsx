@@ -1,6 +1,6 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { syncNow, useCloudState } from "../../../cloud/cloudSync";
 import {
   deleteGameTable,
@@ -133,6 +133,10 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
   const [message, setMessage] = useState("");
   const code = formatInviteCode(table.invite_code);
   const safe = makeSafeAction(setMessage);
+  // Dos pestañas: "Combate" (todo para pelear) y "Mesa" (invitar, jugadores, recompensas, ajustes).
+  const [params, setParams] = useSearchParams();
+  const view = params.get("vista") ?? (members.length > 0 ? "combate" : "mesa");
+  const setView = (next: "combate" | "mesa") => setParams({ vista: next }, { replace: true });
 
   const link = inviteLink(table.invite_code);
   const inviteText = inviteMessage(table.name, table.invite_code, link);
@@ -188,132 +192,159 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
         {!dmMode && " Consejo: cambia a DM en la barra de arriba y tus mesas serán tu inicio."}
       </p>
 
-      <CallPanel table={table} isDm reload={reload} />
-
-      <PartyPanel tableId={table.id} members={members} characters={characters} online={online} />
-
-      <InitiativePanel
-        table={table}
-        isDm
-        userId={userId}
-        character={null}
-        reloadTable={reload}
-        members={members}
-        characters={characters}
-      />
-
-      <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
-
-      <div className="panel invite-panel">
-        <h2>Invitar jugadores</h2>
-        <p className="invite-code">{code}</p>
-        <div className="backup-actions">
-          <a
-            className="button button-primary"
-            href={whatsappShareUrl(inviteText)}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Invitar por WhatsApp
-          </a>
-          <button type="button" className="button" onClick={safe(shareLink)}>
-            Compartir
-          </button>
-          <button type="button" className="button" onClick={safe(copyLink)}>
-            Copiar invitación
-          </button>
-          <button type="button" className="button" onClick={safe(handleRegenerate)}>
-            Cambiar código
-          </button>
-        </div>
-        {message && <p className="hint">{message}</p>}
-        <p className="hint">
-          Al tocar el enlace, tus jugadores entran directo a la mesa. También pueden escribir el código en Mesas →
-          "Unirme a una mesa".
-        </p>
+      <div className="mode-switch table-views" role="tablist" aria-label="Secciones de la mesa">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "combate"}
+          className={view === "combate" ? "active" : ""}
+          onClick={() => setView("combate")}
+        >
+          Combate
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view !== "combate"}
+          className={view !== "combate" ? "active" : ""}
+          onClick={() => setView("mesa")}
+        >
+          Mesa
+        </button>
       </div>
 
-      <div className="panel">
-        <div className="section-header">
-          <h2>Jugadores ({members.length})</h2>
-          <button type="button" className="button small" onClick={reload}>
-            Actualizar
-          </button>
-        </div>
-        {members.length === 0 ? (
-          <p className="muted">Todavía no se une nadie. Comparte el código.</p>
-        ) : (
-          <ul className="member-list">
-            {members.map((member) => (
-              <li key={member.user_id} className="member-item">
-                <div className="member-header">
-                  <span className="member-name">
-                    <span className={online.has(member.user_id) ? "presence-dot online" : "presence-dot"} />
-                    <strong>{member.display_name}</strong>
-                  </span>
-                  <button
-                    type="button"
-                    className="button small button-danger"
-                    onClick={safe(() => handleRemove(member))}
-                  >
-                    Sacar
-                  </button>
-                </div>
-                <p className="muted">{memberCharacterLine(member, characters.get(member.user_id))}</p>
-              </li>
-            ))}
-          </ul>
-        )}
-        <p className="hint">
-          Ves la hoja que cada jugador enlazó (arriba, en "El grupo"), pero no puedes cambiarla. La XP, las monedas y
-          los objetos se dan abajo.
-        </p>
-      </div>
+      {view === "combate" ? (
+        <>
+          <PartyPanel tableId={table.id} members={members} characters={characters} online={online} />
 
-      <AwardsPanel
-        tableId={table.id}
-        members={members}
-        characters={characters}
-        levelMode={table.level_mode}
-        onChange={reload}
-      />
+          <InitiativePanel
+            table={table}
+            isDm
+            userId={userId}
+            character={null}
+            reloadTable={reload}
+            members={members}
+            characters={characters}
+          />
 
-      <div className="panel form">
-        <h2>Ajustes de la mesa</h2>
-        <EditableField
-          label="Nombre de la mesa"
-          value={table.name}
-          onSave={async (value) => {
-            await renameGameTable(table.id, value);
-            reload();
-          }}
-        />
-        <label className="field">
-          <span>Forma de subir de nivel</span>
-          <select
-            value={table.level_mode}
-            onChange={(event) => {
-              const mode = event.target.value === "milestone" ? "milestone" : "xp";
-              safe(async () => {
-                await setTableLevelMode(table.id, mode);
+          <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
+        </>
+      ) : (
+        <>
+          <CallPanel table={table} isDm reload={reload} />
+
+          <div className="panel invite-panel">
+            <h2>Invitar jugadores</h2>
+            <p className="invite-code">{code}</p>
+            <div className="backup-actions">
+              <a
+                className="button button-primary"
+                href={whatsappShareUrl(inviteText)}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Invitar por WhatsApp
+              </a>
+              <button type="button" className="button" onClick={safe(shareLink)}>
+                Compartir
+              </button>
+              <button type="button" className="button" onClick={safe(copyLink)}>
+                Copiar invitación
+              </button>
+              <button type="button" className="button" onClick={safe(handleRegenerate)}>
+                Cambiar código
+              </button>
+            </div>
+            {message && <p className="hint">{message}</p>}
+            <p className="hint">
+              Al tocar el enlace, tus jugadores entran directo a la mesa. También pueden escribir el código en Mesas →
+              "Unirme a una mesa".
+            </p>
+          </div>
+
+          <div className="panel">
+            <div className="section-header">
+              <h2>Jugadores ({members.length})</h2>
+              <button type="button" className="button small" onClick={reload}>
+                Actualizar
+              </button>
+            </div>
+            {members.length === 0 ? (
+              <p className="muted">Todavía no se une nadie. Comparte el código.</p>
+            ) : (
+              <ul className="member-list">
+                {members.map((member) => (
+                  <li key={member.user_id} className="member-item">
+                    <div className="member-header">
+                      <span className="member-name">
+                        <span className={online.has(member.user_id) ? "presence-dot online" : "presence-dot"} />
+                        <strong>{member.display_name}</strong>
+                      </span>
+                      <button
+                        type="button"
+                        className="button small button-danger"
+                        onClick={safe(() => handleRemove(member))}
+                      >
+                        Sacar
+                      </button>
+                    </div>
+                    <p className="muted">{memberCharacterLine(member, characters.get(member.user_id))}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p className="hint">
+              Ves la hoja que cada jugador enlazó (arriba, en "El grupo"), pero no puedes cambiarla. La XP, las monedas
+              y los objetos se dan abajo.
+            </p>
+          </div>
+
+          <AwardsPanel
+            tableId={table.id}
+            members={members}
+            characters={characters}
+            levelMode={table.level_mode}
+            onChange={reload}
+          />
+
+          <div className="panel form">
+            <h2>Ajustes de la mesa</h2>
+            <EditableField
+              label="Nombre de la mesa"
+              value={table.name}
+              onSave={async (value) => {
+                await renameGameTable(table.id, value);
                 reload();
-              })();
-            }}
-          >
-            <option value="xp">Por experiencia (das XP y suben al alcanzarla)</option>
-            <option value="milestone">Por hitos (tú decides cuándo suben)</option>
-          </select>
-        </label>
-        <p className="hint">
-          Con hitos, en "Dar recompensas" aparece "Subir de nivel (hito)". Si da error, falta correr
-          supabase/dm-mejoras.sql en Supabase.
-        </p>
-        <div>
-          <button type="button" className="button button-danger" onClick={safe(handleDelete)}>
-            Borrar mesa
-          </button>
-        </div>
-      </div>
+              }}
+            />
+            <label className="field">
+              <span>Forma de subir de nivel</span>
+              <select
+                value={table.level_mode}
+                onChange={(event) => {
+                  const mode = event.target.value === "milestone" ? "milestone" : "xp";
+                  safe(async () => {
+                    await setTableLevelMode(table.id, mode);
+                    reload();
+                  })();
+                }}
+              >
+                <option value="xp">Por experiencia (das XP y suben al alcanzarla)</option>
+                <option value="milestone">Por hitos (tú decides cuándo suben)</option>
+              </select>
+            </label>
+            <p className="hint">
+              Con hitos, en "Dar recompensas" aparece "Subir de nivel (hito)". Si da error, falta correr
+              supabase/dm-mejoras.sql en Supabase.
+            </p>
+            <div>
+              <button type="button" className="button button-danger" onClick={safe(handleDelete)}>
+                Borrar mesa
+              </button>
+            </div>
+          </div>
+        </>
+      )}
     </>
   );
 }

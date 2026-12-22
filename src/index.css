@@ -4281,3 +4281,57 @@ textarea:disabled {
 .save-late-damage .field {
   width: 9rem;
 }
+
+/* ---------- Mesa del DM: pestañas Combate / Mesa y bestiario dentro de la iniciativa ---------- */
+
+.table-views {
+  margin: 0.25rem 0 1rem;
+}
+
+.table-views button {
+  padding: 0.45rem 1.4rem;
+  font-size: 1rem;
+}
+
+.table-views button[aria-selected="true"] {
+  background: var(--gold);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.monster-picker-box > summary {
+  font-weight: 700;
+}
+
+.monster-picker {
+  margin-top: 0.5rem;
+}
+
+.picker-filters {
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+}
+
+.encounter-meter {
+  margin: 0.25rem 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 4px solid var(--border-gold);
+  border-radius: var(--radius-small);
+  background: var(--bg-panel-hover);
+}
+
+.encounter-meter.difficulty-trivial,
+.encounter-meter.difficulty-easy {
+  border-left-color: #5fae7a;
+}
+
+.encounter-meter.difficulty-medium {
+  border-left-color: var(--gold);
+}
+
+.encounter-meter.difficulty-hard {
+  border-left-color: #d9823b;
+}
+
+.encounter-meter.difficulty-deadly {
+  border-left-color: #d64545;
+}

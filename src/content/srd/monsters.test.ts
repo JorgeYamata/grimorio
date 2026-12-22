@@ -59,3 +59,11 @@ describe("bestiario del SRD", () => {
     expect(monsterSaveBonus(withSaves, "dex")).toBe(6);
   });
 });
+
+describe("filtros nuevos del bestiario", () => {
+  it("filtra por tamaño y por movimiento", () => {
+    const flyingHuge = filterMonsters(SRD_MONSTERS, { ...emptyMonsterFilters, size: "Enorme", movement: "volar" });
+    expect(flyingHuge.length).toBeGreaterThan(3);
+    expect(flyingHuge.every((monster) => monster.size === "Enorme" && /volar/.test(monster.speed))).toBe(true);
+  });
+});

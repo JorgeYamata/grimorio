@@ -17,7 +17,7 @@ import {
 import { sendCondition } from "../../../cloud/damageApi";
 import { usePlayerSaveResults } from "../../../cloud/playerSavesApi";
 import { useSaveRequests } from "../../../cloud/savesApi";
-import type { Character } from "../../../models/character";
+import { totalLevel, type Character } from "../../../models/character";
 import type { GameTable, TableMember } from "../../../models/gameTable";
 import {
   applyHpChange,
@@ -41,6 +41,7 @@ import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 const EnemySheet = lazy(() => import("./EnemySheet"));
 const SaveRequestCard = lazy(() => import("./SaveRequestCard"));
 const EndCombatPanel = lazy(() => import("./EndCombatPanel"));
+const MonsterPicker = lazy(() => import("./MonsterPicker"));
 
 const conditionName = (id: string) => conditionLabels[id as keyof typeof conditionLabels] ?? id;
 
@@ -398,6 +399,22 @@ export default function InitiativePanel({
             busy={busy}
             run={run}
           />
+          <details className="add-enemy monster-picker-box" open={sorted.length === 0}>
+            <summary>Agregar criaturas del bestiario</summary>
+            <Suspense fallback={<p className="muted">Cargando el bestiario…</p>}>
+              <MonsterPicker
+                tableId={table.id}
+                edition={table.edition === "2024" ? "2024" : "2014"}
+                partyLevels={members
+                  .map((member) => characters.get(member.user_id))
+                  .filter((sheet): sheet is Character => Boolean(sheet && sheet.deletedAt === null))
+                  .map((sheet) => totalLevel(sheet))}
+                enemyMonsterIds={sorted.flatMap((entry) =>
+                  !entry.user_id && entry.monster_id ? [entry.monster_id] : [],
+                )}
+              />
+            </Suspense>
+          </details>
           <AddEnemyForm tableId={table.id} busy={busy} run={run} />
           <details className="add-enemy">
             <summary>Pedir salvación a jugadores</summary>
@@ -811,7 +828,7 @@ function AddEnemyForm({ tableId, busy, run }: { tableId: string; busy: boolean; 
 
   return (
     <details className="add-enemy">
-      <summary>Agregar enemigos</summary>
+      <summary>Agregar enemigo sin ficha (a mano)</summary>
       <div className="add-enemy-fields">
         <label className="field">
           <span>Nombre</span>
@@ -874,8 +891,8 @@ function AddEnemyForm({ tableId, busy, run }: { tableId: string; busy: boolean; 
       </div>
       <p className="hint">
         Las tiradas de tus enemigos son ocultas: tus jugadores solo ven el orden. Con "Cuántos" se numeran solos (Goblin
-        1, Goblin 2…). Con PG, los llevas aquí mismo; solo tú los ves. Para traer la ficha completa con sus ataques,
-        agrégalos desde el Bestiario.
+        1, Goblin 2…). Con PG, los llevas aquí mismo; solo tú los ves. Para traer la ficha completa con sus ataques, usa
+        "Agregar criaturas del bestiario".
       </p>
     </details>
   );
