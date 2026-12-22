@@ -89,6 +89,12 @@ export async function recordPlayerSave(id: string, total: number, passed: boolea
   if (error) throw new Error(error.message);
 }
 
+// Solo el DM: anota el daño que aplicó después (cuando la salvación se pidió sin daño).
+export async function setSaveDamageTaken(id: string, damageTaken: number) {
+  const { error } = await client().from("table_player_saves").update({ damage_taken: damageTaken }).eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
 // Solo el DM: las últimas salvaciones que pidió en esta mesa, en vivo.
 export function usePlayerSaveResults(tableId: string, enabled: boolean): PlayerSave[] {
   const [saves, setSaves] = useState<PlayerSave[]>([]);

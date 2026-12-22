@@ -57,8 +57,9 @@ export default function AskPlayerSave({ table, targets, secret, preset, onSent }
   const amountValue = Number.parseInt(amount, 10);
   const chosen = targets.filter((target) => selected.includes(target.id));
 
-  async function rollDamage() {
-    if (!preset?.formula) return;
+  // Tira el daño de la acción (una sola tirada para todos los objetivos) y lo deja escrito.
+  async function rollDamage(): Promise<number | null> {
+    if (!preset?.formula) return null;
     const shown = await roll({
       formula: preset.formula,
       label: `${preset.label} (daño)`,
@@ -67,27 +68,35 @@ export default function AskPlayerSave({ table, targets, secret, preset, onSent }
       secret,
       online: true,
     });
-    if (shown) setAmount(String(shown.result.total));
+    if (!shown) return null;
+    setAmount(String(shown.result.total));
+    return shown.result.total;
   }
 
   async function handleSend() {
     setBusy(true);
     setMessage("");
     try {
+      // Si la acción hace daño y aún no se tiró, se tira ahora: así la salvación nunca sale sin daño.
+      let damage = amountValue > 0 ? amountValue : null;
+      if (damage === null && preset?.formula) damage = await rollDamage();
       await askPlayerSaves({
         tableId: table.id,
         source: preset?.source ?? "El DM",
         label: label.trim(),
         ability,
         dc: dcValue,
-        amount: amountValue > 0 ? amountValue : null,
+        amount: damage,
         damageType: preset?.damageType ?? null,
         halfOnSave: half,
         condition: condition || null,
         targets: chosen.map((target) => ({ userId: target.id, characterId: target.characterId })),
       });
-      setMessage(`Pedida a ${chosen.map((target) => target.name).join(", ")}. Abajo ves sus resultados.`);
+      setMessage(
+        `Pedida a ${chosen.map((target) => target.name).join(", ")}${damage ? ` (${damage} de daño)` : ""}. Abajo ves sus resultados.`,
+      );
       setSelected([]);
+      setAmount(""); // la siguiente vez se tira daño nuevo
       onSent?.();
     } catch (sendError) {
       setMessage(sendError instanceof Error ? sendError.message : "No se pudo pedir la salvación.");
@@ -187,7 +196,8 @@ export default function AskPlayerSave({ table, targets, secret, preset, onSent }
           disabled={busy || chosen.length === 0 || !(dcValue > 0)}
           onClick={() => void handleSend()}
         >
-          Pedir salvación{chosen.length > 1 ? ` a ${chosen.length}` : ""}
+          {preset?.formula && !(amountValue > 0) ? "Tirar daño y pedir salvación" : "Pedir salvación"}
+          {chosen.length > 1 ? ` a ${chosen.length}` : ""}
         </button>
       </div>
       {message && <p className="hint spell-target-message">{message}</p>}

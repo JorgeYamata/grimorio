@@ -4263,3 +4263,21 @@ textarea:disabled {
   margin: 0.75rem 0 0.5rem;
   font-size: 1.05rem;
 }
+
+.save-group + .save-group {
+  margin-top: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.save-late-damage {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 0.5rem;
+  margin-top: 0.4rem;
+}
+
+.save-late-damage .field {
+  width: 9rem;
+}

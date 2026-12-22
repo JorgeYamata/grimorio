@@ -26,8 +26,21 @@ async function addPending(save: PlayerSave) {
 }
 
 // El jugador toca "Tirar" (sea la que pidió el DM o la de concentración).
-export function rollSavePrompt(id: string, mode: RollMode): Promise<void> {
-  return findPrompt(id)?.kind === "concentration" ? rollConcentration(id, mode) : rollDmSave(id, mode);
+export async function rollSavePrompt(id: string, mode: RollMode): Promise<void> {
+  try {
+    await (findPrompt(id)?.kind === "concentration" ? rollConcentration(id, mode) : rollDmSave(id, mode));
+  } catch (error) {
+    // Sin internet o un error del servidor: que el jugador lo vea en vez de que no pase nada.
+    pushNotice({
+      id: `error-${id}`,
+      kind: "info",
+      text: `No se pudo completar la salvación: ${error instanceof Error ? error.message : "error desconocido"}.`,
+      characterId: null,
+      before: null,
+      hpAfter: 0,
+      hpMax: 0,
+    });
+  }
 }
 
 function conditionName(condition: string): string {

@@ -32,8 +32,9 @@ import {
 import { computeStats } from "../../../rules/characterStats";
 import { CONDITIONS, toggleCondition } from "../../../rules/core/conditions";
 import HitEnemyForm from "../../damage/HitEnemyForm";
-import { abilityLabels, conditionLabels } from "../../labels";
+import { conditionLabels } from "../../labels";
 import AskPlayerSave from "./AskPlayerSave";
+import PlayerSaveResults from "./PlayerSaveResults";
 import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
@@ -301,29 +302,11 @@ export default function InitiativePanel({
       )}
 
       {isDm && playerSaves.length > 0 && (
-        <div className="enemy-hits player-saves">
-          <h3>Salvaciones de tus jugadores</h3>
-          <ul>
-            {playerSaves.map((save) => {
-              const who = targets.find((target) => target.id === save.target_user)?.name ?? "Jugador";
-              const what = `${abilityLabels[save.ability].short} CD ${save.dc}${save.label ? ` (${save.label})` : ""}`;
-              return (
-                <li key={save.id}>
-                  <strong>{who}</strong> · {what}:{" "}
-                  {save.status === "pending" || save.total === null ? (
-                    <span className="muted">esperando su tirada…</span>
-                  ) : (
-                    <span className={save.passed ? "save-ok" : "save-fail"}>
-                      {save.total} {save.passed ? "✓ superó" : "✗ falló"}
-                      {save.damage_taken ? ` → ${save.damage_taken} de daño` : ""}
-                      {!save.passed && save.condition ? ` · queda ${conditionName(save.condition).toLowerCase()}` : ""}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <PlayerSaveResults
+          tableId={table.id}
+          saves={playerSaves}
+          nameOf={(userId) => targets.find((target) => target.id === userId)?.name ?? "Jugador"}
+        />
       )}
 
       {isDm && hits.length > 0 && (
