@@ -13,6 +13,7 @@ import {
   setTableLevelMode,
   type TableDetails,
 } from "../../../cloud/tablesApi";
+import { applyCombatState, useCombatStates } from "../../../cloud/combatLive";
 import { useTableChanges, useTablePresence } from "../../../cloud/tableLive";
 import { listCharacters } from "../../../db/characterRepository";
 import { totalLevel, type Character } from "../../../models/character";
@@ -81,6 +82,17 @@ function TableContent() {
   const load = useCallback(() => setReloadKey((key) => key + 1), []);
   // En vivo: se recarga solo cuando cambian los jugadores, la mesa o (para el DM) sus personajes.
   useTableChanges(id, details?.table.dm === userId, load);
+  // Atajo para el combate: los PG, estados y concentración de los jugadores llegan al instante.
+  const onCombatState = useCallback(
+    (state: Parameters<typeof applyCombatState>[1]) =>
+      setCharacters((current) => {
+        const entry = [...current].find(([, sheet]) => sheet.id === state.characterId);
+        if (!entry) return current;
+        return new Map(current).set(entry[0], applyCombatState(entry[1], state));
+      }),
+    [],
+  );
+  useCombatStates(id, details?.table.dm === userId, onCombatState);
 
   if (details === undefined && !error) return <p className="muted">Cargando la mesa…</p>;
   if (details === null) {

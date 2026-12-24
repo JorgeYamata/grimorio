@@ -5,6 +5,7 @@ import { listMyTables } from "../cloud/tablesApi";
 import { useAppMode } from "./appMode";
 import DamageNotices from "./damage/DamageNotices";
 import SavePrompts from "./damage/SavePrompts";
+import { startCombatBroadcast } from "../cloud/combatLive";
 import { startSaveFeed } from "./damage/saveFeed";
 import { startDamageFeed } from "./damage/damageFeed";
 import ModeSwitch from "./components/ModeSwitch";
@@ -41,10 +42,12 @@ export default function AppLayout() {
     const stopRolls = startRollFeed(userId);
     const stopDamage = startDamageFeed(userId); // daño que manda el DM a mis personajes
     const stopSaves = startSaveFeed(userId); // salvaciones que me pide el DM
+    const stopCombat = startCombatBroadcast(); // mis PG y estados, al instante a mi mesa
     return () => {
       stopRolls();
       stopDamage();
       stopSaves();
+      stopCombat();
     };
   }, [userId]);
 

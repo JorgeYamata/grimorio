@@ -53,7 +53,7 @@ let pending = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 // Pide sincronizar dentro de un momento; si llegan varios pedidos seguidos, se hace una sola vez.
-export function requestSync(delayMs = 3000) {
+export function requestSync(delayMs = 1500) {
   clearTimeout(timer);
   timer = setTimeout(() => void syncNow(), delayMs);
 }
@@ -83,7 +83,8 @@ export async function syncNow(): Promise<void> {
       status: "idle",
       lastSync: (await getMeta(META_LAST_SYNC)) ?? null,
       lastResult: result,
-      message: result.errors.length > 0 ? `Algunos datos de la nube no se pudieron leer: ${result.errors.join("; ")}` : "",
+      message:
+        result.errors.length > 0 ? `Algunos datos de la nube no se pudieron leer: ${result.errors.join("; ")}` : "",
     });
   } catch (error) {
     setState({ status: "error", message: error instanceof Error ? error.message : "No se pudo sincronizar." });

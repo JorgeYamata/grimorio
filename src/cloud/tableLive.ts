@@ -38,7 +38,7 @@ export function useTableChanges(tableId: string, watchCharacters: boolean, onCha
     let timer: ReturnType<typeof setTimeout> | undefined;
     const notify = () => {
       clearTimeout(timer);
-      timer = setTimeout(() => callback.current(), 800);
+      timer = setTimeout(() => callback.current(), 300);
     };
     let channel = client
       .channel(`sala-cambios:${tableId}`)
