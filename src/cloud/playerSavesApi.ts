@@ -137,3 +137,11 @@ export function usePlayerSaveResults(tableId: string, enabled: boolean): PlayerS
 
   return saves;
 }
+
+// Solo el DM: borra el historial de salvaciones y de golpes de su mesa (requiere supabase/limpiar-historial.sql).
+export async function clearCombatHistory(tableId: string) {
+  const saves = await client().from("table_player_saves").delete().eq("table_id", tableId).neq("status", "pending");
+  const hits = await client().from("table_enemy_hits").delete().eq("table_id", tableId);
+  const error = saves.error ?? hits.error;
+  if (error) throw new Error(`No se pudo limpiar el historial: ${error.message}`);
+}

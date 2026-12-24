@@ -15,7 +15,7 @@ import {
   useInitiative,
 } from "../../../cloud/initiativeApi";
 import { sendCondition } from "../../../cloud/damageApi";
-import { usePlayerSaveResults } from "../../../cloud/playerSavesApi";
+import { clearCombatHistory, usePlayerSaveResults } from "../../../cloud/playerSavesApi";
 import { useSaveRequests } from "../../../cloud/savesApi";
 import { totalLevel, type Character } from "../../../models/character";
 import type { GameTable, TableMember } from "../../../models/gameTable";
@@ -86,6 +86,21 @@ export default function InitiativePanel({
   const [saveLog, setSaveLog] = useState<string[] | null>(null);
   const playerSaves = usePlayerSaveResults(table.id, isDm); // salvaciones que el DM pidió a los jugadores
   const [ending, setEnding] = useState(false); // panel de XP al terminar el combate
+  // Historial limpiado: se esconde al momento (y se borra en la nube si ya corrieron limpiar-historial.sql).
+  const [clearedAt, setClearedAt] = useState(0);
+  const visibleSaves = playerSaves.filter((save) => save.status === "pending" || Date.parse(save.created_at) > clearedAt);
+  const visibleHits = hits.filter((hit) => Date.parse(hit.created_at) > clearedAt);
+
+  async function clearHistory() {
+    setClearedAt(Date.now());
+    try {
+      await clearCombatHistory(table.id);
+    } catch {
+      setMessage(
+        "Se escondió el historial, pero para borrarlo de la nube falta correr supabase/limpiar-historial.sql.",
+      );
+    }
+  }
 
   const sorted = sortInitiative(entries);
   const inCombat = table.initiative_round > 0;
@@ -138,6 +153,7 @@ export default function InitiativePanel({
       () => endCombat(table.id),
       () => {
         setEnding(false);
+        void clearHistory(); // el combate terminó: su historial ya no sirve
         reloadTable();
       },
     );
@@ -302,19 +318,25 @@ export default function InitiativePanel({
         </div>
       )}
 
-      {isDm && playerSaves.length > 0 && (
+      {isDm && visibleSaves.length > 0 && (
         <PlayerSaveResults
           tableId={table.id}
-          saves={playerSaves}
+          saves={visibleSaves}
+          onClear={() => void clearHistory()}
           nameOf={(userId) => targets.find((target) => target.id === userId)?.name ?? "Jugador"}
         />
       )}
 
-      {isDm && hits.length > 0 && (
+      {isDm && visibleHits.length > 0 && (
         <div className="enemy-hits">
-          <h3>Golpes de los jugadores</h3>
+          <div className="section-header">
+            <h3>Golpes de los jugadores</h3>
+            <button type="button" className="button small" onClick={() => void clearHistory()}>
+              Limpiar
+            </button>
+          </div>
           <ul>
-            {hits.map((hit) => (
+            {visibleHits.map((hit) => (
               <li key={hit.id}>
                 <strong>{hit.attacker_name}</strong> le hizo <strong>{hit.amount}</strong> a {hit.entry_name}
                 {hit.label && ` (${hit.label})`}

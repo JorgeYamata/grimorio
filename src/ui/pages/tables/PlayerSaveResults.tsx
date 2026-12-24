@@ -8,6 +8,7 @@ interface PlayerSaveResultsProps {
   tableId: string;
   saves: PlayerSave[];
   nameOf: (userId: string) => string;
+  onClear: () => void;
 }
 
 const conditionName = (id: string) => conditionLabels[id as keyof typeof conditionLabels] ?? id;
@@ -17,7 +18,7 @@ const groupKey = (save: PlayerSave) => `${save.source}|${save.label}|${save.abil
 
 // Solo el DM: resultados de las salvaciones que pidió. Si la pidió sin daño, aquí puede aplicarlo después
 // (completo a quien falló, la mitad o nada a quien la superó).
-export default function PlayerSaveResults({ tableId, saves, nameOf }: PlayerSaveResultsProps) {
+export default function PlayerSaveResults({ tableId, saves, nameOf, onClear }: PlayerSaveResultsProps) {
   const groups: PlayerSave[][] = [];
   for (const save of saves) {
     const group = groups.find((entries) => groupKey(entries[0]) === groupKey(save));
@@ -27,7 +28,12 @@ export default function PlayerSaveResults({ tableId, saves, nameOf }: PlayerSave
 
   return (
     <div className="enemy-hits">
-      <h3>Salvaciones de tus jugadores</h3>
+      <div className="section-header">
+        <h3>Salvaciones de tus jugadores</h3>
+        <button type="button" className="button small" onClick={onClear}>
+          Limpiar
+        </button>
+      </div>
       {groups.map((group) => (
         <SaveGroup key={groupKey(group[0])} tableId={tableId} group={group} nameOf={nameOf} />
       ))}
