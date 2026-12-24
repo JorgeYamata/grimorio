@@ -4445,3 +4445,26 @@ textarea:disabled {
   align-items: center;
   gap: 0.5rem;
 }
+
+/* ---------- Hechizos en la pestaña Combate ---------- */
+
+.slot-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.slot-chip {
+  padding: 0.15rem 0.6rem;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  font-size: 0.85rem;
+}
+
+.concentration-line {
+  margin: 0 0 0.6rem;
+  padding: 0.35rem 0.6rem;
+  border-left: 3px solid #6f8fd8;
+  background: rgb(80 110 200 / 0.12);
+}

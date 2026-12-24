@@ -11,6 +11,7 @@ import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import AttacksPanel from "../../components/AttacksPanel";
 import { hpBonusParts } from "../../../rules/core/hitPointBonus";
 import ClassResourcesPanel from "../../components/ClassResourcesPanel";
+import CombatSpellsPanel from "../../components/CombatSpellsPanel";
 import EditableField from "../../components/EditableField";
 import SheetInitiative from "../../components/SheetInitiative";
 import { afterCondition, afterDamage } from "../../damage/concentration";
@@ -177,6 +178,7 @@ export default function CombatTab() {
       </section>
 
       <AttacksPanel character={character} stats={stats} />
+      <CombatSpellsPanel character={character} stats={stats} />
       <ClassResourcesPanel character={character} stats={stats} />
 
       <section className="panel">
