@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // Dificultad de un encuentro según el nivel de los personajes y la XP de las criaturas.
 // 2014: umbrales por personaje (fácil/medio/difícil/mortal) y la XP se multiplica según cuántas criaturas hay.
 // 2024: presupuesto por personaje (baja/moderada/alta), sin multiplicador.
@@ -111,3 +113,37 @@ export const difficultyLabels: Record<"2014" | "2024", Record<Difficulty, string
   "2014": { trivial: "Muy fácil", easy: "Fácil", medium: "Media", hard: "Difícil", deadly: "Mortal" },
   "2024": { trivial: "Muy fácil", easy: "Baja", medium: "Moderada", hard: "Alta", deadly: "Más que alta" },
 };
+
+// ---------- Encuentros preparados (requiere supabase/encuentros.sql) ----------
+
+export const encounterMonsterSchema = z.object({
+  monster_id: z.string(),
+  count: z.number().int().min(1).max(20),
+});
+
+export const encounterSchema = z.object({
+  id: z.string(),
+  table_id: z.string(),
+  name: z.string(),
+  monsters: z.array(encounterMonsterSchema),
+  notes: z.string(),
+  last_run_at: z.string().nullable(),
+  created_at: z.string(),
+});
+
+export type EncounterMonster = z.infer<typeof encounterMonsterSchema>;
+export type Encounter = z.infer<typeof encounterSchema>;
+
+// Suma una criatura al borrador (si ya estaba, aumenta la cantidad).
+export function addToEncounter(monsters: EncounterMonster[], monsterId: string, count: number): EncounterMonster[] {
+  const found = monsters.find((entry) => entry.monster_id === monsterId);
+  if (!found) return [...monsters, { monster_id: monsterId, count: Math.min(20, count) }];
+  return monsters.map((entry) =>
+    entry.monster_id === monsterId ? { ...entry, count: Math.min(20, entry.count + count) } : entry,
+  );
+}
+
+// Los ids repetidos según su cantidad (para calcular la dificultad).
+export function expandEncounter(monsters: EncounterMonster[]): string[] {
+  return monsters.flatMap((entry) => Array<string>(entry.count).fill(entry.monster_id));
+}

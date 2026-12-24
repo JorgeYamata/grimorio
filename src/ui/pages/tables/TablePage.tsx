@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useCallback, useEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { syncNow, useCloudState } from "../../../cloud/cloudSync";
 import {
@@ -15,7 +15,7 @@ import {
 } from "../../../cloud/tablesApi";
 import { useTableChanges, useTablePresence } from "../../../cloud/tableLive";
 import { listCharacters } from "../../../db/characterRepository";
-import type { Character } from "../../../models/character";
+import { totalLevel, type Character } from "../../../models/character";
 import {
   editionAllowed,
   formatInviteCode,
@@ -34,6 +34,8 @@ import InitiativePanel from "./InitiativePanel";
 import PartyPanel from "./PartyPanel";
 import CloudGate from "./CloudGate";
 import TableRollsPanel from "./TableRollsPanel";
+
+const EncountersPanel = lazy(() => import("./EncountersPanel"));
 
 export default function TablePage() {
   return (
@@ -216,6 +218,22 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
       {view === "combate" ? (
         <>
           <PartyPanel tableId={table.id} members={members} characters={characters} online={online} />
+
+          <details className="panel encounters-panel">
+            <summary>
+              <h2>Encuentros preparados</h2>
+            </summary>
+            <Suspense fallback={<p className="muted">Cargando el bestiario…</p>}>
+              <EncountersPanel
+                tableId={table.id}
+                edition={table.edition === "2024" ? "2024" : "2014"}
+                partyLevels={members
+                  .map((member) => characters.get(member.user_id))
+                  .filter((sheet): sheet is Character => Boolean(sheet && sheet.deletedAt === null))
+                  .map((sheet) => totalLevel(sheet))}
+              />
+            </Suspense>
+          </details>
 
           <InitiativePanel
             table={table}

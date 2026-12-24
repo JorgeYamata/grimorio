@@ -4335,3 +4335,113 @@ textarea:disabled {
 .encounter-meter.difficulty-deadly {
   border-left-color: #d64545;
 }
+
+/* ---------- Encuentros preparados ---------- */
+
+.encounters-panel > summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.encounters-panel > summary::-webkit-details-marker {
+  display: none;
+}
+
+.encounters-panel > summary h2 {
+  display: inline;
+}
+
+.encounters-panel > summary::after {
+  content: " ▸";
+  color: var(--gold);
+}
+
+.encounters-panel[open] > summary::after {
+  content: " ▾";
+}
+
+.encounters {
+  margin-top: 0.75rem;
+}
+
+.encounter-list {
+  display: grid;
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.encounter-item {
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--bg-panel-hover);
+}
+
+.encounter-item p {
+  margin: 0.25rem 0;
+}
+
+.encounter-item-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.encounter-notes {
+  font-style: italic;
+}
+
+.difficulty-tag {
+  padding: 0.05rem 0.55rem;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  font-size: 0.8rem;
+}
+
+.difficulty-tag.difficulty-trivial,
+.difficulty-tag.difficulty-easy {
+  border-color: #5fae7a;
+  color: #8fd3a5;
+}
+
+.difficulty-tag.difficulty-medium {
+  color: var(--gold);
+}
+
+.difficulty-tag.difficulty-hard {
+  border-color: #d9823b;
+  color: #f0a868;
+}
+
+.difficulty-tag.difficulty-deadly {
+  border-color: #d64545;
+  color: #f07a7a;
+}
+
+.encounter-editor h3 {
+  margin-top: 0.5rem;
+}
+
+.encounter-draft {
+  margin: 0.5rem 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.encounter-draft li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.3rem 0;
+  border-bottom: 1px solid rgb(255 255 255 / 0.06);
+}
+
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}

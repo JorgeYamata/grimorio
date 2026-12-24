@@ -57,6 +57,38 @@ export async function rollMonsterInitiative(
   if (error) fail("agregar al enemigo", error.message);
 }
 
+export interface MonsterToAdd {
+  id: string;
+  name: string;
+  hp: number;
+  initiativeBonus: number;
+}
+
+// Solo el DM: mete varias copias de una criatura (Goblin 3, Goblin 4… si ya había 2).
+// Con "together", todas toman la iniciativa de la primera. Devuelve los nombres que entraron.
+export async function addMonstersToInitiative(
+  tableId: string,
+  monster: MonsterToAdd,
+  count: number,
+  together: boolean,
+) {
+  const existing = (await listInitiative(tableId)).filter((entry) => entry.monster_id === monster.id).length;
+  const names = Array.from({ length: count }, (_, index) =>
+    count === 1 && existing === 0 ? monster.name : `${monster.name} ${existing + index + 1}`,
+  );
+  for (const name of names) await rollMonsterInitiative(tableId, name, monster.initiativeBonus, monster.id, monster.hp);
+  if (together && names.length > 1) {
+    const added = (await listInitiative(tableId)).filter((entry) => names.includes(entry.name));
+    const first = added.find((entry) => entry.name === names[0]);
+    if (first) {
+      for (const entry of added) {
+        if (entry.id !== first.id) await setInitiativeValue(entry.id, first.initiative);
+      }
+    }
+  }
+  return names;
+}
+
 // Un jugador daña a una criatura del DM. Los PG se bajan en el servidor y nunca se le muestran
 // (requiere supabase/danio-enemigos.sql).
 export async function playerDamageEnemy(entryId: string, amount: number, label: string, attacker: string) {

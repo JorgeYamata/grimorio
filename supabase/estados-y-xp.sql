@@ -21,4 +21,4 @@ alter table public.table_player_saves add column if not exists condition text
 
 -- 3) Estados de las criaturas del DM: los ve toda la mesa, solo el DM los cambia.
 alter table public.table_initiative add column if not exists conditions text[] not null default '{}';
-grant update (conditions) on public.table_initiative to authenticated;
+grant update (conditions) on public.table_initiative to

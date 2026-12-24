@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { listInitiative, rollMonsterInitiative, setInitiativeValue } from "../../../cloud/initiativeApi";
+import { addMonstersToInitiative } from "../../../cloud/initiativeApi";
 import {
   CHALLENGE_RATINGS,
   emptyMonsterFilters,
@@ -20,14 +20,15 @@ interface MonsterPickerProps {
   tableId: string;
   edition: "2014" | "2024";
   partyLevels: number[]; // niveles de los personajes de la mesa
-  enemyMonsterIds: string[]; // criaturas que ya están en la iniciativa
+  enemyMonsterIds: string[]; // criaturas que ya están en la iniciativa (o en el encuentro que se arma)
+  onPick?: (monster: Monster, count: number) => void; // armar un encuentro: agrega al borrador, no a la iniciativa
 }
 
 const PAGE = 20;
 
 // Solo el DM, dentro de la mesa: buscar criaturas del bestiario y meterlas a la iniciativa sin salir.
 // Trae el bestiario, por eso se carga aparte (lazy).
-export default function MonsterPicker({ tableId, edition, partyLevels, enemyMonsterIds }: MonsterPickerProps) {
+export default function MonsterPicker({ tableId, edition, partyLevels, enemyMonsterIds, onPick }: MonsterPickerProps) {
   const [filters, setFilters] = useState<MonsterFilters>(emptyMonsterFilters);
   const [limit, setLimit] = useState(PAGE);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -151,6 +152,7 @@ export default function MonsterPicker({ tableId, edition, partyLevels, enemyMons
                       rateEncounter(partyLevels, [...currentXp, ...Array<number>(count).fill(monster.xp)], edition)
                     }
                     edition={edition}
+                    onPick={onPick}
                   />
                 </MonsterCard>
               )}
@@ -205,11 +207,13 @@ function AddMonster({
   monster,
   preview,
   edition,
+  onPick,
 }: {
   tableId: string;
   monster: Monster;
   preview: (count: number) => EncounterRating | null;
   edition: "2014" | "2024";
+  onPick?: (monster: Monster, count: number) => void;
 }) {
   const [count, setCount] = useState("1");
   const [together, setTogether] = useState(true);
@@ -220,25 +224,20 @@ function AddMonster({
   const after = preview(amount);
 
   async function handleAdd() {
+    if (onPick) {
+      onPick(monster, amount);
+      setMessage(`Agregaste ${amount === 1 ? monster.name : `${amount} × ${monster.name}`} al encuentro.`);
+      return;
+    }
     setBusy(true);
     setMessage("");
     try {
-      // Números que no choquen con los que ya están ("Goblin 3" si ya hay 2).
-      const existing = (await listInitiative(tableId)).filter((entry) => entry.monster_id === monster.id).length;
-      const names = Array.from({ length: amount }, (_, index) =>
-        amount === 1 && existing === 0 ? monster.name : `${monster.name} ${existing + index + 1}`,
+      const names = await addMonstersToInitiative(
+        tableId,
+        { id: monster.id, name: monster.name, hp: monster.hp, initiativeBonus: bonus },
+        amount,
+        together,
       );
-      for (const name of names) await rollMonsterInitiative(tableId, name, bonus, monster.id, monster.hp);
-      if (together && names.length > 1) {
-        // Una sola iniciativa para el grupo: todos toman la del primero.
-        const added = (await listInitiative(tableId)).filter((entry) => names.includes(entry.name));
-        const first = added.find((entry) => entry.name === names[0]);
-        if (first) {
-          for (const entry of added) {
-            if (entry.id !== first.id) await setInitiativeValue(entry.id, first.initiative);
-          }
-        }
-      }
       setMessage(
         `${names.length === 1 ? `${names[0]} entró` : `Entraron ${names.length}`} a la iniciativa (tirada oculta).`,
       );
@@ -263,14 +262,14 @@ function AddMonster({
           onChange={(event) => setCount(event.target.value)}
         />
       </label>
-      {amount > 1 && (
+      {amount > 1 && !onPick && (
         <label className="checkbox">
           <input type="checkbox" checked={together} onChange={(event) => setTogether(event.target.checked)} />
           Una sola iniciativa para todos
         </label>
       )}
       <button type="button" className="button button-primary" disabled={busy} onClick={() => void handleAdd()}>
-        Agregar a la iniciativa ({formatModifier(bonus)})
+        {onPick ? "Agregar al encuentro" : `Agregar a la iniciativa (${formatModifier(bonus)})`}
       </button>
       {after && (
         <p className="hint">

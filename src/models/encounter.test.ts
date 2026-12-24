@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupMultiplier, rateEncounter } from "./encounter";
+import { addToEncounter, expandEncounter, groupMultiplier, rateEncounter } from "./encounter";
 
 describe("dificultad del encuentro", () => {
   it("usa el multiplicador por número de criaturas en 2014", () => {
@@ -28,5 +28,18 @@ describe("dificultad del encuentro", () => {
   it("no califica sin personajes o sin criaturas", () => {
     expect(rateEncounter([], [50], "2014")).toBeNull();
     expect(rateEncounter([1], [], "2014")).toBeNull();
+  });
+});
+
+describe("borrador de encuentro", () => {
+  it("suma criaturas y las expande", () => {
+    let monsters = addToEncounter([], "goblin", 3);
+    monsters = addToEncounter(monsters, "lobo", 1);
+    monsters = addToEncounter(monsters, "goblin", 2);
+    expect(monsters).toEqual([
+      { monster_id: "goblin", count: 5 },
+      { monster_id: "lobo", count: 1 },
+    ]);
+    expect(expandEncounter(monsters)).toHaveLength(6);
   });
 });
