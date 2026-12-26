@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { classFeatureGroups } from "../../rules/core/classFeatures";
-import { SRD_SUBCLASSES, findSrdSubclass } from "./subclasses";
+import { findSubclass } from "../subclassOptions";
+import { SRD_SUBCLASSES } from "./subclasses";
 
 describe("subclases del SRD", () => {
   it("trae las 12 subclases de cada edición con sus rasgos", () => {
@@ -17,7 +18,7 @@ describe("subclases del SRD", () => {
   });
 
   it("usa el texto oficial del SRD 5.1 en español para 2014", () => {
-    const berserker = findSrdSubclass("barbarian", "2014", "Senda del Berserker");
+    const berserker = findSubclass("barbarian", "2014", "Senda del Berserker");
     expect(berserker?.features.map((feature) => feature.name)).toEqual([
       "Frenesí",
       "Furia Irracional",
@@ -28,11 +29,11 @@ describe("subclases del SRD", () => {
   });
 
   it("reconoce la subclase aunque se escriba distinto", () => {
-    expect(findSrdSubclass("paladin", "2014", "Juramento de Devoción")?.name).toBe("Juramento de Entrega");
-    expect(findSrdSubclass("cleric", "2024", "dominio de la vida")?.edition).toBe("2024");
-    expect(findSrdSubclass("sorcerer", "2014", "Linaje dracónico (rojo)")?.name).toBe("Linaje Dracónico");
-    expect(findSrdSubclass("cleric", "2014", "Dominio de la Guerra")).toBeNull();
-    expect(findSrdSubclass("cleric", "2014", "")).toBeNull();
+    expect(findSubclass("paladin", "2014", "Juramento de Devoción")?.name).toBe("Juramento de Entrega");
+    expect(findSubclass("cleric", "2024", "dominio de la vida")?.edition).toBe("2024");
+    expect(findSubclass("sorcerer", "2014", "Linaje dracónico (rojo)")?.name).toBe("Linaje Dracónico");
+    expect(findSubclass("cleric", "2014", "Dominio de la Guerra")).toBeNull();
+    expect(findSubclass("cleric", "2014", "")).toBeNull();
   });
 
   it("los rasgos reales sustituyen a los avisos genéricos de subclase", () => {

@@ -7,7 +7,11 @@ import { clearLocalData, syncAll, type Remote, type RemoteRow } from "./syncEngi
 
 // Una "nube" falsa en memoria: se comporta como Supabase para lo que necesita la sincronización.
 function memoryRemote(): Remote & { rows: Record<SyncedTable, Map<string, RemoteRow>> } {
-  const rows = { characters: new Map<string, RemoteRow>(), spells: new Map<string, RemoteRow>() };
+  const rows = {
+    characters: new Map<string, RemoteRow>(),
+    spells: new Map<string, RemoteRow>(),
+    subclasses: new Map<string, RemoteRow>(),
+  };
   return {
     rows,
     async list(table) {
@@ -72,7 +76,11 @@ describe("syncAll", () => {
     // Otro dispositivo cambió el nombre más tarde:
     const row = remote.rows.characters.get(elara.id)!;
     const later = "2099-01-01T00:00:00.000Z";
-    remote.rows.characters.set(elara.id, { ...row, updatedAt: later, data: { ...(row.data as object), name: "Elara la Valiente", updatedAt: later } });
+    remote.rows.characters.set(elara.id, {
+      ...row,
+      updatedAt: later,
+      data: { ...(row.data as object), name: "Elara la Valiente", updatedAt: later },
+    });
 
     await syncAll(remote, "jorge");
     expect((await getCharacter(elara.id))?.name).toBe("Elara la Valiente");

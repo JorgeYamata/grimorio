@@ -1,9 +1,12 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { db } from "../../db/database";
 import type { Character } from "../../models/character";
 import { classFeatureGroups } from "../../rules/core/classFeatures";
 
 // Rasgos de clase obtenidos hasta el nivel actual, y un adelanto del siguiente nivel.
 export default function ClassFeaturesPanel({ character }: { character: Character }) {
-  const groups = classFeatureGroups(character.classes, character.edition);
+  const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
+  const groups = classFeatureGroups(character.classes, character.edition, customSubclasses);
   const custom = character.classes.filter((characterClass) => !characterClass.classId);
 
   return (
@@ -64,8 +67,8 @@ export default function ClassFeaturesPanel({ character }: { character: Character
       )}
       {groups.length === 0 && custom.length === 0 && <p className="muted">Sin rasgos de clase.</p>}
       <p className="hint">
-        Los rasgos de clase son resúmenes. Si tu subclase es la del SRD, sus rasgos traen el texto oficial (toca uno
-        para leerlo); si es de un libro, anótalos aparte.
+        Los rasgos de clase son resúmenes. Si tu subclase es la del SRD o viene en un paquete, sus rasgos salen
+        completos (toca uno para leerlo); si la escribiste a mano, anótalos aparte.
       </p>
     </section>
   );

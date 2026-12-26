@@ -1,38 +1,53 @@
 import type { ParsedPack } from "../content/packs/packFormat";
 import type { Spell } from "../models/spell";
+import type { CustomSubclass } from "../models/subclass";
 import { addTombstone, db } from "./database";
 
 // Los hechizos de un paquete se guardan con los personalizados (id "pack:<paquete>:<edición>:<clave>"),
-// así se sincronizan solos con tu cuenta y aparecen en el buscador.
+// así se sincronizan solos con tu cuenta y aparecen en el buscador. Sus subclases van en su propia tabla
+// con el mismo tipo de id y salen en el menú de subclases.
 
 export interface InstalledPack {
   slug: string;
   name: string;
   spellCount: number;
+  subclassCount: number;
   editions: string[];
 }
 
 const prefix = (slug: string) => `pack:${slug}:`;
 export const isPackSpell = (spell: Pick<Spell, "id">) => spell.id.startsWith("pack:");
 
-export function installedPacks(spells: Spell[]): InstalledPack[] {
+export function installedPacks(spells: Spell[], subclasses: CustomSubclass[] = []): InstalledPack[] {
   const packs = new Map<string, InstalledPack>();
-  for (const spell of spells) {
-    if (!isPackSpell(spell)) continue;
-    const slug = spell.id.split(":")[1] ?? "";
-    const pack = packs.get(slug) ?? { slug, name: spell.source, spellCount: 0, editions: [] };
-    pack.spellCount += 1;
-    if (!pack.editions.includes(spell.edition)) pack.editions.push(spell.edition);
+  const add = (item: { id: string; source: string; edition: string }, kind: "spell" | "subclass") => {
+    if (!item.id.startsWith("pack:")) return;
+    const slug = item.id.split(":")[1] ?? "";
+    const pack = packs.get(slug) ?? { slug, name: item.source, spellCount: 0, subclassCount: 0, editions: [] };
+    if (kind === "spell") pack.spellCount += 1;
+    else pack.subclassCount += 1;
+    if (!pack.editions.includes(item.edition)) pack.editions.push(item.edition);
     packs.set(slug, pack);
-  }
+  };
+  for (const spell of spells) add(spell, "spell");
+  for (const subclass of subclasses) add(subclass, "subclass");
   return [...packs.values()].sort((a, b) => a.name.localeCompare(b.name, "es"));
 }
 
-// Importar otra vez un paquete con el mismo nombre lo actualiza: se reemplazan sus hechizos
-// (los que ya no vienen en el archivo se quitan).
-export async function importPack(pack: ParsedPack): Promise<{ added: number; removed: number }> {
-  if (pack.spells.length === 0) throw new Error("No hay hechizos válidos para importar.");
-  return db.transaction("rw", db.spells, db.tombstones, async () => {
+export interface ImportPackResult {
+  added: number;
+  removed: number;
+  subclassesAdded: number;
+  subclassesRemoved: number;
+}
+
+// Importar otra vez un paquete con el mismo nombre lo actualiza: se reemplaza su contenido
+// (lo que ya no viene en el archivo se quita).
+export async function importPack(pack: ParsedPack): Promise<ImportPackResult> {
+  if (pack.spells.length === 0 && pack.subclasses.length === 0) {
+    throw new Error("No hay hechizos ni subclases válidos para importar.");
+  }
+  return db.transaction("rw", db.spells, db.subclasses, db.tombstones, async () => {
     const existing = await db.spells.filter((spell) => spell.id.startsWith(prefix(pack.slug))).toArray();
     const incoming = new Set(pack.spells.map((spell) => spell.id));
     const stale = existing.filter((spell) => !incoming.has(spell.id));
@@ -41,18 +56,37 @@ export async function importPack(pack: ParsedPack): Promise<{ added: number; rem
       await addTombstone("spells", spell.id);
     }
     await db.spells.bulkPut(pack.spells);
-    return { added: pack.spells.length, removed: stale.length };
+
+    const existingSubclasses = await db.subclasses.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
+    const incomingSubclasses = new Set(pack.subclasses.map((item) => item.id));
+    const staleSubclasses = existingSubclasses.filter((item) => !incomingSubclasses.has(item.id));
+    for (const subclass of staleSubclasses) {
+      await db.subclasses.delete(subclass.id);
+      await addTombstone("subclasses", subclass.id);
+    }
+    await db.subclasses.bulkPut(pack.subclasses);
+    return {
+      added: pack.spells.length,
+      removed: stale.length,
+      subclassesAdded: pack.subclasses.length,
+      subclassesRemoved: staleSubclasses.length,
+    };
   });
 }
 
-export async function removePack(slug: string): Promise<number> {
-  return db.transaction("rw", db.spells, db.tombstones, async () => {
+export async function removePack(slug: string): Promise<{ spells: number; subclasses: number }> {
+  return db.transaction("rw", db.spells, db.subclasses, db.tombstones, async () => {
     const spells = await db.spells.filter((spell) => spell.id.startsWith(prefix(slug))).toArray();
     for (const spell of spells) {
       await db.spells.delete(spell.id);
       await addTombstone("spells", spell.id);
     }
-    return spells.length;
+    const subclasses = await db.subclasses.filter((item) => item.id.startsWith(prefix(slug))).toArray();
+    for (const subclass of subclasses) {
+      await db.subclasses.delete(subclass.id);
+      await addTombstone("subclasses", subclass.id);
+    }
+    return { spells: spells.length, subclasses: subclasses.length };
   });
 }
 

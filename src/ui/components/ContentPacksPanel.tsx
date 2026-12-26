@@ -15,7 +15,8 @@ import { downloadText } from "../download";
 // Ajustes → Paquetes de contenido: importar hechizos de tus libros desde un archivo privado.
 export default function ContentPacksPanel() {
   const spells = useLiveQuery(() => db.spells.toArray(), []);
-  const packs = installedPacks(spells ?? []);
+  const subclasses = useLiveQuery(() => db.subclasses.toArray(), []);
+  const packs = installedPacks(spells ?? [], subclasses ?? []);
   const [csv, setCsv] = useState<{ content: string; fileName: string } | null>(null);
   const [csvName, setCsvName] = useState("");
   const [csvEdition, setCsvEdition] = useState<Edition>("2024");
@@ -63,9 +64,10 @@ export default function ContentPacksPanel() {
     if (!parsed) return;
     try {
       const replacing = packs.some((pack) => pack.slug === parsed.slug);
-      const { added, removed } = await importPack(parsed);
+      const result = await importPack(parsed);
+      const removed = result.removed + result.subclassesRemoved;
       setMessage(
-        `${replacing ? "Paquete actualizado" : "Paquete importado"}: ${added} hechizos${removed > 0 ? `, ${removed} quitados` : ""}.`,
+        `${replacing ? "Paquete actualizado" : "Paquete importado"}: ${packContents(result.added, result.subclassesAdded)}${removed > 0 ? `, ${removed} quitados` : ""}.`,
       );
       reset();
     } catch (importError) {
@@ -78,15 +80,15 @@ export default function ContentPacksPanel() {
     const warning = used > 0 ? ` ${used} personaje(s) tienen hechizos de este paquete y los perderán de su lista.` : "";
     if (!window.confirm(`¿Quitar el paquete «${name}»?${warning}`)) return;
     const removed = await removePack(slug);
-    setMessage(`Paquete quitado (${removed} hechizos).`);
+    setMessage(`Paquete quitado (${packContents(removed.spells, removed.subclasses)}).`);
   }
 
   return (
     <div className="panel">
       <h2>Paquetes de contenido</h2>
       <p className="hint">
-        Carga hechizos de tus libros desde un archivo tuyo: una hoja de cálculo (CSV) o un JSON. Quedan solo en tu
-        cuenta y en tus dispositivos; no se publican en la app.
+        Carga hechizos y subclases de tus libros desde un archivo tuyo: una hoja de cálculo (CSV, solo hechizos) o un
+        JSON (hechizos y subclases). Quedan solo en tu cuenta y en tus dispositivos; no se publican en la app.
       </p>
 
       <div className="sheet-actions pack-templates">
@@ -138,7 +140,7 @@ export default function ContentPacksPanel() {
       {parsed && (
         <div className="pack-preview">
           <p>
-            <strong>{parsed.name}</strong>: {parsed.spells.length} hechizos listos
+            <strong>{parsed.name}</strong>: {packContents(parsed.spells.length, parsed.subclasses.length)} listos
             {parsed.errors.length > 0 && `, ${parsed.errors.length} con errores (no se importan)`}.
           </p>
           {parsed.errors.length > 0 && (
@@ -153,7 +155,7 @@ export default function ContentPacksPanel() {
             <button
               type="button"
               className="button button-primary"
-              disabled={parsed.spells.length === 0}
+              disabled={parsed.spells.length + parsed.subclasses.length === 0}
               onClick={() => void handleImport()}
             >
               {packs.some((pack) => pack.slug === parsed.slug) ? "Actualizar paquete" : "Importar"}
@@ -175,7 +177,7 @@ export default function ContentPacksPanel() {
               <div>
                 <strong>{pack.name}</strong>
                 <p className="muted">
-                  {pack.spellCount} hechizos · reglas {pack.editions.sort().join(" y ")}
+                  {packContents(pack.spellCount, pack.subclassCount)} · reglas {pack.editions.sort().join(" y ")}
                 </p>
               </div>
               <button
@@ -191,8 +193,16 @@ export default function ContentPacksPanel() {
       )}
       <p className="hint">
         Para actualizar un paquete, vuelve a importarlo con el mismo nombre. Los hechizos aparecen en el buscador de
-        cada personaje (según su edición) y en el Catálogo.
+        cada personaje (según su edición) y en el Catálogo; las subclases, en el menú de subclases de su clase.
       </p>
     </div>
   );
+}
+
+// "12 hechizos y 2 subclases", "1 subclase"
+function packContents(spells: number, subclasses: number): string {
+  const parts = [];
+  if (spells > 0 || subclasses === 0) parts.push(`${spells} ${spells === 1 ? "hechizo" : "hechizos"}`);
+  if (subclasses > 0) parts.push(`${subclasses} ${subclasses === 1 ? "subclase" : "subclases"}`);
+  return parts.join(" y ");
 }

@@ -5,8 +5,10 @@ import {
   type ResourceDefinition,
   type UsesRule,
 } from "../../content/srd/classFeatures";
-import { findSrdSubclass, type SubclassFeature } from "../../content/srd/subclasses";
+import type { SubclassFeature } from "../../content/srd/subclasses";
+import { findSubclass } from "../../content/subclassOptions";
 import type { Ability, Character, CharacterClass, Edition } from "../../models/character";
+import type { CustomSubclass } from "../../models/subclass";
 import { withBonus } from "./attacks";
 
 type ClassRef = Pick<CharacterClass, "classId" | "name" | "level" | "subclass">;
@@ -37,20 +39,27 @@ export interface ClassFeatureGroup {
   subclass: string;
   features: ClassFeature[]; // ya obtenidos, en orden de nivel
   upcoming: ClassFeature[]; // los del siguiente nivel
-  // Si la subclase es la del SRD: sus rasgos con el texto oficial (ya obtenidos y del siguiente nivel).
+  // Si la subclase es del SRD o de un paquete: sus rasgos completos (ya obtenidos y del siguiente nivel).
   subclassFeatures: SubclassFeature[];
   subclassUpcoming: SubclassFeature[];
 }
 
 // Rasgos que tiene el personaje por cada clase del catálogo (las clases escritas a mano no tienen datos).
-export function classFeatureGroups(classes: ClassRef[], edition: Edition): ClassFeatureGroup[] {
+// customSubclasses: las subclases de los paquetes del jugador.
+export function classFeatureGroups(
+  classes: ClassRef[],
+  edition: Edition,
+  customSubclasses: CustomSubclass[] = [],
+): ClassFeatureGroup[] {
   return classes.flatMap((characterClass, classIndex) => {
     const progression = findProgression(characterClass.classId, edition);
     if (!progression) return [];
     const byLevel = (a: ClassFeature, b: ClassFeature) => a.level - b.level;
-    const srd = findSrdSubclass(characterClass.classId, edition, characterClass.subclass);
-    // Con la subclase del SRD, sus rasgos reales sustituyen a los avisos genéricos de "Rasgo de subclase".
-    const generic = (feature: ClassFeature) => !(srd && feature.subclass);
+    const srd = findSubclass(characterClass.classId, edition, characterClass.subclass, customSubclasses);
+    // Los rasgos reales de la subclase sustituyen al aviso genérico de "Rasgo de subclase" de su mismo nivel
+    // (si un paquete no trae rasgo para ese nivel, el aviso se queda).
+    const subclassLevels = new Set(srd?.features.map((feature) => feature.level) ?? []);
+    const generic = (feature: ClassFeature) => !(feature.subclass && subclassLevels.has(feature.level));
     return [
       {
         classIndex,

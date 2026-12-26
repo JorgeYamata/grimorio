@@ -186,13 +186,15 @@ export function startCloudSync(): () => void {
   // "Firma" de los datos locales: cambia cuando se crea, edita o borra algo.
   let firstEmission = true;
   const changes = liveQuery(async () => {
-    const [last, count, spells, tombstones] = await Promise.all([
+    const [last, count, spells, subclasses, tombstones] = await Promise.all([
       db.characters.orderBy("updatedAt").last(),
       db.characters.count(),
       db.spells.toArray(),
+      db.subclasses.toArray(),
       db.tombstones.count(),
     ]);
-    return `${last?.updatedAt}|${count}|${spells.map((spell) => spell.updatedAt).join(",")}|${tombstones}`;
+    const versions = (items: { updatedAt?: string | null }[]) => items.map((item) => item.updatedAt).join(",");
+    return `${last?.updatedAt}|${count}|${versions(spells)}|${versions(subclasses)}|${tombstones}`;
   }).subscribe(() => {
     if (firstEmission) {
       firstEmission = false;

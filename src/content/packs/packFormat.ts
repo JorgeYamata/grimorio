@@ -8,6 +8,7 @@ import {
   type SpellResolution,
   type SpellSchool,
 } from "../../models/spell";
+import { customSubclassSchema, type CustomSubclass } from "../../models/subclass";
 import { normalizeText } from "../spellFilters";
 
 // Paquetes de contenido: archivos privados (JSON u hoja de cálculo CSV) con hechizos de tus libros.
@@ -15,10 +16,14 @@ import { normalizeText } from "../spellFilters";
 //
 // JSON:  { "formato": "grimorio-paquete", "version": 1, "nombre": "Mis libros", "edicion": "2014",
 //          "hechizos": [ { "clave": "...", "nombre": "...", "nivel": 0, ... } ] }
+//          "subclases": [ { "clave": "...", "nombre": "...", "clase": "Paladín", "descripcion": "...",
+//                           "rasgos": [ { "nivel": 3, "nombre": "...", "descripcion": "..." } ] } ] }
+//        (un paquete puede traer solo hechizos, solo subclases o las dos cosas)
 // CSV:   una fila por hechizo con las mismas columnas (ver PACK_COLUMNS); el nombre del paquete se escribe al importar.
 
 export const PACK_FORMAT = "grimorio-paquete";
 export const MAX_PACK_SPELLS = 2000;
+export const MAX_PACK_SUBCLASSES = 300;
 
 // Columnas (y claves del JSON) en el orden de la plantilla.
 export const PACK_COLUMNS = [
@@ -88,6 +93,21 @@ const ABILITIES: Record<string, Ability> = {
   sabiduria: "wis",
   car: "cha",
   carisma: "cha",
+};
+// Las 12 clases (para las subclases). Acepta también el nombre en inglés.
+const ALL_CLASSES: Record<string, string> = {
+  barbaro: "barbarian",
+  bardo: "bard",
+  clerigo: "cleric",
+  druida: "druid",
+  guerrero: "fighter",
+  monje: "monk",
+  paladin: "paladin",
+  explorador: "ranger",
+  picaro: "rogue",
+  hechicero: "sorcerer",
+  brujo: "warlock",
+  mago: "wizard",
 };
 const DAMAGE: Record<string, DamageType> = {
   contundente: "bludgeoning",
@@ -232,18 +252,66 @@ function rowToSpell(row: Row, packSlug: string, packName: string, defaultEdition
   return result.data;
 }
 
+// ---------- Un objeto de "subclases" → subclase ----------
+
+function rowToSubclass(row: Row, packSlug: string, packName: string, defaultEdition: Edition): CustomSubclass {
+  const name = text(row.nombre);
+  if (!name) throw new Error("falta el nombre");
+  const key = slugify(text(row.clave) || name);
+  if (!key) throw new Error("la clave no tiene letras ni números");
+  const classId = lookup(ALL_CLASSES, row.clase);
+  if (!classId) throw new Error(`no entiendo la clase «${text(row.clase)}»`);
+  const editionText = text(row.edicion);
+  const edition: Edition = editionText === "" ? defaultEdition : (editionText as Edition);
+  if (edition !== "2014" && edition !== "2024") throw new Error("la edición debe ser 2014 o 2024");
+  const rawFeatures = row.rasgos === undefined || row.rasgos === null ? [] : row.rasgos;
+  if (!Array.isArray(rawFeatures)) throw new Error('"rasgos" debe ser una lista');
+  const features = (rawFeatures as Row[]).map((feature, index) => {
+    const level = integer(feature?.nivel, Number.NaN);
+    if (!Number.isInteger(level) || level < 1 || level > 20)
+      throw new Error(`el rasgo ${index + 1} necesita un nivel de 1 a 20`);
+    const featureName = text(feature?.nombre);
+    if (!featureName) throw new Error(`el rasgo ${index + 1} no tiene nombre`);
+    return { level, name: featureName, description: text(feature?.descripcion) };
+  });
+  features.sort((a, b) => a.level - b.level);
+  const aliases = Array.isArray(row.otros_nombres) ? (row.otros_nombres as unknown[]).map(text).filter(Boolean) : [];
+  const result = customSubclassSchema.safeParse({
+    id: `pack:${packSlug}:${edition}:${key}`,
+    edition,
+    classId,
+    name,
+    source: packName,
+    aliases,
+    intro: text(row.descripcion),
+    features,
+    updatedAt: new Date().toISOString(),
+  });
+  if (!result.success) throw new Error(result.error.issues[0]?.message ?? "datos inválidos");
+  return result.data;
+}
+
 export interface ParsedPack {
   name: string;
   slug: string;
   spells: Spell[];
+  subclasses: CustomSubclass[];
   errors: string[]; // "Fila 4 (Rayo de luna): falta el nombre"
 }
 
-function buildPack(rows: Row[], name: string, edition: Edition, where: (index: number) => string): ParsedPack {
+function buildPack(
+  rows: Row[],
+  name: string,
+  edition: Edition,
+  where: (index: number) => string,
+  subclassRows: Row[] = [],
+): ParsedPack {
   const packName = name.trim();
   const slug = slugify(packName);
   if (!slug) throw new Error("El paquete necesita un nombre.");
   if (rows.length > MAX_PACK_SPELLS) throw new Error(`Un paquete puede tener como máximo ${MAX_PACK_SPELLS} hechizos.`);
+  if (subclassRows.length > MAX_PACK_SUBCLASSES)
+    throw new Error(`Un paquete puede tener como máximo ${MAX_PACK_SUBCLASSES} subclases.`);
 
   const spells: Spell[] = [];
   const errors: string[] = [];
@@ -259,7 +327,20 @@ function buildPack(rows: Row[], name: string, edition: Edition, where: (index: n
       errors.push(`${where(index)}${label}: ${error instanceof Error ? error.message : "datos inválidos"}`);
     }
   });
-  return { name: packName, slug, spells, errors };
+  const subclasses: CustomSubclass[] = [];
+  const seenSubclasses = new Set<string>();
+  subclassRows.forEach((row, index) => {
+    const label = text(row?.nombre) ? ` (${text(row.nombre)})` : "";
+    try {
+      const subclass = rowToSubclass(row ?? {}, slug, packName, edition);
+      if (seenSubclasses.has(subclass.id)) throw new Error("está repetida (misma clave y edición)");
+      seenSubclasses.add(subclass.id);
+      subclasses.push(subclass);
+    } catch (error) {
+      errors.push(`Subclase ${index + 1}${label}: ${error instanceof Error ? error.message : "datos inválidos"}`);
+    }
+  });
+  return { name: packName, slug, spells, subclasses, errors };
 }
 
 export function parsePackJson(content: string): ParsedPack {
@@ -276,8 +357,10 @@ export function parsePackJson(content: string): ParsedPack {
   const edition = text(pack.edicion) || "2024";
   if (edition !== "2014" && edition !== "2024") throw new Error("La edición del paquete debe ser 2014 o 2024.");
   const rows = Array.isArray(pack.hechizos) ? (pack.hechizos as Row[]) : [];
-  if (rows.length === 0) throw new Error('El paquete no tiene hechizos (lista "hechizos").');
-  return buildPack(rows, text(pack.nombre), edition, (index) => `Hechizo ${index + 1}`);
+  const subclassRows = Array.isArray(pack.subclases) ? (pack.subclases as Row[]) : [];
+  if (rows.length === 0 && subclassRows.length === 0)
+    throw new Error('El paquete no tiene hechizos ni subclases (listas "hechizos" y "subclases").');
+  return buildPack(rows, text(pack.nombre), edition, (index) => `Hechizo ${index + 1}`, subclassRows);
 }
 
 // ---------- CSV (Google Sheets, Excel: separado por comas o por punto y coma) ----------
@@ -394,9 +477,34 @@ const EXAMPLE_ROWS: Row[] = [
   },
 ];
 
+const EXAMPLE_SUBCLASSES: Row[] = [
+  {
+    clave: "senda-de-ejemplo",
+    nombre: "Senda de ejemplo",
+    clase: "Bárbaro",
+    edicion: "",
+    descripcion: "Subclase inventada para mostrar el formato. Reemplázala por las tuyas.",
+    rasgos: [
+      {
+        nivel: 3,
+        nombre: "Primer rasgo de ejemplo",
+        descripcion: "Lo que hace este rasgo, tal como lo dice tu libro.",
+      },
+      { nivel: 6, nombre: "Segundo rasgo de ejemplo", descripcion: "Otro rasgo. Agrega todos los que tenga." },
+    ],
+  },
+];
+
 export function packTemplateJson(): string {
   return `${JSON.stringify(
-    { formato: PACK_FORMAT, version: 1, nombre: "Mis libros", edicion: "2024", hechizos: EXAMPLE_ROWS },
+    {
+      formato: PACK_FORMAT,
+      version: 1,
+      nombre: "Mis libros",
+      edicion: "2024",
+      hechizos: EXAMPLE_ROWS,
+      subclases: EXAMPLE_SUBCLASSES,
+    },
     null,
     2,
   )}\n`;

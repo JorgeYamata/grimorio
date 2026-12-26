@@ -2,6 +2,7 @@ import { db, getMeta, setMeta, type SyncedTable } from "../db/database";
 import type { Character } from "../models/character";
 import { migrateCharacter } from "../models/migrations";
 import { spellSchema, type Spell } from "../models/spell";
+import { customSubclassSchema, type CustomSubclass } from "../models/subclass";
 import { planSync } from "./syncPlan";
 
 // Lo que la sincronización necesita de la nube. Supabase lo implementa en cloudRemote.ts;
@@ -58,10 +59,30 @@ export async function syncAll(remote: Remote, userId: string): Promise<SyncResul
     },
   });
 
+  // Si la tabla aún no existe en Supabase (falta correr supabase/subclases.sql), lo demás se sincroniza igual.
+  try {
+    await syncTable<CustomSubclass>(remote, "subclasses", result, {
+      readLocal: () => db.subclasses.toArray(),
+      version: (subclass) => subclass.updatedAt,
+      parse: (data) => customSubclassSchema.parse(data),
+      writeLocal: async (subclasses) => {
+        await db.subclasses.bulkPut(subclasses);
+      },
+    });
+  } catch (error) {
+    result.errors.push(`Subclases: ${errorText(error)}`);
+  }
+
   await setMeta(META_OWNER, userId);
   await setMeta(META_LAST_SYNC, new Date().toISOString());
   return result;
 }
+
+const TABLE_LABELS: Record<SyncedTable, string> = {
+  characters: "Personaje",
+  spells: "Hechizo",
+  subclasses: "Subclase",
+};
 
 interface TableAdapter<T extends { id: string }> {
   readLocal: () => Promise<T[]>;
@@ -106,7 +127,7 @@ async function syncTable<T extends { id: string }>(
     try {
       downloaded.push(adapter.parse(remoteById.get(id)!.data));
     } catch (error) {
-      result.errors.push(`${table === "characters" ? "Personaje" : "Hechizo"} ${id}: ${errorText(error)}`);
+      result.errors.push(`${TABLE_LABELS[table]} ${id}: ${errorText(error)}`);
     }
   }
   if (downloaded.length > 0) {
@@ -119,14 +140,22 @@ async function syncTable<T extends { id: string }>(
     await remote.remove(table, plan.deleteRemote);
     result.deletedRemote += plan.deleteRemote.length;
   }
-  const handled = tombstones.filter((tombstone) => !remoteById.has(tombstone.id) || plan.deleteRemote.includes(tombstone.id));
+  const handled = tombstones.filter(
+    (tombstone) => !remoteById.has(tombstone.id) || plan.deleteRemote.includes(tombstone.id),
+  );
   await db.tombstones.bulkDelete(handled.map((tombstone) => tombstone.key));
 }
 
 // Al cambiar de cuenta en el mismo dispositivo: borra todo lo local para no mezclar personajes.
 export async function clearLocalData(): Promise<void> {
-  await db.transaction("rw", [db.characters, db.spells, db.tombstones, db.meta], async () => {
-    await Promise.all([db.characters.clear(), db.spells.clear(), db.tombstones.clear(), db.meta.clear()]);
+  await db.transaction("rw", [db.characters, db.spells, db.subclasses, db.tombstones, db.meta], async () => {
+    await Promise.all([
+      db.characters.clear(),
+      db.spells.clear(),
+      db.subclasses.clear(),
+      db.tombstones.clear(),
+      db.meta.clear(),
+    ]);
   });
 }
 

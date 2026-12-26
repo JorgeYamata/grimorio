@@ -1,9 +1,12 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
 import RulesText from "./RulesText";
+import SubclassPicker from "./SubclassPicker";
 import { classesFor, featsFor, findClass, findFeat } from "../../content/characterOptions";
 import type { ClassDefinition } from "../../content/srd/classes";
-import { findSrdSubclass } from "../../content/srd/subclasses";
+import { findSubclass } from "../../content/subclassOptions";
 import { updateCharacter } from "../../db/characterRepository";
+import { db } from "../../db/database";
 import type { Ability, Character } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
 import { multiclassRequirement } from "../../rules/core/effects";
@@ -42,6 +45,7 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
   const [featId, setFeatId] = useState("");
   const [featBonus, setFeatBonus] = useState<Ability | "">("");
   const [subclass, setSubclass] = useState("");
+  const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -53,10 +57,10 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
   const hitDie = existing?.hitDie ?? definition?.hitDie ?? 8;
   const features = levelUpFeatures(definition, newClassLevel, character.edition);
   const needsImprovement = features.abilityImprovement || features.epicBoon;
-  // La subclase que tendrá: la que ya tiene, la que escribe ahora o (si deja vacío) la del SRD.
+  // La subclase que tendrá: la que ya tiene, la que elige ahora o (si no elige) la del SRD.
   const subclassName =
     existing?.subclass || (features.subclass ? subclass.trim() || definition?.srdSubclass || "" : "");
-  const srdSubclass = findSrdSubclass(definition?.id ?? null, character.edition, subclassName);
+  const srdSubclass = findSubclass(definition?.id ?? null, character.edition, subclassName, customSubclasses);
   const newClassFeatures = [
     ...featuresAtLevel(definition?.id ?? null, character.edition, newClassLevel)
       .filter((feature) => !feature.subclass)
@@ -337,15 +341,28 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
       {features.subclass && (
         <div className="wizard-step">
           <h3>{needsImprovement ? "4" : "3"}. Subclase</h3>
-          <input
-            value={subclass}
-            placeholder={definition?.srdSubclass ?? "Nombre de la subclase"}
-            aria-label="Subclase"
-            onChange={(e) => setSubclass(e.target.value)}
-          />
           <p className="hint">
-            En este nivel {className} elige subclase. Si lo dejas vacío se usa la del SRD: {definition?.srdSubclass}.
+            En este nivel {className} elige subclase. Toca una para ver sus rasgos.
+            {!subclass && ` Si no eliges, se usa la del SRD: ${definition?.srdSubclass}.`}
           </p>
+          {definition ? (
+            <SubclassPicker
+              key={definition.id}
+              classId={definition.id}
+              className={className}
+              edition={character.edition}
+              value={subclass}
+              customSubclasses={customSubclasses}
+              onChoose={setSubclass}
+            />
+          ) : (
+            <input
+              value={subclass}
+              placeholder="Nombre de la subclase"
+              aria-label="Subclase"
+              onChange={(e) => setSubclass(e.target.value)}
+            />
+          )}
         </div>
       )}
 

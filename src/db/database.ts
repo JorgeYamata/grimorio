@@ -2,12 +2,13 @@ import Dexie, { type EntityTable, type Transaction } from "dexie";
 import { characterSchema, type Character } from "../models/character";
 import { upgradeToCurrent } from "../models/migrations";
 import { spellSchema, type Spell } from "../models/spell";
+import type { CustomSubclass } from "../models/subclass";
 
 // Base de datos local del navegador (IndexedDB) llamada "grimorio".
 // Qué se borró para siempre en este dispositivo y todavía hay que borrar de la nube.
-export type SyncedTable = "characters" | "spells";
+export type SyncedTable = "characters" | "spells" | "subclasses";
 export interface Tombstone {
-  key: string; // "characters:<id>" o "spells:<id>"
+  key: string; // "characters:<id>", "spells:<id>" o "subclasses:<id>"
   table: SyncedTable;
   id: string;
   deletedAt: string;
@@ -22,6 +23,7 @@ export interface MetaEntry {
 export const db = new Dexie("grimorio") as Dexie & {
   characters: EntityTable<Character, "id">;
   spells: EntityTable<Spell, "id">; // hechizos personalizados (los del SRD vienen dentro de la app)
+  subclasses: EntityTable<CustomSubclass, "id">; // subclases de los paquetes (las del SRD vienen en la app)
   tombstones: EntityTable<Tombstone, "key">;
   meta: EntityTable<MetaEntry, "key">;
 };
@@ -80,6 +82,15 @@ db.version(9)
         if (result.success) Object.assign(spell, result.data);
       });
   });
+
+// Versión 10: tabla para las subclases de los paquetes de contenido. Nada cambia en lo demás.
+db.version(10).stores({
+  characters: "id, updatedAt",
+  spells: "id, edition",
+  subclasses: "id, classId",
+  tombstones: "key, table",
+  meta: "key",
+});
 
 export async function addTombstone(table: SyncedTable, id: string): Promise<void> {
   await db.tombstones.put({ key: `${table}:${id}`, table, id, deletedAt: new Date().toISOString() });

@@ -1,3 +1,5 @@
+import { useLiveQuery } from "dexie-react-hooks";
+import { useState } from "react";
 import { useOutletContext } from "react-router";
 import {
   backgroundsFor,
@@ -9,6 +11,7 @@ import {
   speciesFor,
 } from "../../../content/characterOptions";
 import { updateCharacter } from "../../../db/characterRepository";
+import { db } from "../../../db/database";
 import {
   casterTypeSchema,
   type Ability,
@@ -20,6 +23,7 @@ import {
 import { replaceBonusesFromSource } from "../../../models/traits";
 import { ABILITIES } from "../../../rules/core/skills";
 import EditableField from "../../components/EditableField";
+import SubclassPicker from "../../components/SubclassPicker";
 import { abilityLabels, sizeLabels } from "../../labels";
 import { casterTypeLabels } from "../../spellLabels";
 import { formatSpeed, useDistanceUnits } from "../../units";
@@ -30,6 +34,8 @@ const hitDice: HitDie[] = [6, 8, 10, 12];
 export default function DetailsTab() {
   const character = useOutletContext<Character>();
   const units = useDistanceUnits();
+  const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
+  const [picking, setPicking] = useState<number | null>(null); // clase cuyo menú de subclases está abierto
   const save = (changes: Parameters<typeof updateCharacter>[1]) => updateCharacter(character.id, changes);
 
   const saveClass = (index: number, changes: Partial<CharacterClass>) =>
@@ -125,12 +131,30 @@ export default function DetailsTab() {
                     onSave={(v) => saveClass(index, { name: v })}
                   />
                 )}
-                <EditableField
-                  label="Subclase"
-                  value={characterClass.subclass}
-                  placeholder={definition ? `SRD: ${definition.srdSubclass}` : ""}
-                  onSave={(v) => saveClass(index, { subclass: v })}
-                />
+                {definition ? (
+                  <div className="field">
+                    <span>Subclase</span>
+                    <div className="subclass-current">
+                      <strong className={characterClass.subclass ? "" : "muted"}>
+                        {characterClass.subclass || "Sin elegir"}
+                      </strong>
+                      <button
+                        type="button"
+                        className="button small"
+                        aria-expanded={picking === index}
+                        onClick={() => setPicking((now) => (now === index ? null : index))}
+                      >
+                        {picking === index ? "Cerrar" : characterClass.subclass ? "Cambiar" : "Elegir"}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <EditableField
+                    label="Subclase"
+                    value={characterClass.subclass}
+                    onSave={(v) => saveClass(index, { subclass: v })}
+                  />
+                )}
                 <EditableField
                   label={character.dmTable ? "Nivel (lo sube la XP de tu DM)" : "Nivel (corrección manual)"}
                   kind="number"
@@ -140,6 +164,32 @@ export default function DetailsTab() {
                   onSave={(v) => saveClass(index, { level: Number(v) })}
                 />
               </div>
+
+              {definition && picking === index && (
+                <SubclassPicker
+                  classId={definition.id}
+                  className={definition.name}
+                  edition={character.edition}
+                  value={characterClass.subclass}
+                  customSubclasses={customSubclasses}
+                  onChoose={(name) => {
+                    void saveClass(index, { subclass: name });
+                    setPicking(null);
+                  }}
+                />
+              )}
+              {definition && picking === index && characterClass.subclass && (
+                <button
+                  type="button"
+                  className="button small"
+                  onClick={() => {
+                    void saveClass(index, { subclass: "" });
+                    setPicking(null);
+                  }}
+                >
+                  Quitar la subclase
+                </button>
+              )}
 
               {!definition && findClass(character.edition, matchClassId(characterClass.name)) && (
                 <div className="level-up-banner">
