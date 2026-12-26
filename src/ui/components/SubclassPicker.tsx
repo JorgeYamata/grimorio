@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router";
 import { findSubclass, subclassOptions, type SubclassOption } from "../../content/subclassOptions";
 import type { Edition } from "../../models/character";
 import type { CustomSubclass } from "../../models/subclass";
@@ -88,12 +89,11 @@ export default function SubclassPicker({
           )}
         </li>
       </ul>
-      {!fromPacks && (
-        <p className="hint">
-          La app trae la subclase de {className} del SRD. Las de tus libros se agregan en Ajustes → Paquetes de
-          contenido.
-        </p>
-      )}
+      <p className="hint">
+        {!fromPacks && `La app trae la subclase de ${className} del SRD. `}
+        ¿Otra con sus rasgos completos? <Link to="/subclases">Créala en Mis subclases</Link> o cárgala con un paquete en
+        Ajustes → Paquetes de contenido.
+      </p>
     </div>
   );
 }

@@ -7,6 +7,7 @@ import HomePage from "./ui/pages/HomePage";
 import NewCharacterPage from "./ui/pages/NewCharacterPage";
 import Placeholder from "./ui/pages/Placeholder";
 import SettingsPage from "./ui/pages/SettingsPage";
+import SubclassesPage from "./ui/pages/SubclassesPage";
 import JoinPage from "./ui/pages/tables/JoinPage";
 import TablePage from "./ui/pages/tables/TablePage";
 import TablesPage from "./ui/pages/tables/TablesPage";
@@ -55,6 +56,7 @@ export default function App() {
             </Suspense>
           }
         />
+        <Route path="subclases" element={<SubclassesPage />} />
         <Route path="ajustes" element={<SettingsPage />} />
         <Route path="*" element={<Placeholder title="Página no encontrada" />} />
       </Route>

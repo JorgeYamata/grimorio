@@ -1,5 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { useState } from "react";
+import { Link } from "react-router";
+import { OWN_SUBCLASS_PACK } from "../../models/subclass";
 import {
   packTemplateCsv,
   packTemplateJson,
@@ -180,13 +182,19 @@ export default function ContentPacksPanel() {
                   {packContents(pack.spellCount, pack.subclassCount)} · reglas {pack.editions.sort().join(" y ")}
                 </p>
               </div>
-              <button
-                type="button"
-                className="button small button-danger"
-                onClick={() => void handleRemove(pack.slug, pack.name)}
-              >
-                Quitar
-              </button>
+              {pack.slug === OWN_SUBCLASS_PACK.slug ? (
+                <Link to="/subclases" className="button small">
+                  Editar
+                </Link>
+              ) : (
+                <button
+                  type="button"
+                  className="button small button-danger"
+                  onClick={() => void handleRemove(pack.slug, pack.name)}
+                >
+                  Quitar
+                </button>
+              )}
             </li>
           ))}
         </ul>

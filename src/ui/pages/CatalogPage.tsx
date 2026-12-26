@@ -45,6 +45,9 @@ export default function CatalogPage() {
           <Link to="/bestiario" className="button">
             Bestiario
           </Link>
+          <Link to="/subclases" className="button">
+            Mis subclases
+          </Link>
           <button type="button" className="button" onClick={() => openForm("new")}>
             + Nuevo hechizo
           </button>

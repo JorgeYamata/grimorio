@@ -4695,3 +4695,82 @@ textarea:disabled {
   cursor: pointer;
   margin: 0;
 }
+
+/* Fase 4: asistente de subclases */
+.wizard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0 0 1.2rem;
+  padding: 0;
+  list-style: none;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.wizard-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.wizard-step-number {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border: 1px solid var(--border-gold);
+  border-radius: 50%;
+  font-weight: 600;
+}
+.wizard-steps li.current {
+  color: var(--gold-bright);
+}
+.wizard-steps li.current .wizard-step-number {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: var(--bg-deep);
+}
+.wizard-steps li.done .wizard-step-number {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.wizard-features {
+  list-style: none;
+  margin: 0 0 0.8rem;
+  padding: 0;
+}
+.wizard-feature {
+  margin: 0 0 0.9rem;
+  padding: 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--bg-deep);
+}
+.wizard-feature h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+.wizard-effect {
+  margin: 0 0 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border-left: 3px solid var(--gold);
+  background: var(--bg-panel);
+}
+.wizard-effect-title {
+  margin: 0 0 0.4rem;
+  color: var(--gold-bright);
+  font-weight: 600;
+}
+.wizard-effect-list {
+  margin: 0.3rem 0 0;
+  padding-left: 1.2rem;
+  color: var(--gold-soft);
+}
+.subclass-preview h3 {
+  margin: 0;
+  font-family: var(--font-title);
+  color: var(--gold);
+}
+.subclass-levels .wizard-effect-list li {
+  padding: 0.1rem 0;
+  border-bottom: 0;
+}

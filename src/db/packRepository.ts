@@ -1,6 +1,6 @@
 import type { ParsedPack } from "../content/packs/packFormat";
 import type { Spell } from "../models/spell";
-import type { CustomSubclass } from "../models/subclass";
+import { OWN_SUBCLASS_PACK, type CustomSubclass } from "../models/subclass";
 import { addTombstone, db } from "./database";
 
 // Los hechizos de un paquete se guardan con los personalizados (id "pack:<paquete>:<edición>:<clave>"),
@@ -46,6 +46,11 @@ export interface ImportPackResult {
 export async function importPack(pack: ParsedPack): Promise<ImportPackResult> {
   if (pack.spells.length === 0 && pack.subclasses.length === 0) {
     throw new Error("No hay hechizos ni subclases válidos para importar.");
+  }
+  if (pack.slug === OWN_SUBCLASS_PACK.slug) {
+    throw new Error(
+      `"${OWN_SUBCLASS_PACK.name}" es el nombre de las subclases que creas en la app: cambia el nombre del paquete.`,
+    );
   }
   return db.transaction("rw", db.spells, db.subclasses, db.tombstones, async () => {
     const existing = await db.spells.filter((spell) => spell.id.startsWith(prefix(pack.slug))).toArray();
