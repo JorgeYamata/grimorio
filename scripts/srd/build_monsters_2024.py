@@ -279,10 +279,11 @@ def cr_text(cr):
 
 def damage_clause(text):
     """'22 (3d10 + 6) Bludgeoning damage' → '22 (3d10 + 6) de daño contundente'."""
-    match = re.fullmatch(r"(\d+)(?: \((\d+d\d+(?: [+−-] \d+)?)\))? (\w+) damage", text.strip())
+    match = re.fullmatch(r"(\d+)(?: \((\d+d\d+(?: [+−–-] \d+)?)\))? (\w+) damage", text.strip())
     if not match or match.group(3).lower() not in DAMAGE:
         return None
     number, dice, kind = match.groups()
+    dice = dice.replace("–", "-") if dice else dice  # la app entiende "-" y "−", no el guion largo
     roll = f"{number} ({dice})" if dice else number
     physical = kind.lower() in ("bludgeoning", "piercing", "slashing")
     return f"{roll} de daño {'' if physical else 'de '}{DAMAGE[kind.lower()]}"
