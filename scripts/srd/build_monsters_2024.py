@@ -388,7 +388,8 @@ def normalize(sentence, words):
     s = sentence
     for word in words:
         s = re.sub(rf"\b[Tt]he {re.escape(word)}(?=\W)", "{X}", s)
-    return s.replace("5-footwide", "5-foot-wide").replace("10-footwide", "10-foot-wide").replace("re appears", "reappears").replace("30foot", "30-foot")
+    s = s.replace("5-footwide", "5-foot-wide").replace("10-footwide", "10-foot-wide").replace("re appears", "reappears")
+    return re.sub(r"(\d+)foot", r"\1-foot", s)
 
 
 class Translator:
@@ -604,10 +605,29 @@ def build_monster(m, tr, spanish_2014):
     return monster if len(tr.missing) == missing_before else None
 
 
+# Errores de la fuente (5e-bits): la mula trae los rasgos de un pulpo. Se corrige con la ficha del SRD 5.2.1.
+FIXES = {
+    "mule": {
+        "special_abilities": [
+            {
+                "name": "Beast of Burden",
+                "desc": "The mule counts as one size larger for the purpose of determining its carrying capacity.",
+            }
+        ],
+        "actions": [
+            {"name": "Hooves", "desc": "Melee Attack Roll: +4, reach 5 ft. Hit: 4 (1d4 + 2) Bludgeoning damage."}
+        ],
+        "reactions": None,
+    }
+}
+
+
 def main():
     srd_db = sys.argv[1]
     pending_count = int(sys.argv[sys.argv.index("--pendientes") + 1]) if "--pendientes" in sys.argv else 0
     source = json.load(open(os.path.join(srd_db, "src", "2024", "en", "5e-SRD-Monsters.json"), encoding="utf-8"))
+    for m in source:
+        m.update(FIXES.get(m["index"], {}))
     current = json.load(open(OUT, encoding="utf-8"))
     spanish_2014 = {m["id"].split(":", 1)[1]: m["name"] for m in current if m["edition"] == "2014"}
     tr = Translator()
