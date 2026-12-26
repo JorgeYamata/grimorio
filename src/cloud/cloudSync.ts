@@ -5,6 +5,7 @@ import { receiveAwards, type ReceivedAward } from "./awardsSync";
 import { supabaseRemote } from "./cloudRemote";
 import { belongsToAnotherAccount, clearLocalData, META_LAST_SYNC, syncAll, type SyncResult } from "./syncEngine";
 import { supabase } from "./supabaseClient";
+import { refreshSharedPacks } from "./tablePacksApi";
 
 // Estado de la nube que ven las pantallas. Vive fuera de React para que haya uno solo en toda la app.
 export type CloudStatus = "disabled" | "signedOut" | "idle" | "syncing" | "offline" | "error" | "otherAccount";
@@ -78,6 +79,13 @@ export async function syncNow(): Promise<void> {
   try {
     const result = await syncAll(supabaseRemote(supabase, state.userId), state.userId);
     const received = await receiveAwards(supabase, state.userId);
+    try {
+      await refreshSharedPacks();
+    } catch (packError) {
+      result.errors.push(
+        `Paquetes de la mesa: ${packError instanceof Error ? packError.message : "no se pudieron leer"}`,
+      );
+    }
     if (received.length > 0) setState({ received: [...state.received, ...received] });
     setState({
       status: "idle",

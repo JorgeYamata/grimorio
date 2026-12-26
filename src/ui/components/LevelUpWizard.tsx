@@ -6,7 +6,7 @@ import { classesFor, featsFor, findClass, findFeat } from "../../content/charact
 import type { ClassDefinition } from "../../content/srd/classes";
 import { findSubclass } from "../../content/subclassOptions";
 import { updateCharacter } from "../../db/characterRepository";
-import { db } from "../../db/database";
+import { listCustomSubclasses } from "../../db/spellRepository";
 import type { Ability, Character } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
 import { multiclassRequirement } from "../../rules/core/effects";
@@ -46,7 +46,7 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
   const [featId, setFeatId] = useState("");
   const [featBonus, setFeatBonus] = useState<Ability | "">("");
   const [subclass, setSubclass] = useState("");
-  const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
+  const customSubclasses = useLiveQuery(listCustomSubclasses, []) ?? [];
   const units = useDistanceUnits();
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);

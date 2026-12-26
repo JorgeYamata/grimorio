@@ -11,7 +11,7 @@ import {
   speciesFor,
 } from "../../../content/characterOptions";
 import { updateCharacter } from "../../../db/characterRepository";
-import { db } from "../../../db/database";
+import { listCustomSubclasses } from "../../../db/spellRepository";
 import {
   casterTypeSchema,
   type Ability,
@@ -34,7 +34,7 @@ const hitDice: HitDie[] = [6, 8, 10, 12];
 export default function DetailsTab() {
   const character = useOutletContext<Character>();
   const units = useDistanceUnits();
-  const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
+  const customSubclasses = useLiveQuery(listCustomSubclasses, []) ?? [];
   const [picking, setPicking] = useState<number | null>(null); // clase cuyo menú de subclases está abierto
   const save = (changes: Parameters<typeof updateCharacter>[1]) => updateCharacter(character.id, changes);
 

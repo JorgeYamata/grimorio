@@ -1,5 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { db } from "../../db/database";
+import { listCustomSubclasses } from "../../db/spellRepository";
 import type { Character } from "../../models/character";
 import { classFeatureGroups } from "../../rules/core/classFeatures";
 import { convertDistances, useDistanceUnits } from "../units";
@@ -7,7 +7,7 @@ import RulesText from "./RulesText";
 
 // Rasgos de clase obtenidos hasta el nivel actual, y un adelanto del siguiente nivel.
 export default function ClassFeaturesPanel({ character }: { character: Character }) {
-  const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
+  const customSubclasses = useLiveQuery(listCustomSubclasses, []) ?? [];
   const groups = classFeatureGroups(character.classes, character.edition, customSubclasses);
   const custom = character.classes.filter((characterClass) => !characterClass.classId);
   const units = useDistanceUnits(); // los resúmenes vienen en pies; se pasan a metros si así lo eligió

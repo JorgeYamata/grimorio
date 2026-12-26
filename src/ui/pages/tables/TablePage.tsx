@@ -30,6 +30,7 @@ import { useAppMode } from "../../appMode";
 import EditableField from "../../components/EditableField";
 import { characterSubtitle } from "../../labels";
 import AwardsPanel from "./AwardsPanel";
+import TablePacksPanel from "./TablePacksPanel";
 import CallPanel from "./CallPanel";
 import InitiativePanel from "./InitiativePanel";
 import PartyPanel from "./PartyPanel";
@@ -337,6 +338,8 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
             onChange={reload}
           />
 
+          <TablePacksPanel tableId={table.id} isDm />
+
           <div className="panel form">
             <h2>Ajustes de la mesa</h2>
             <EditableField
@@ -466,6 +469,8 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
         isDm={false}
         character={(myCharacters ?? []).find((character) => character.id === me?.character_id) ?? null}
       />
+
+      <TablePacksPanel tableId={table.id} isDm={false} />
 
       <div className="panel">
         <div className="section-header">

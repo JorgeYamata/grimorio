@@ -2,6 +2,7 @@ import Dexie, { type EntityTable, type Transaction } from "dexie";
 import { characterSchema, type Character } from "../models/character";
 import { upgradeToCurrent } from "../models/migrations";
 import { spellSchema, type Spell } from "../models/spell";
+import type { SharedPack } from "../models/sharedPack";
 import type { CustomSubclass } from "../models/subclass";
 
 // Base de datos local del navegador (IndexedDB) llamada "grimorio".
@@ -24,6 +25,7 @@ export const db = new Dexie("grimorio") as Dexie & {
   characters: EntityTable<Character, "id">;
   spells: EntityTable<Spell, "id">; // hechizos personalizados (los del SRD vienen dentro de la app)
   subclasses: EntityTable<CustomSubclass, "id">; // subclases de los paquetes (las del SRD vienen en la app)
+  sharedPacks: EntityTable<SharedPack, "key">; // paquetes que compartió el DM de alguna de tus mesas
   tombstones: EntityTable<Tombstone, "key">;
   meta: EntityTable<MetaEntry, "key">;
 };
@@ -88,6 +90,16 @@ db.version(10).stores({
   characters: "id, updatedAt",
   spells: "id, edition",
   subclasses: "id, classId",
+  tombstones: "key, table",
+  meta: "key",
+});
+
+// Versión 11: paquetes compartidos en las mesas (no se sincronizan con tu cuenta: vienen de la mesa).
+db.version(11).stores({
+  characters: "id, updatedAt",
+  spells: "id, edition",
+  subclasses: "id, classId",
+  sharedPacks: "key, tableId",
   tombstones: "key, table",
   meta: "key",
 });

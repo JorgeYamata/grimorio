@@ -148,15 +148,20 @@ async function syncTable<T extends { id: string }>(
 
 // Al cambiar de cuenta en el mismo dispositivo: borra todo lo local para no mezclar personajes.
 export async function clearLocalData(): Promise<void> {
-  await db.transaction("rw", [db.characters, db.spells, db.subclasses, db.tombstones, db.meta], async () => {
-    await Promise.all([
-      db.characters.clear(),
-      db.spells.clear(),
-      db.subclasses.clear(),
-      db.tombstones.clear(),
-      db.meta.clear(),
-    ]);
-  });
+  await db.transaction(
+    "rw",
+    [db.characters, db.spells, db.subclasses, db.sharedPacks, db.tombstones, db.meta],
+    async () => {
+      await Promise.all([
+        db.characters.clear(),
+        db.spells.clear(),
+        db.subclasses.clear(),
+        db.sharedPacks.clear(),
+        db.tombstones.clear(),
+        db.meta.clear(),
+      ]);
+    },
+  );
 }
 
 function errorText(error: unknown): string {
