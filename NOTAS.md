@@ -165,5 +165,4 @@ Pendientes:
 
 ## Pendientes pequeños
 
-- Instalar Node 22 LTS en la PC de Jorge.
 - Revisar los textos del SRD en español: revisión continua con `node scripts/srd/revisar-textos.mjs` (ver abajo).
