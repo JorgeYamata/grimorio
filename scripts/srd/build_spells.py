@@ -34,8 +34,14 @@ def load_json(path):
         return json.load(f)
 
 
+# Erratas del PDF oficial en los componentes materiales.
+MATERIAL_FIXES = {"una piza de cal": "una pizca de cal"}
+
+
 def components(data, material):
     comps = data.get("components") or []
+    for old, new in MATERIAL_FIXES.items():
+        material = material.replace(old, new) if material else material
     return {
         "verbal": "V" in comps,
         "somatic": "S" in comps,

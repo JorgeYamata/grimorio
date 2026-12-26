@@ -21,6 +21,7 @@ import {
 } from "../../rules/core/levelUp";
 import { ABILITIES } from "../../rules/core/skills";
 import { abilityLabels, formatModifier } from "../labels";
+import { convertDistances, useDistanceUnits } from "../units";
 
 interface LevelUpWizardProps {
   character: Character;
@@ -46,6 +47,7 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
   const [featBonus, setFeatBonus] = useState<Ability | "">("");
   const [subclass, setSubclass] = useState("");
   const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
+  const units = useDistanceUnits();
   const [errors, setErrors] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -204,7 +206,7 @@ export default function LevelUpWizard({ character, stats, onDone }: LevelUpWizar
             <ul className="new-features">
               {newClassFeatures.map((feature) => (
                 <li key={feature.name}>
-                  <strong>{feature.name}:</strong> {feature.text}
+                  <strong>{feature.name}:</strong> {convertDistances(feature.text, units)}
                 </li>
               ))}
             </ul>

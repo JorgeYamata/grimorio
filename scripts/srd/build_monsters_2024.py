@@ -489,6 +489,7 @@ def languages(text, tr):
         return tr.texts[text]
     out = text
     out = re.sub(r"telepathy (\d+) ft\.", lambda m: f"telepatía {meters(m.group(1))}", out)
+    out = out.replace("Understands commands given in any language", "entiende las órdenes que recibe en cualquier idioma")
     out = out.replace("Understands ", "entiende ").replace("understands ", "entiende ")
     out = out.replace(" but can’t speak them", " pero no puede hablarlos").replace(" but can’t speak", " pero no puede hablar")
     words = {"plus one other language": "y otro idioma", "plus two other languages": "y otros dos idiomas",
@@ -498,7 +499,7 @@ def languages(text, tr):
     for en, es in sorted(LANGUAGES.items(), key=lambda kv: -len(kv[0])):
         out = re.sub(rf"\b{re.escape(en)}\b", es, out)
     out = out.replace(" and ", " y ")
-    if re.search(r"[A-Za-z]*\b(can|form|works|only|with|that|the|doesn|allow)\b", out):
+    if re.search(r"[A-Za-z]*\b(can|form|works|only|with|that|the|doesn|allow|commands|given|language|any)\b", out):
         tr.missing.append(text)
         return None
     return out

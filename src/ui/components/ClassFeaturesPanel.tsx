@@ -2,12 +2,15 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { db } from "../../db/database";
 import type { Character } from "../../models/character";
 import { classFeatureGroups } from "../../rules/core/classFeatures";
+import { convertDistances, useDistanceUnits } from "../units";
+import RulesText from "./RulesText";
 
 // Rasgos de clase obtenidos hasta el nivel actual, y un adelanto del siguiente nivel.
 export default function ClassFeaturesPanel({ character }: { character: Character }) {
   const customSubclasses = useLiveQuery(() => db.subclasses.toArray(), []) ?? [];
   const groups = classFeatureGroups(character.classes, character.edition, customSubclasses);
   const custom = character.classes.filter((characterClass) => !characterClass.classId);
+  const units = useDistanceUnits(); // los resúmenes vienen en pies; se pasan a metros si así lo eligió
 
   return (
     <section className="panel">
@@ -24,9 +27,12 @@ export default function ClassFeaturesPanel({ character }: { character: Character
                 <div>
                   <strong>{feature.name}</strong> <span className="item-tag">Nivel {feature.level}</span>
                   <p>
-                    {feature.subclass && group.subclass
-                      ? `${feature.summary} Revisa los rasgos de ${group.subclass}.`
-                      : feature.summary}
+                    {convertDistances(
+                      feature.subclass && group.subclass
+                        ? `${feature.summary} Revisa los rasgos de ${group.subclass}.`
+                        : feature.summary,
+                      units,
+                    )}
                   </p>
                 </div>
               </li>
@@ -42,9 +48,7 @@ export default function ClassFeaturesPanel({ character }: { character: Character
                       <summary>
                         <strong>{feature.name}</strong> <span className="item-tag">Nivel {feature.level}</span>
                       </summary>
-                      {feature.description.split(/\n{2,}/).map((paragraph, index) => (
-                        <p key={index}>{paragraph}</p>
-                      ))}
+                      <RulesText text={feature.description} />
                     </details>
                   </li>
                 ))}

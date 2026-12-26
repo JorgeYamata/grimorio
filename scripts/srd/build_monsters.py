@@ -69,6 +69,56 @@ def split_embedded_fields(monster):
             break
 
 
+# Arreglos de lo que el PDF parte a la mitad (sin cambiar el texto oficial):
+#  - palabras cortadas con guion al final del renglón: "mágica- mente" → "mágicamente";
+#  - nombres de acción partidos en dos: "Nube de tinta (se recarga tras un descanso corto" + "o largo)".
+HYPHEN_RE = re.compile(r"([a-záéíóúüñ])- ([a-záéíóúüñ])")
+
+
+def dehyphenate(value):
+    if isinstance(value, str):
+        return HYPHEN_RE.sub(r"\1\2", value)
+    if isinstance(value, list):
+        return [dehyphenate(item) for item in value]
+    if isinstance(value, dict):
+        return {key: dehyphenate(item) for key, item in value.items()}
+    return value
+
+
+def join_split_entries(entries):
+    joined = []
+    for entry in entries:
+        previous = joined[-1] if joined else None
+        if (
+            previous
+            and previous["name"].count("(") > previous["name"].count(")")
+            and not previous["text"]
+            and entry["name"][:1].islower()
+        ):
+            previous["name"] = f"{previous['name']} {entry['name']}"
+            previous["text"] = entry["text"]
+        else:
+            joined.append(dict(entry))
+    return joined
+
+
+def clean_2014(monster):
+    monster = dehyphenate(monster)
+    for section in ("traits", "actions", "reactions", "legendary"):
+        if monster.get(section):
+            monster[section] = join_split_entries(monster[section])
+    return monster
+
+
+# "(armadura natural)" → "armadura natural"; "(armadura natural), 11 si está derribado" →
+# "armadura natural; 11 si está derribado".
+def ac_note(text):
+    note = text.strip()
+    note = re.sub(r"^\(([^()]*)\)$", r"\1", note)
+    note = re.sub(r"^\(([^()]*)\),?\s+", r"\1; ", note)
+    return note or None
+
+
 def cr_value(cr):
     if "/" in cr:
         num, den = cr.split("/")
@@ -133,7 +183,7 @@ def build_2014(pdf, srd_db):
             "tags": (tags or "").strip("() ") or None,
             "alignment": alignment.strip(),
             "ac": int(ac.group(1)),
-            "acNote": ac.group(2).strip().strip("()").strip() or None,
+            "acNote": ac_note(ac.group(2)),
             "hp": int(hp.group(1)),
             "hpFormula": (hp.group(2) or "").replace(" ", "") or None,
             "speed": raw["speed"],
@@ -159,7 +209,7 @@ def build_2014(pdf, srd_db):
                 monster[section] = raw[section]
         if raw["legendaryIntro"]:
             monster["legendaryIntro"] = raw["legendaryIntro"]
-        monsters.append(monster)
+        monsters.append(clean_2014(monster))
     return monsters
 
 
