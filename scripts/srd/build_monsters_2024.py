@@ -305,11 +305,11 @@ def template(sentence, texts=None):
             m.group(1)
         ]
         reach = m.group(3)
-        reach = re.sub(r"reach (\d+) ft\.?", lambda x: f"alcance {meters(x.group(1))}", reach)
+        reach = re.sub(r"reach (\d+) (?:ft\.?|feet)", lambda x: f"alcance {meters(x.group(1))}", reach)
         reach = re.sub(
             r"range (\d+)/(\d+) ft\.?", lambda x: f"distancia {meters(x.group(1))[:-2]}/{meters(x.group(2))}", reach
         )
-        reach = re.sub(r"range (\d+) ft\.?", lambda x: f"distancia {meters(x.group(1))}", reach)
+        reach = re.sub(r"range (\d+) (?:ft\.?|feet)", lambda x: f"distancia {meters(x.group(1))}", reach)
         reach = reach.replace(" or ", " o ")
         if re.search(r"[A-Za-z]{3,}", re.sub(r"alcance|distancia", "", reach)) and " o " not in reach:
             return None
@@ -378,7 +378,8 @@ def split_sentences(text):
 def short_name(english_name):
     """Palabras con que la criatura se nombra en su texto ("the dragon", "the wyrmling", "the rug")."""
     base = english_name.split(",")[0].strip().lower()
-    return [word for word in re.findall(r"[a-z’'-]+", base) if len(word) > 2 and word not in ("the", "and")]
+    words = [word for word in re.findall(r"[a-z’'-]+", base) if len(word) > 2 and word not in ("the", "and")]
+    return [base] + [word for word in words if word != base]  # primero el nombre completo ("the death dog")
 
 
 def normalize(sentence, words):
@@ -386,7 +387,7 @@ def normalize(sentence, words):
     s = sentence
     for word in words:
         s = re.sub(rf"\b[Tt]he {re.escape(word)}(?=\W)", "{X}", s)
-    return s.replace("5-footwide", "5-foot-wide").replace("10-footwide", "10-foot-wide").replace("re appears", "reappears")
+    return s.replace("5-footwide", "5-foot-wide").replace("10-footwide", "10-foot-wide").replace("re appears", "reappears").replace("30foot", "30-foot")
 
 
 class Translator:
