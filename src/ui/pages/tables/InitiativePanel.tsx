@@ -35,6 +35,9 @@ import HitEnemyForm from "../../damage/HitEnemyForm";
 import { conditionLabels } from "../../labels";
 import AskPlayerSave from "./AskPlayerSave";
 import PlayerSaveResults from "./PlayerSaveResults";
+import CombatLog from "./CombatLog";
+import { useTableRolls } from "./useTableRolls";
+import { buildCombatLog } from "../../../models/combatLog";
 import { hpPercent, summarizeCharacter } from "../../../models/gameTable";
 
 // La ficha del monstruo trae el bestiario (~0,5 MB): se descarga solo al abrir una.
@@ -88,12 +91,16 @@ export default function InitiativePanel({
   const [ending, setEnding] = useState(false); // panel de XP al terminar el combate
   // Historial limpiado: se esconde al momento (y se borra en la nube si ya corrieron limpiar-historial.sql).
   const [clearedAt, setClearedAt] = useState(0);
-  const visibleSaves = playerSaves.filter((save) => save.status === "pending" || Date.parse(save.created_at) > clearedAt);
-  const visibleHits = hits.filter((hit) => Date.parse(hit.created_at) > clearedAt);
+  const visibleSaves = playerSaves.filter(
+    (save) => save.status === "pending" || Date.parse(save.created_at) > clearedAt,
+  );
+  const tableRolls = useTableRolls(table.id, table.name, isDm);
 
-  async function clearHistory() {
+  // withRolls: también borra las tiradas de la mesa (al terminar el combate solo se esconden).
+  async function clearHistory(withRolls = false) {
     setClearedAt(Date.now());
     try {
+      if (withRolls) await tableRolls.clear();
       await clearCombatHistory(table.id);
     } catch {
       setMessage(
@@ -327,30 +334,21 @@ export default function InitiativePanel({
         />
       )}
 
-      {isDm && visibleHits.length > 0 && (
-        <div className="enemy-hits">
-          <div className="section-header">
-            <h3>Golpes de los jugadores</h3>
-            <button type="button" className="button small" onClick={() => void clearHistory()}>
-              Limpiar
-            </button>
-          </div>
-          <ul>
-            {visibleHits.map((hit) => (
-              <li key={hit.id}>
-                <strong>{hit.attacker_name}</strong> le hizo <strong>{hit.amount}</strong> a {hit.entry_name}
-                {hit.label && ` (${hit.label})`}
-                {hit.hp_before !== null && (
-                  <span className={hit.hp_after === 0 ? "enemy-hit-hp down" : "enemy-hit-hp"}>
-                    {" "}
-                    · PG {hit.hp_before} → {hit.hp_after}
-                    {hit.hp_after === 0 && " ¡Derrotado!"}
-                  </span>
-                )}
-              </li>
-            ))}
-          </ul>
-        </div>
+      {isDm && (
+        <CombatLog
+          entries={buildCombatLog({
+            rolls: tableRolls.rolls,
+            hits,
+            saves: playerSaves,
+            nameOf: (id) => targets.find((target) => target.id === id)?.name ?? "Jugador",
+            since: clearedAt,
+          })}
+          onClear={() => {
+            if (window.confirm("¿Limpiar el registro de combate (tiradas, golpes y salvaciones) para todos?")) {
+              void clearHistory(true);
+            }
+          }}
+        />
       )}
 
       {isDm && (

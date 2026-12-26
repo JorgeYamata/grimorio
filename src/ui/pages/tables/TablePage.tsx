@@ -257,7 +257,7 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
             characters={characters}
           />
 
-          <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} />
+          <TableRollsPanel tableId={table.id} tableName={table.name} isDm character={null} showList={false} />
         </>
       ) : (
         <>

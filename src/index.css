@@ -4539,3 +4539,159 @@ textarea:disabled {
   padding: 0.35rem 0;
   border-bottom: 1px dashed var(--border);
 }
+
+/* Fase 3: registro de combate y desglose por dado */
+.combat-log {
+  margin: 0 0 1rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-small);
+  background: var(--bg-deep);
+}
+.combat-log > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+  list-style: none;
+}
+.combat-log > summary::-webkit-details-marker {
+  display: none;
+}
+.combat-log > summary::after {
+  content: "▾";
+  margin-left: auto;
+  color: var(--gold);
+}
+.combat-log[open] > summary::after {
+  content: "▴";
+}
+.combat-log > summary h3 {
+  margin: 0;
+  color: var(--gold);
+  font-family: var(--font-title);
+  font-size: 1.05rem;
+}
+.combat-log > p {
+  margin: 0;
+  padding: 0 0.75rem 0.75rem;
+}
+.combat-log-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0 0.75rem 0.5rem;
+}
+.combat-log-list {
+  list-style: none;
+  max-height: 24rem;
+  margin: 0;
+  padding: 0 0.75rem 0.5rem;
+  overflow-y: auto;
+}
+.combat-log-row {
+  border-top: 1px solid var(--border);
+}
+.combat-log-row > details > summary,
+.combat-log-line {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.45rem 0;
+}
+.combat-log-row > details > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.combat-log-row > details > summary::-webkit-details-marker {
+  display: none;
+}
+.combat-log-main {
+  flex: 1;
+  min-width: 0;
+}
+.combat-log-meta {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+.combat-log-row > details > summary .combat-log-meta::after {
+  content: " · ver dados ▾";
+  color: var(--gold-soft);
+}
+.combat-log-row > details[open] > summary .combat-log-meta::after {
+  content: " · ocultar dados ▴";
+}
+.combat-log-total {
+  min-width: 2.2rem;
+  color: var(--gold-bright);
+  font-family: var(--font-title);
+  font-size: 1.35rem;
+  text-align: right;
+}
+.combat-log-row.hit {
+  box-shadow: inset 3px 0 0 var(--wine);
+  padding-left: 0.5rem;
+}
+.combat-log-row.down .combat-log-meta {
+  color: #e48a8a;
+}
+.combat-log-tone {
+  margin-left: 0.4rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.combat-log-tone.critical,
+.combat-log-tone.passed {
+  color: var(--gold-bright);
+}
+.combat-log-tone.fumble,
+.combat-log-tone.failed {
+  color: #e48a8a;
+}
+.roll-dice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0 0.55rem;
+}
+.die-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.2rem;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-small);
+  background: var(--bg-panel);
+  font-weight: 600;
+}
+.die-chip small {
+  color: var(--text-muted);
+  font-weight: 400;
+}
+.die-chip.max {
+  border-color: var(--gold);
+  color: var(--gold-bright);
+}
+.die-chip.min {
+  border-color: var(--wine);
+  color: #e48a8a;
+}
+.die-chip.dropped {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+.die-modifier {
+  color: var(--text-muted);
+}
+.die-total {
+  color: var(--gold-bright);
+  font-weight: 700;
+}
+.roll-breakdown summary {
+  cursor: pointer;
+  margin: 0;
+}

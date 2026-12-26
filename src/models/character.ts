@@ -277,6 +277,10 @@ export const characterSchema = z.object({
   resourcesUsed: z.record(z.string(), z.number().int().min(0)).default({}),
   // PG extra de dotes y especie ya sumados a combat.hpMax (para ajustar la diferencia cuando cambian).
   hpBonusApplied: z.number().int().default(0),
+  // Modificador de CON con el que están calculados los PG máximos. Si la CON cambia (aumentos del trasfondo,
+  // mejoras de característica…), los PG máximos se ajustan la diferencia por cada nivel. null = aún no se sabe
+  // (personajes de antes): se toma el actual sin tocar los PG.
+  hpConModApplied: z.number().int().nullable().default(null),
   houseRules: z.object({
     encumbrance: encumbranceRuleSchema,
     maxInspiration: z.number().int().min(1, "El máximo de inspiración debe ser al menos 1"),
@@ -381,6 +385,7 @@ export function defaultCharacterData(): Pick<
   | "inspiration"
   | "resourcesUsed"
   | "hpBonusApplied"
+  | "hpConModApplied"
   | "houseRules"
   | "notes"
 > {
@@ -403,6 +408,7 @@ export function defaultCharacterData(): Pick<
     inspiration: 0,
     resourcesUsed: {},
     hpBonusApplied: 0,
+    hpConModApplied: null,
     houseRules: defaultHouseRules(),
     notes: { appearance: "", backstory: "", personal: "" },
   };

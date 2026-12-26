@@ -29,6 +29,7 @@ export type StartingData = Pick<
   | "combat"
   | "abilityBonuses"
   | "feats"
+  | "hpConModApplied"
 >;
 
 // Prepara los datos de nivel 1 de un personaje nuevo a partir de lo elegido en el catálogo:
@@ -45,10 +46,20 @@ export function startingData(choices: StartingChoices, newId: () => string = () 
   }));
 
   // Puntuaciones base elegidas (o 10 en todas); la CON final incluye los aumentos de la raza.
-  const abilityScores: AbilityScores = choices.abilityScores ?? { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
-  const conBonus = abilityBonuses.filter((bonus) => bonus.ability === "con").reduce((sum, bonus) => sum + bonus.value, 0);
+  const abilityScores: AbilityScores = choices.abilityScores ?? {
+    str: 10,
+    dex: 10,
+    con: 10,
+    int: 10,
+    wis: 10,
+    cha: 10,
+  };
+  const conBonus = abilityBonuses
+    .filter((bonus) => bonus.ability === "con")
+    .reduce((sum, bonus) => sum + bonus.value, 0);
   const hitDie = classDefinition?.hitDie ?? 8;
-  const hpMax = Math.max(1, hitDie + abilityModifier(abilityScores.con + conBonus));
+  const conModifier = abilityModifier(abilityScores.con + conBonus);
+  const hpMax = Math.max(1, hitDie + conModifier);
 
   const originFeat = findFeat(background?.originFeatId);
 
@@ -74,6 +85,7 @@ export function startingData(choices: StartingChoices, newId: () => string = () 
       skills: (background?.skills ?? []).map((id) => ({ id, level: "proficient" as const })),
     },
     combat: { ...defaultCombat(), hpMax, hpCurrent: hpMax, speed: species?.speed ?? 30 },
+    hpConModApplied: conModifier, // si luego se reparte CON del trasfondo, los PG se ajustan solos
     abilityBonuses,
     feats: originFeat && background ? [featFromDefinition(originFeat, `Trasfondo: ${background.name}`, newId())] : [],
   };

@@ -121,7 +121,7 @@ export function useEnemyHits(tableId: string, enabled: boolean, onHit: () => voi
       .select("*")
       .eq("table_id", tableId)
       .order("created_at", { ascending: false })
-      .limit(5)
+      .limit(20)
       .then(({ data, error }) => {
         if (cancelled || error) return; // sin el SQL: no hay registro
         setHits(enemyHitSchema.array().parse(data));
@@ -134,7 +134,7 @@ export function useEnemyHits(tableId: string, enabled: boolean, onHit: () => voi
         (payload) => {
           const parsed = enemyHitSchema.safeParse(payload.new);
           if (!parsed.success) return;
-          setHits((current) => [parsed.data, ...current].slice(0, 5));
+          setHits((current) => [parsed.data, ...current].slice(0, 20));
           callback.current();
         },
       )

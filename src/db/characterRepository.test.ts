@@ -118,4 +118,29 @@ describe("characterRepository", () => {
     expect(removed.combat.hpCurrent).toBe(19); // los PG actuales no suben al quitar, solo se recortan
     expect(removed.hpBonusApplied).toBe(0);
   });
+
+  it("al repartir CON del trasfondo después de crear, los PG máximos suben solos", async () => {
+    const created = await createCharacter(basicInput, {
+      abilityScores: { str: 10, dex: 10, con: 13, int: 10, wis: 10, cha: 10 },
+      combat: { ...defaultCombat(), hpMax: 11, hpCurrent: 11 },
+      hpConModApplied: 1,
+    });
+    const bonus = { id: "t", ability: "con" as const, value: 1, source: "Trasfondo: Soldado" };
+    const updated = await updateCharacter(created.id, { abilityBonuses: [bonus] });
+    expect(updated.combat).toMatchObject({ hpMax: 12, hpCurrent: 12 });
+    const removed = await updateCharacter(created.id, { abilityBonuses: [] });
+    expect(removed.combat).toMatchObject({ hpMax: 11, hpCurrent: 11 });
+  });
+
+  it("en un personaje de antes, el primer aumento de CON también ajusta los PG", async () => {
+    const created = await createCharacter(basicInput, {
+      abilityScores: { str: 10, dex: 10, con: 13, int: 10, wis: 10, cha: 10 },
+      combat: { ...defaultCombat(), hpMax: 11, hpCurrent: 11 },
+    });
+    await db.characters.update(created.id, { hpConModApplied: null }); // como si fuera de antes
+    const bonus = { id: "t", ability: "con" as const, value: 1, source: "Trasfondo: Soldado" };
+    const updated = await updateCharacter(created.id, { abilityBonuses: [bonus] });
+    expect(updated.combat.hpMax).toBe(12);
+    expect(updated.hpConModApplied).toBe(2);
+  });
 });

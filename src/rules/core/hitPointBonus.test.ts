@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hpBonus, hpBonusParts, withHpBonus } from "./hitPointBonus";
+import { hpBonus, hpBonusParts, withConHitPoints, withHpBonus } from "./hitPointBonus";
 
 const feat = (target: "hp" | "hpPerLevel" | "ac", value: number, addProficiency = false) => ({
   id: target,
@@ -39,5 +39,39 @@ describe("PG extra", () => {
     expect(result.combat).toMatchObject({ hpMax: 46, hpCurrent: 36 });
     expect(result.hpBonusApplied).toBe(10);
     expect(withHpBonus(result)).toBe(result);
+  });
+});
+
+describe("PG por la Constitución", () => {
+  const scores = { str: 10, dex: 10, con: 14, int: 10, wis: 10, cha: 10 };
+  const sheet = (hpConModApplied: number | null, bonus = 0) => ({
+    abilityScores: scores,
+    abilityBonuses: bonus ? [{ id: "b", ability: "con" as const, value: bonus, source: "Trasfondo: Soldado" }] : [],
+    classes,
+    combat: { hpMax: 40, hpCurrent: 35 } as never,
+    hpConModApplied,
+  });
+
+  it("al subir el modificador de CON suma la diferencia por cada nivel", () => {
+    const result = withConHitPoints(sheet(2, 2)); // CON 14 → 16: +1 × 5 niveles
+    expect(result.combat).toMatchObject({ hpMax: 45, hpCurrent: 40 });
+    expect(result.hpConModApplied).toBe(3);
+    expect(withConHitPoints(result)).toBe(result);
+  });
+
+  it("al bajar solo recorta los PG actuales al nuevo máximo", () => {
+    const result = withConHitPoints({ ...sheet(3), combat: { hpMax: 45, hpCurrent: 44 } as never });
+    expect(result.combat).toMatchObject({ hpMax: 40, hpCurrent: 40 });
+  });
+
+  it("en personajes de antes solo anota el modificador, sin tocar los PG", () => {
+    const result = withConHitPoints(sheet(null, 2));
+    expect(result.combat).toMatchObject({ hpMax: 40, hpCurrent: 35 });
+    expect(result.hpConModApplied).toBe(3);
+  });
+
+  it("un +1 que no cambia el modificador no cambia los PG", () => {
+    const result = withConHitPoints(sheet(2, 1)); // CON 15: sigue en +2
+    expect(result.combat).toMatchObject({ hpMax: 40, hpCurrent: 35 });
   });
 });

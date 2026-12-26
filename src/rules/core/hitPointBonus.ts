@@ -1,4 +1,6 @@
 import type { Character } from "../../models/character";
+import { abilityModifier } from "./abilities";
+import { effectiveScores } from "./effects";
 
 // Especies con Dureza enana: +1 PG máximo por nivel (Enano de las colinas 2014, Enano 2024).
 const DWARVEN_TOUGHNESS = new Set(["srd51:hill-dwarf", "srd521:dwarf"]);
@@ -47,4 +49,18 @@ export function withHpBonus<T extends HpSource & Pick<Character, "combat" | "hpB
   const hpMax = Math.max(1, character.combat.hpMax + delta);
   const hpCurrent = Math.min(hpMax, Math.max(0, character.combat.hpCurrent + Math.max(0, delta)));
   return { ...character, combat: { ...character.combat, hpMax, hpCurrent }, hpBonusApplied: target };
+}
+
+type ConSource = Pick<Character, "abilityScores" | "abilityBonuses" | "classes" | "combat" | "hpConModApplied">;
+
+// Regla de la CON: si cambia su modificador, los PG máximos cambian esa diferencia por cada nivel
+// (p. ej. +1 de CON del trasfondo 2024 repartido después de crear el personaje).
+export function withConHitPoints<T extends ConSource>(character: T): T {
+  const modifier = abilityModifier(effectiveScores(character.abilityScores, character.abilityBonuses).con);
+  if (character.hpConModApplied === null) return { ...character, hpConModApplied: modifier };
+  const delta = (modifier - character.hpConModApplied) * totalLevel(character.classes);
+  if (modifier === character.hpConModApplied) return character;
+  const hpMax = Math.max(1, character.combat.hpMax + delta);
+  const hpCurrent = Math.min(hpMax, Math.max(0, character.combat.hpCurrent + Math.max(0, delta)));
+  return { ...character, combat: { ...character.combat, hpMax, hpCurrent }, hpConModApplied: modifier };
 }

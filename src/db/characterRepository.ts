@@ -1,5 +1,5 @@
 import { addTombstone, db } from "./database";
-import { totalLevel, withHpBonus } from "../rules/core/hitPointBonus";
+import { totalLevel, withConHitPoints, withHpBonus } from "../rules/core/hitPointBonus";
 import { proficiencyBonus } from "../rules/core/proficiency";
 import {
   CURRENT_SCHEMA_VERSION,
@@ -25,10 +25,10 @@ async function requireCharacter(id: string): Promise<Character> {
 }
 
 // "extras" permite empezar con datos del catálogo (salvaciones, PG, velocidad, aumentos, dote de origen…).
-// Valida y suma (o resta) los PG extra de dotes y especie a los PG máximos.
+// Valida y suma (o resta) a los PG máximos los PG extra de dotes y especie, y los cambios de CON.
 function applyHpBonus(data: unknown): Character {
   const character = characterSchema.parse(data);
-  return withHpBonus(character, proficiencyBonus(totalLevel(character.classes)));
+  return withConHitPoints(withHpBonus(character, proficiencyBonus(totalLevel(character.classes))));
 }
 
 export async function createCharacter(input: NewCharacterInput, extras: EditableFields = {}): Promise<Character> {
@@ -66,7 +66,10 @@ export async function listTrash(): Promise<Character[]> {
 
 // Valida antes de guardar: si los cambios son inválidos, no se guarda nada.
 export async function updateCharacter(id: string, changes: EditableFields): Promise<Character> {
-  const current = await requireCharacter(id);
+  const stored = await requireCharacter(id);
+  // Personajes de antes: se anota la CON con la que tienen sus PG ANTES de aplicar el cambio,
+  // así un aumento de CON en este mismo cambio sí ajusta los PG.
+  const current = stored.hpConModApplied === null ? withConHitPoints(stored) : stored;
 
   const updated = applyHpBonus({
     ...current,
