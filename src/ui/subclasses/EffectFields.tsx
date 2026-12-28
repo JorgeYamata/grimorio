@@ -108,6 +108,71 @@ export default function EffectFields({ effect, edition, onChange }: EffectFields
           </label>
         </div>
       );
+    case "advantage":
+      return (
+        <div className="edit-grid">
+          <label className="field">
+            <span>Qué da</span>
+            <select
+              value={effect.mode}
+              onChange={(e) => onChange({ ...effect, mode: e.target.value as typeof effect.mode })}
+            >
+              <option value="advantage">Ventaja</option>
+              <option value="disadvantage">Desventaja</option>
+            </select>
+          </label>
+          <label className="field">
+            <span>En</span>
+            <select
+              value={effect.on}
+              onChange={(e) =>
+                onChange({ ...effect, on: e.target.value as typeof effect.on, skill: null, ability: null })
+              }
+            >
+              <option value="check">Pruebas de característica o habilidad</option>
+              <option value="save">Tiradas de salvación</option>
+              <option value="attack">Tiradas de ataque</option>
+              <option value="initiative">Iniciativa</option>
+            </select>
+          </label>
+          {(effect.on === "check" || effect.on === "save") && (
+            <label className="field">
+              <span>De qué característica</span>
+              <select
+                value={effect.ability ?? ""}
+                onChange={(e) =>
+                  onChange({ ...effect, ability: (e.target.value || null) as Ability | null, skill: null })
+                }
+              >
+                <option value="">Todas</option>
+                {ABILITY_IDS.map((ability) => (
+                  <option key={ability} value={ability}>
+                    {abilityLabels[ability].long}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {effect.on === "check" && (
+            <label className="field">
+              <span>Solo una habilidad (opcional)</span>
+              <select
+                value={effect.skill ?? ""}
+                onChange={(e) =>
+                  onChange({ ...effect, skill: (e.target.value || null) as SkillId | null, ability: null })
+                }
+              >
+                <option value="">Cualquiera</option>
+                {SKILLS.map((skill) => (
+                  <option key={skill.id} value={skill.id}>
+                    {skillLabels[skill.id]}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+        </div>
+      );
     case "extraDamage":
       return (
         <div className="edit-grid">

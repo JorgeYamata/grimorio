@@ -326,7 +326,12 @@ export default function SpellbookTab() {
                 <div className="stat-box">
                   <span className="stat-label">Ataque de conjuro</span>
                   <span className="stat-value">{formatModifier(casterClass.attackBonus)}</span>
-                  <RollButton label="Ataque de conjuro" bonus={casterClass.attackBonus} character={character} />
+                  <RollButton
+                    label="Ataque de conjuro"
+                    bonus={casterClass.attackBonus}
+                    character={character}
+                    test={{ kind: "attack" }}
+                  />
                 </div>
                 {limits
                   .filter((limit) => limit.classIndex === casterClass.classIndex)

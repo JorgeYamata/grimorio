@@ -4816,3 +4816,21 @@ textarea:disabled {
   margin: 0 0 0.2rem;
   font-size: 1rem;
 }
+
+/* Fase 4: ventaja y desventaja automáticas */
+.adv-mark {
+  margin-left: 0.3rem;
+  font-size: 0.75em;
+}
+.adv-mark.advantage {
+  color: #7fd48a;
+}
+.adv-mark.disadvantage {
+  color: #e48a8a;
+}
+.roll-button.roll-advantage {
+  border-color: #7fd48a;
+}
+.roll-button.roll-disadvantage {
+  border-color: #e48a8a;
+}

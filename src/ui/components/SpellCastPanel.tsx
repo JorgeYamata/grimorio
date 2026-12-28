@@ -7,7 +7,8 @@ import { d20Formula } from "../../rules/dice";
 import { casterClassFor, planSpellCast } from "../../rules/core/spellEffects";
 import SpellTargets from "../combat/SpellTargets";
 import { useLinkedCombat } from "../combat/useLinkedCombat";
-import { roll } from "../dice/diceStore";
+import { adviceFor, chosenMode, labelWithAdvice } from "../dice/advice";
+import { roll, useDice } from "../dice/diceStore";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
 
@@ -25,6 +26,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
   const online = useOnlineStatus() && cloud.userId !== null;
   const combat = useLinkedCombat(character); // si el personaje está en un combate de su mesa
   const [rolled, setRolled] = useState<{ id: number; total: number } | null>(null);
+  const trayMode = useDice().mode; // si eligió ventaja a mano en la bandeja, manda esa
   const casterClass = casterClassFor(spell, stats.spellcasting.classes, character.classes);
 
   if (!casterClass) {
@@ -85,7 +87,16 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
           <button
             type="button"
             className="roll-button"
-            onClick={() => rollThis(d20Formula(plan.attackBonus!), "ataque")}
+            onClick={() => {
+              const advice = adviceFor(character, { kind: "attack" });
+              void roll({
+                formula: d20Formula(plan.attackBonus! + advice.penalty),
+                label: labelWithAdvice(`${spell.name} (${levelText}): ataque`, advice),
+                character,
+                online,
+                mode: chosenMode(trayMode, advice),
+              });
+            }}
           >
             🎲 Ataque {formatModifier(plan.attackBonus)}
           </button>

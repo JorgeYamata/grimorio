@@ -35,6 +35,8 @@ import HitEnemyForm from "../../damage/HitEnemyForm";
 import { conditionLabels } from "../../labels";
 import AskPlayerSave from "./AskPlayerSave";
 import PlayerSaveResults from "./PlayerSaveResults";
+import { adviceFor } from "../../dice/advice";
+import { describeAdvice } from "../../../rules/core/advantage";
 import CombatLog from "./CombatLog";
 import { useTableRolls } from "./useTableRolls";
 import { buildCombatLog } from "../../../models/combatLog";
@@ -794,17 +796,22 @@ function PlayerRoll({
 }) {
   if (mine) return null;
   if (!character) return <p className="hint">Elige tu personaje arriba para tirar iniciativa con su bonificador.</p>;
-  const bonus = computeStats(character).initiative;
+  // Ventaja por rasgos o condiciones (Instinto salvaje, invisible en 2024…) y penalizador de agotamiento 2024.
+  const advice = adviceFor(character, { kind: "initiative" });
+  const bonus = computeStats(character).initiative + advice.penalty;
+  const why = describeAdvice(advice);
   return (
     <div className="form-actions">
       <button
         type="button"
         className="button button-primary"
         disabled={busy}
-        onClick={() => void run(() => rollInitiative(tableId, character.name, bonus))}
+        onClick={() => void run(() => rollInitiative(tableId, character.name, bonus, advice.mode))}
       >
-        Tirar iniciativa ({formatBonus(bonus)})
+        Tirar iniciativa ({formatBonus(bonus)}
+        {advice.mode === "advantage" ? ", con ventaja" : advice.mode === "disadvantage" ? ", con desventaja" : ""})
       </button>
+      {why && <p className="hint">Por {why}.</p>}
     </div>
   );
 }

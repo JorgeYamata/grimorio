@@ -45,6 +45,14 @@ export const subclassEffectSchema = z.discriminatedUnion("kind", [
     kind: z.literal("spells"),
     spells: z.array(z.string().trim().min(1)).min(1, "agrega al menos un hechizo"),
   }),
+  // Ventaja (o desventaja) en un tipo de tirada; la hoja la aplica sola al tirar.
+  z.object({
+    kind: z.literal("advantage"),
+    mode: z.enum(["advantage", "disadvantage"]),
+    on: z.enum(["check", "save", "attack", "initiative"]),
+    ability: abilitySchema.nullable().default(null), // solo pruebas o salvaciones de esa característica
+    skill: skillIdSchema.nullable().default(null), // solo esa habilidad (pruebas)
+  }),
   // PG máximos extra por cada nivel de la clase.
   z.object({ kind: z.literal("hp"), perLevel: z.number().int().min(1).max(5) }),
   // Cualquier otra cosa: solo texto, con dados opcionales para tirar desde la hoja.

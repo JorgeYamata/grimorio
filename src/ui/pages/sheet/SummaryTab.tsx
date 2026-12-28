@@ -43,7 +43,13 @@ export default function SummaryTab() {
         </div>
         <div className="vital vital-initiative">
           <span className="vital-label">Iniciativa</span>
-          <RollButton label="Iniciativa" bonus={stats.initiative} character={character} className="vital-diamond">
+          <RollButton
+            label="Iniciativa"
+            bonus={stats.initiative}
+            character={character}
+            test={{ kind: "initiative" }}
+            className="vital-diamond"
+          >
             <span>{formatModifier(stats.initiative)}</span>
           </RollButton>
         </div>
@@ -68,6 +74,7 @@ export default function SummaryTab() {
               label={`Prueba de ${abilityLabels[ability].long}`}
               bonus={stats.modifiers[ability]}
               character={character}
+              test={{ kind: "check", ability }}
               className="ability-mod"
             >
               {formatModifier(stats.modifiers[ability])}

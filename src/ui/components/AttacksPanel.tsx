@@ -5,8 +5,8 @@ import { updateCharacter } from "../../db/characterRepository";
 import type { Character, CriticalRule } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
 import { attackableWeapons, criticalFormula, unarmedStrike, weaponAttack } from "../../rules/core/attacks";
-import { d20Formula } from "../../rules/dice";
 import { roll } from "../dice/diceStore";
+import RollButton from "../dice/RollButton";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
 
@@ -76,13 +76,13 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
 
               {attack.valid ? (
                 <div className="attack-actions">
-                  <button
-                    type="button"
-                    className="roll-button"
-                    onClick={() => rollThis(d20Formula(attack.attackBonus), `Ataque con ${item.name}`)}
-                  >
-                    🎲 Ataque {formatModifier(attack.attackBonus)}
-                  </button>
+                  <RollButton
+                    label={`Ataque con ${item.name}`}
+                    bonus={attack.attackBonus}
+                    character={character}
+                    test={{ kind: "attack", ability: attack.ability }}
+                    caption="Ataque"
+                  />
                   <button
                     type="button"
                     className="roll-button"
@@ -123,13 +123,13 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
             </p>
           </div>
           <div className="attack-actions">
-            <button
-              type="button"
-              className="roll-button"
-              onClick={() => rollThis(d20Formula(unarmed.attackBonus), "Golpe desarmado")}
-            >
-              🎲 Ataque {formatModifier(unarmed.attackBonus)}
-            </button>
+            <RollButton
+              label="Golpe desarmado"
+              bonus={unarmed.attackBonus}
+              character={character}
+              test={{ kind: "attack", ability: "str" }}
+              caption="Ataque"
+            />
             <span className="muted">Daño: {unarmed.damage} contundente</span>
           </div>
         </li>

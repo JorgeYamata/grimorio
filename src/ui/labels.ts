@@ -1,3 +1,4 @@
+import { conditionNames } from "../rules/core/conditionNames";
 import type { CreatureSize } from "../content/srd/species";
 import {
   totalLevel,
@@ -54,22 +55,7 @@ export const proficiencyLevelLabels: Record<ProficiencyLevel, { symbol: string; 
   half: { symbol: "◐", name: "Media competencia" },
 };
 
-export const conditionLabels: Record<ConditionId, string> = {
-  blinded: "Cegado",
-  charmed: "Hechizado",
-  deafened: "Ensordecido",
-  frightened: "Asustado",
-  grappled: "Agarrado",
-  incapacitated: "Incapacitado",
-  invisible: "Invisible",
-  paralyzed: "Paralizado",
-  petrified: "Petrificado",
-  poisoned: "Envenenado",
-  prone: "Derribado",
-  restrained: "Apresado",
-  stunned: "Aturdido",
-  unconscious: "Inconsciente",
-};
+export const conditionLabels: Record<ConditionId, string> = conditionNames;
 
 export const itemCategoryLabels: Record<ItemCategory, string> = {
   weapon: "Arma",

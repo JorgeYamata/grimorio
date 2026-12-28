@@ -7,6 +7,7 @@ export const effectKindLabels: Record<SubclassEffectKind, string> = {
   save: "Competencia en una tirada de salvación",
   proficiency: "Competencia en armaduras, armas, herramientas o idiomas",
   bonus: "Bono a CA, ataque, daño, salvaciones, iniciativa o velocidad",
+  advantage: "Ventaja o desventaja en un tipo de tirada",
   extraDamage: "Daño extra con dados",
   resource: "Recurso con usos que se recuperan al descansar",
   spells: "Hechizos siempre preparados",
@@ -43,6 +44,8 @@ export function newEffect(kind: SubclassEffectKind): SubclassEffect {
       return { kind, text: "" };
     case "bonus":
       return { kind, target: "ac", value: 1, addProficiency: false, condition: "always" };
+    case "advantage":
+      return { kind, mode: "advantage", on: "save", ability: "dex", skill: null };
     case "extraDamage":
       return { kind, dice: "1d6", damageType: null, note: "" };
     case "resource":
@@ -75,6 +78,19 @@ export function describeSubclassEffect(effect: SubclassEffect): string {
       const unit = effect.target === "speed" ? " pies" : "";
       const condition = effect.condition === "armored" ? " (con armadura)" : "";
       return `${amount || "+0"}${unit} a ${bonusArticle[effect.target]}${bonusTargetLabels[effect.target]}${condition}`;
+    }
+    case "advantage": {
+      const which =
+        effect.on === "initiative"
+          ? "la iniciativa"
+          : effect.on === "attack"
+            ? "las tiradas de ataque"
+            : effect.on === "save"
+              ? `las salvaciones${effect.ability ? ` de ${abilityLabels[effect.ability].long}` : ""}`
+              : effect.skill
+                ? `las pruebas de ${skillLabels[effect.skill]}`
+                : `las pruebas${effect.ability ? ` de ${abilityLabels[effect.ability].long}` : " de característica"}`;
+      return `${effect.mode === "advantage" ? "Ventaja" : "Desventaja"} en ${which}`;
     }
     case "extraDamage":
       return `Daño extra: ${effect.dice}${effect.damageType ? ` de ${damageTypeLabels[effect.damageType]}` : ""}${effect.note ? ` (${effect.note})` : ""}`;

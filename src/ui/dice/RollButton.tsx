@@ -1,36 +1,66 @@
 import type { ReactNode } from "react";
 import { useCloudState } from "../../cloud/cloudSync";
 import type { Character } from "../../models/character";
+import type { RollTest } from "../../rules/core/advantage";
 import { d20Formula } from "../../rules/dice";
+import { adviceFor, chosenMode, labelWithAdvice } from "./advice";
 import { formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
-import { roll } from "./diceStore";
+import { roll, useDice } from "./diceStore";
 
 interface RollButtonProps {
   label: string; // "Percepción", "Salvación de Fuerza"…
   bonus: number;
   character: Character;
+  test?: RollTest; // qué se tira: con esto la hoja decide sola si va con ventaja o desventaja
   className?: string;
+  caption?: string; // texto antes del bonificador: "🎲 Ataque +5"
   children?: ReactNode; // contenido propio del botón (por defecto: 🎲 +X)
 }
 
 // Botón de la hoja: tira 1d20 + bonificador. Si el personaje está en una mesa, la tirada se comparte.
-export default function RollButton({ label, bonus, character, className = "", children }: RollButtonProps) {
+export default function RollButton({
+  label,
+  bonus,
+  character,
+  test,
+  className = "",
+  caption,
+  children,
+}: RollButtonProps) {
   const cloud = useCloudState();
   const online = useOnlineStatus() && cloud.userId !== null;
+  const dice = useDice();
+  const advice = test ? adviceFor(character, test) : null;
+  const total = bonus + (advice?.penalty ?? 0);
+  const mode = chosenMode(dice.mode, advice);
+  const why = advice ? labelWithAdvice("", advice).replace(/^ · /, "") : "";
 
   return (
     <button
       type="button"
-      className={`roll-button ${className}`}
-      title={`Tirar ${label}: ${d20Formula(bonus)}`}
-      aria-label={`Tirar ${label} (${formatModifier(bonus)})`}
-      onClick={() => void roll({ formula: d20Formula(bonus), label, character, online })}
+      className={`roll-button ${className}${advice && advice.mode !== "normal" ? ` roll-${advice.mode}` : ""}`}
+      title={`Tirar ${label}: ${d20Formula(total)}${why ? ` · ${why}` : ""}`}
+      aria-label={`Tirar ${label} (${formatModifier(total)})${why ? `, ${why}` : ""}`}
+      onClick={() =>
+        void roll({ formula: d20Formula(total), label: labelWithAdvice(label, advice), character, online, mode })
+      }
     >
       {children ?? (
         <>
-          <span aria-hidden="true">🎲</span> {formatModifier(bonus)}
+          <span aria-hidden="true">🎲</span> {caption ? `${caption} ` : ""}
+          {formatModifier(total)}
         </>
+      )}
+      {advice && advice.mode !== "normal" && (
+        <span className={`adv-mark ${advice.mode}`} aria-hidden="true">
+          {advice.mode === "advantage" ? "▲" : "▼"}
+        </span>
+      )}
+      {advice?.autoFail && (
+        <span className="adv-mark disadvantage" aria-hidden="true">
+          ✕
+        </span>
       )}
     </button>
   );

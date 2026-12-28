@@ -74,6 +74,7 @@ export default function AttributesTab() {
                   label={`Salvación de ${abilityLabels[save.ability].long}`}
                   bonus={save.bonus}
                   character={character}
+                  test={{ kind: "save", ability: save.ability }}
                 />
               </li>
             ))}
@@ -106,6 +107,7 @@ export default function AttributesTab() {
                   label={skillLabels[skill.skill]}
                   bonus={skill.bonus}
                   character={character}
+                  test={{ kind: "check", ability: skill.ability, skill: skill.skill }}
                 />
               </li>
             ))}

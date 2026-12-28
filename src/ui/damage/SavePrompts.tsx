@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { damagePhrase } from "../../models/saves";
 import type { RollMode } from "../../rules/dice";
+import { describeAdvice } from "../../rules/core/advantage";
+import { adviceFor } from "../dice/advice";
 import { abilityLabels, conditionLabels } from "../labels";
 import { rollSavePrompt, useSavePrompts } from "./saveFeed";
 
@@ -8,10 +10,14 @@ import { rollSavePrompt, useSavePrompts } from "./saveFeed";
 // o "¡Mantén la concentración!" cuando el personaje recibe daño mientras se concentra.
 export default function SavePrompts() {
   const prompts = useSavePrompts();
-  const [mode, setMode] = useState<RollMode>("normal");
+  const [picked, setPicked] = useState<RollMode | null>(null); // null = lo que sugiere la hoja
   if (prompts.length === 0) return null;
   const prompt = prompts[0];
   const { character, bonus } = prompt;
+  // Ventaja o desventaja que corresponde por rasgos y condiciones (p. ej. Sentido del peligro en DES).
+  const advice = adviceFor(character, { kind: "save", ability: prompt.kind === "dm" ? prompt.save.ability : "con" });
+  const mode = picked ?? advice.mode;
+  const why = describeAdvice(advice);
 
   return (
     <div className="save-prompt-backdrop">
@@ -64,17 +70,19 @@ export default function SavePrompts() {
               ["disadvantage", "Desventaja"],
             ] as [RollMode, string][]
           ).map(([value, label]) => (
-            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setMode(value)}>
+            <button key={value} type="button" aria-pressed={mode === value} onClick={() => setPicked(value)}>
               {label}
             </button>
           ))}
         </div>
+        {why && <p className="hint">La hoja marcó {why}.</p>}
+        {advice.autoFail && <p className="hint">{advice.autoFail}.</p>}
         <button
           type="button"
           className="button button-primary save-prompt-roll"
           onClick={() => {
             void rollSavePrompt(prompt.id, mode);
-            setMode("normal");
+            setPicked(null);
           }}
         >
           Tirar salvación ({bonus >= 0 ? `+${bonus}` : bonus}) con {character.name}
