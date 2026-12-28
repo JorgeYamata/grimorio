@@ -13,6 +13,7 @@ import { ABILITIES, SKILLS } from "./core/skills";
 import { activeEffects, summarizeEffects, type EffectSummary } from "./core/sheetEffects";
 import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./core/spellcasting";
 import { fastMovement } from "./core/martial";
+import { auraOfProtection, unarmoredMovement } from "./core/classCombat";
 
 export interface SaveStat {
   ability: Ability;
@@ -88,13 +89,15 @@ export function computeStats(character: Character): CharacterStats {
   // Objetos mágicos activos (equipados, o sintonizados si lo necesitan).
   const items = itemModifiers(character.inventory, !baseArmorClass.armored && !baseArmorClass.shield);
 
+  // Aura de protección del paladín: su Carisma a todas sus salvaciones.
+  const aura = auraOfProtection(character, modifiers.cha);
   const saves = ABILITIES.map((ability) => {
     const own = character.proficiencies.saves.includes(ability);
     const proficient = own || sheet.saves.has(ability);
     return {
       ability,
       proficient,
-      bonus: modifiers[ability] + (proficient ? bonus : 0) + sheet.bonus.save + items.bonus.save,
+      bonus: modifiers[ability] + (proficient ? bonus : 0) + sheet.bonus.save + items.bonus.save + aura,
       fromFeature: !own && proficient,
     };
   });
@@ -153,7 +156,13 @@ export function computeStats(character: Character): CharacterStats {
     skills,
     initiative: modifiers.dex + effects.initiative + sheet.bonus.initiative + items.bonus.initiative,
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
-    speed: character.combat.speed + effects.speed + sheet.bonus.speed + items.bonus.speed + fastMovement(character),
+    speed:
+      character.combat.speed +
+      effects.speed +
+      sheet.bonus.speed +
+      items.bonus.speed +
+      fastMovement(character) +
+      unarmoredMovement(character, baseArmorClass.armored, baseArmorClass.shield),
     armorClass: {
       ...baseArmorClass,
       value: baseArmorClass.value + effects.ac + unarmored + sheet.bonus.ac + items.bonus.ac,

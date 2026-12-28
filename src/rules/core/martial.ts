@@ -1,5 +1,6 @@
 import { findSubclass } from "../../content/subclassOptions";
 import type { Character } from "../../models/character";
+import { radiantStrikes, sneakAttackDice } from "./classCombat";
 import { itemModifiers } from "./itemEffects";
 
 // Reglas de combate de las clases marciales del SRD que la hoja calcula sola:
@@ -50,7 +51,11 @@ export interface MartialAttack {
 }
 
 // Lo que cambia en un ataque con arma (o desarmado). strength: si el ataque usa Fuerza; ranged: a distancia.
-export function martialAttack(character: MartialSource, attack: { strength: boolean; ranged: boolean }): MartialAttack {
+// finesse: arma sutil (para el Ataque furtivo).
+export function martialAttack(
+  character: MartialSource,
+  attack: { strength: boolean; ranged: boolean; finesse?: boolean },
+): MartialAttack {
   const barbarian = levelOf(character, "barbarian");
   const raging = isRaging(character);
   // 2014: ataques cuerpo a cuerpo con Fuerza. 2024: cualquier ataque con Fuerza.
@@ -71,6 +76,18 @@ export function martialAttack(character: MartialSource, attack: { strength: bool
         note: "con Ataque temerario, renunciando a la ventaja en ese ataque",
       });
     }
+  }
+  const sneak = sneakAttackDice(character);
+  if (sneak && (attack.finesse || attack.ranged)) {
+    extras.push({
+      label: "Ataque furtivo",
+      dice: sneak,
+      note: "una vez por turno: con ventaja, o con un aliado junto al objetivo y sin desventaja",
+    });
+  }
+  const radiant = radiantStrikes(character);
+  if (radiant && !attack.ranged) {
+    extras.push({ label: radiant, dice: "1d8", note: "daño radiante en cada impacto cuerpo a cuerpo" });
   }
   return { damageBonus: rageApplies ? rageDamage(barbarian) : 0, critOn: criticalThreshold(character), extras };
 }

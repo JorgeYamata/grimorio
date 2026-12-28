@@ -5,7 +5,15 @@ import { updateCharacter } from "../../db/characterRepository";
 import type { Character, CriticalRule, InventoryItem, Weapon } from "../../models/character";
 import { updateItem } from "../../models/inventory";
 import type { CharacterStats } from "../../rules/characterStats";
-import { attackableWeapons, criticalFormula, unarmedStrike, weaponAttack } from "../../rules/core/attacks";
+import { attackableWeapons, criticalFormula, unarmedStrike, weaponAttack, withBonus } from "../../rules/core/attacks";
+import {
+  attacksPerAction,
+  martialArtsDie,
+  monkUnarmedStrike,
+  offHandDamageMod,
+  styleBonus,
+} from "../../rules/core/classCombat";
+import SmitePanel from "./SmitePanel";
 import { classResources, resourceKey } from "../../rules/core/classFeatures";
 import { canRecklessAttack, isRaging, martialAttack, rageDamage, type AttackExtra } from "../../rules/core/martial";
 import {
@@ -43,6 +51,9 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
     damage: Math.max(1, unarmedBase.damage + stats.damageBonus + unarmedMartial.damageBonus),
   };
   const critOn = unarmedMartial.critOn;
+  const monkDie = martialArtsDie(character);
+  const monkStrike = monkDie ? monkUnarmedStrike(monkDie, stats.modifiers, stats.proficiencyBonus) : null;
+  const perAction = attacksPerAction(character);
   const masteryMax = masteryCount(character);
   const mastered = chosenMasteries(character.inventory);
   const setMastery = (item: InventoryItem & { weapon: Weapon }, chosen: boolean) => {
@@ -79,6 +90,11 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         critOn={critOn}
       />
 
+      {perAction > 1 && (
+        <p className="hint">Ataque extra: haces {perAction} ataques cada vez que usas la acción de Atacar.</p>
+      )}
+      <SmitePanel character={character} stats={stats} online={online} />
+
       {masteryMax > 0 && (
         <p className="hint">
           Maestría con armas: {mastered.length} de {masteryMax} armas elegidas. Márcalas abajo; al terminar un descanso
@@ -92,12 +108,30 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
           const martial = martialAttack(character, {
             strength: base.ability === "str",
             ranged: item.weapon.kind === "ranged",
+            finesse: item.weapon.finesse,
           });
+          const useTwoHands = Boolean(twoHanded[item.id] && item.weapon.versatile);
+          const shape = {
+            ranged: item.weapon.kind === "ranged",
+            twoHanded: useTwoHands || /dos manos/i.test(item.properties),
+            light: /ligera/i.test(item.properties),
+          };
+          const style = styleBonus(character, shape);
           const attack = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus, {
-            attack: stats.attackBonus,
-            damage: stats.damageBonus + martial.damageBonus,
+            attack: stats.attackBonus + style.attack,
+            damage: stats.damageBonus + martial.damageBonus + style.damage,
           });
-          const useTwoHands = Boolean(twoHanded[item.id] && attack.versatileDamage);
+          // Ataque con la mano torpe (arma ligera): sin el modificador de característica, salvo el estilo.
+          const offHand =
+            shape.light && attack.valid
+              ? withBonus(
+                  [item.weapon.damage, item.weapon.extraDice].filter(Boolean).join("+"),
+                  offHandDamageMod(character, stats.modifiers[base.ability]) +
+                    item.weapon.damageBonus +
+                    stats.damageBonus +
+                    martial.damageBonus,
+                )
+              : null;
           const damage = useTwoHands ? attack.versatileDamage! : attack.damage;
           const damageLabel = `${item.name} (${damageTypeLabels[item.weapon.damageType]})`;
           const criticalDamage = criticalFormula(damage, critical);
@@ -128,13 +162,16 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   {item.weapon.range && ` · alcance ${item.weapon.range}`}
                   {item.weapon.attackBonus !== 0 && ` · arma ${formatModifier(item.weapon.attackBonus)}`}
                   {stats.attackBonus !== 0 && ` · rasgos ${formatModifier(stats.attackBonus)}`}
+                  {style.attack !== 0 && ` · estilo ${formatModifier(style.attack)}`}
                 </p>
+                {style.notes.length > 0 && <p className="hint">Estilo de combate: {style.notes.join(" · ")}.</p>}
                 <p className="hint">
                   Daño: {useTwoHands ? item.weapon.versatile : item.weapon.damage} +{" "}
                   {abilityLabels[attack.ability].short} ({formatModifier(abilityMod)})
                   {item.weapon.damageBonus !== 0 && ` + arma (${formatModifier(item.weapon.damageBonus)})`}
                   {stats.damageBonus !== 0 && ` + rasgos (${formatModifier(stats.damageBonus)})`}
                   {martial.damageBonus !== 0 && ` + furia (${formatModifier(martial.damageBonus)})`}
+                  {style.damage !== 0 && ` + estilo (${formatModifier(style.damage)})`}
                   {item.weapon.extraDice &&
                     ` + ${item.weapon.extraDice}${item.weapon.extraDamageType ? ` de ${damageTypeLabels[item.weapon.extraDamageType]}` : ""} (arma)`}
                 </p>
@@ -180,6 +217,16 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                     💥 Crítico {criticalDamage}
                   </button>
                   <ExtraButtons extras={martial.extras} roll={rollThis} />
+                  {offHand && (
+                    <button
+                      type="button"
+                      className="roll-button"
+                      title="Ataque extra con la otra mano (arma ligera): sin tu modificador al daño salvo con el estilo Combate con dos armas"
+                      onClick={() => rollThis(offHand, `Mano torpe: ${damageLabel}`)}
+                    >
+                      ✋ Mano torpe {offHand}
+                    </button>
+                  )}
                   {masteryOn && masteryInfo?.roll && (
                     <button
                       type="button"
@@ -217,19 +264,48 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
           <div className="attack-name">
             <strong>Golpe desarmado</strong>
             <p className="hint">
-              FUE + competencia · daño fijo: 1 + FUE ({formatModifier(stats.modifiers.str)}), mínimo 1
+              {monkStrike
+                ? `Artes marciales: ${abilityLabels[monkStrike.ability].short} + competencia · daño 1d${monkDie} + ${abilityLabels[monkStrike.ability].short}`
+                : `FUE + competencia · daño fijo: 1 + FUE (${formatModifier(stats.modifiers.str)}), mínimo 1`}
             </p>
           </div>
           <div className="attack-actions">
             <RollButton
               label="Golpe desarmado"
-              bonus={unarmed.attackBonus}
+              bonus={(monkStrike?.attackBonus ?? unarmedBase.attackBonus) + stats.attackBonus}
               character={character}
-              test={{ kind: "attack", ability: "str", reckless }}
+              test={{ kind: "attack", ability: monkStrike?.ability ?? "str", reckless }}
               caption="Ataque"
               critOn={critOn}
             />
-            <span className="muted">Daño: {unarmed.damage} contundente</span>
+            {monkStrike ? (
+              <>
+                <button
+                  type="button"
+                  className="roll-button"
+                  onClick={() =>
+                    rollThis(withBonus(monkStrike.damage, stats.damageBonus), "Daño de golpe desarmado (contundente)")
+                  }
+                >
+                  🎲 Daño {withBonus(monkStrike.damage, stats.damageBonus)}
+                </button>
+                <button
+                  type="button"
+                  className="roll-button"
+                  onClick={() =>
+                    rollThis(
+                      criticalFormula(withBonus(monkStrike.damage, stats.damageBonus), critical),
+                      "Crítico de golpe desarmado",
+                    )
+                  }
+                >
+                  💥 Crítico {criticalFormula(withBonus(monkStrike.damage, stats.damageBonus), critical)}
+                </button>
+              </>
+            ) : (
+              <span className="muted">Daño: {unarmed.damage} contundente</span>
+            )}
+            <ExtraButtons extras={unarmedMartial.extras} roll={rollThis} />
           </div>
         </li>
       </ul>
@@ -272,8 +348,8 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         </p>
       )}
       <p className="hint">
-        Si el personaje está en una mesa, las tiradas se comparten. Estilos de combate como Tiro con arco o Duelo, y el
-        ataque con la mano torpe, todavía se suman a mano con el bonificador del arma.
+        Si el personaje está en una mesa, las tiradas se comparten. Los estilos de combate del catálogo (Tiro con arco,
+        Duelo, Defensa, Combate con dos armas) ya se suman solos.
       </p>
     </section>
   );
