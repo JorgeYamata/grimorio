@@ -166,4 +166,15 @@ Pendientes:
 
 ## Pendientes pequeños
 
+- Dados 3D: cuando se tiran muchos (p. ej. 1d20+1d10+1d4+5d6 = 8 dados) en el celular no caben todos en pantalla. Hacerlos más pequeños según cuántos sean (y acomodarlos para que se vean todos), para que se vea la tirada completa. Lo pidió Jorge el 26 dic 2026.
+- Lo que falta para armar personajes 2024 como el bárbaro 15 / guerrero 3 que revisó Jorge (27 dic 2026). Encaja con la fase 4, paso 2b (que la hoja aplique efectos):
+  - Crítico con 19-20 (Campeón) y 18-20 (Campeón 15): hoy el crítico solo sale con 20 natural.
+  - Bono de daño de la Furia (+2/+3/+4 según nivel) sumado a los ataques cuando está en furia (un interruptor "En furia" en la hoja).
+  - Frenesí (+3d6) y Golpe Brutal (+1d10): como daño extra con botón en los ataques.
+  - Maestría con armas 2024 (propiedades de maestría y elegir las armas).
+  - Velocidad: que el Movimiento Rápido del bárbaro (+10 pies sin armadura pesada) se sume solo.
+  - Ventajas fijas (iniciativa, salvaciones de Destreza, Atletismo en furia) como tirada con ventaja automática.
+  - Objetos que fijan una característica (Cinturón de Fuerza de Gigante: Fuerza 25) y armas con dados extra (Alabarda Cruel +2d6).
+  - Efectos de dotes que no son del SRD (Maestro en Armas Pesadas, Maestro en Armas de Asta, Cazador de Magos): que las dotes escritas a mano acepten más efectos (daño extra, ataque adicional, recursos).
+- Rasgos calculables para TODAS las clases (pidió Jorge el 27 dic 2026). Va con la fase 4, paso 2b: además del bárbaro, revisar las 12 clases y su subclase del SRD, en 2014 y 2024, y darle efectos calculables a todo rasgo que cambie un número o una tirada (no solo mostrar el texto). Ejemplos: Furia y su daño, Golpe Brutal, Frenesí; Crítico Mejorado y Crítico Superior (Campeón); Ataque Furtivo (pícaro); Golpe Divino (paladín); Artes Marciales y dado de monje; Defensa sin Armadura del monje; Movimiento sin Armadura y Movimiento Rápido; Inspiración Bárdica; Canalizar Divinidad; Forma Salvaje; Metamagia y puntos de hechicería; Invocaciones del brujo; Recuperación Arcana; Maestría con armas 2024. Todo es contenido SRD (CC-BY-4.0): va en la versión pública. Lo que no es del SRD (dotes y subclases del Manual del Jugador) NO va en el código: cada usuario lo carga con el mismo motor en sus paquetes privados.
 - Revisar los textos del SRD en español: revisión continua con `node scripts/srd/revisar-textos.mjs` (ver abajo).
