@@ -4834,3 +4834,26 @@ textarea:disabled {
 .roll-button.roll-disadvantage {
   border-color: #e48a8a;
 }
+
+/* Fase 4: furia, ataque temerario y crítico ampliado */
+.martial-bar {
+  margin: 0 0 1rem;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: var(--bg-deep);
+}
+.rage-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.8rem;
+  margin-bottom: 0.5rem;
+}
+.rage-status.raging {
+  color: #f0a070;
+}
+.rage-status.raging .hint {
+  flex-basis: 100%;
+  margin: 0;
+}

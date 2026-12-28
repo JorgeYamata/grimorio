@@ -46,6 +46,7 @@ export interface ShownRoll {
   tableName: string | null;
   at: string;
   mine: boolean;
+  critOn?: number; // si es un ataque con crítico ampliado (Campeón): 19 o 18
 }
 
 export function tableRollToShown(roll: TableRoll, myUserId: string | null, tableName: string | null): ShownRoll {

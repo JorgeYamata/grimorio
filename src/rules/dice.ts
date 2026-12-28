@@ -59,7 +59,8 @@ export function parseFormula(input: string): ParsedFormula {
 
   if (terms.length === 0) throw new Error("La fórmula necesita al menos un dado, por ejemplo d20.");
   if (terms.length > MAX_TERMS) throw new Error(`Máximo ${MAX_TERMS} grupos de dados.`);
-  if (terms.reduce((sum, term) => sum + term.count, 0) > MAX_DICE) throw new Error(`Máximo ${MAX_DICE} dados por tirada.`);
+  if (terms.reduce((sum, term) => sum + term.count, 0) > MAX_DICE)
+    throw new Error(`Máximo ${MAX_DICE} dados por tirada.`);
   if (Math.abs(modifier) > 1000) throw new Error("El modificador es demasiado grande.");
   return { terms, modifier };
 }
@@ -115,15 +116,18 @@ export function d20Formula(bonus: number): string {
 export function describeBreakdown(result: RollResult): string {
   const parts = result.terms.map((term, index) => {
     const prefix = index === 0 ? (term.sign < 0 ? "−" : "") : term.sign < 0 ? "− " : "+ ";
-    const dice = term.rolls.length === 2 && term.kept.length === 1 ? `d${term.sides}` : `${term.rolls.length}d${term.sides}`;
+    const dice =
+      term.rolls.length === 2 && term.kept.length === 1 ? `d${term.sides}` : `${term.rolls.length}d${term.sides}`;
     return `${prefix}${dice} [${term.rolls.join(", ")}]`;
   });
-  if (result.modifier !== 0) parts.push(result.modifier > 0 ? `+ ${result.modifier}` : `− ${Math.abs(result.modifier)}`);
+  if (result.modifier !== 0)
+    parts.push(result.modifier > 0 ? `+ ${result.modifier}` : `− ${Math.abs(result.modifier)}`);
   return parts.join(" ");
 }
 
-export function criticalKind(result: RollResult): "critical" | "fumble" | null {
-  if (result.natural === 20) return "critical";
+// critOn: desde qué número es crítico (20; 19 o 18 con Crítico mejorado del Campeón).
+export function criticalKind(result: RollResult, critOn = 20): "critical" | "fumble" | null {
+  if (result.natural !== null && result.natural >= critOn) return "critical";
   if (result.natural === 1) return "fumble";
   return null;
 }

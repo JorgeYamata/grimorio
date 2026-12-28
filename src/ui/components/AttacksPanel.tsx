@@ -5,6 +5,8 @@ import { updateCharacter } from "../../db/characterRepository";
 import type { Character, CriticalRule } from "../../models/character";
 import type { CharacterStats } from "../../rules/characterStats";
 import { attackableWeapons, criticalFormula, unarmedStrike, weaponAttack } from "../../rules/core/attacks";
+import { classResources, resourceKey } from "../../rules/core/classFeatures";
+import { canRecklessAttack, isRaging, martialAttack, rageDamage, type AttackExtra } from "../../rules/core/martial";
 import { roll } from "../dice/diceStore";
 import RollButton from "../dice/RollButton";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
@@ -20,11 +22,19 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
   const cloud = useCloudState();
   const online = useOnlineStatus() && cloud.userId !== null;
   const [twoHanded, setTwoHanded] = useState<Record<string, boolean>>({});
+  const [reckless, setReckless] = useState(false); // Ataque temerario: dura el turno, no se guarda
+  const raging = isRaging(character);
   const weapons = attackableWeapons(character.inventory);
   // Armas guardadas antes de la 12.2 (sin datos de ataque) para avisar cómo completarlas.
   const withoutData = character.inventory.filter((item) => item.category === "weapon" && item.weapon === null);
   const unarmedBase = unarmedStrike(stats.modifiers, stats.proficiencyBonus);
-  const unarmed = { ...unarmedBase, attackBonus: unarmedBase.attackBonus + stats.attackBonus };
+  const unarmedMartial = martialAttack(character, { strength: true, ranged: false });
+  const unarmed = {
+    ...unarmedBase,
+    attackBonus: unarmedBase.attackBonus + stats.attackBonus,
+    damage: Math.max(1, unarmedBase.damage + stats.damageBonus + unarmedMartial.damageBonus),
+  };
+  const critOn = unarmedMartial.critOn;
 
   const critical = character.houseRules.critical;
   const rollThis = (formula: string, label: string) => void roll({ formula, label, character, online });
@@ -43,11 +53,25 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         </select>
       </label>
 
+      <MartialBar
+        character={character}
+        stats={stats}
+        raging={raging}
+        reckless={reckless}
+        onReckless={setReckless}
+        critOn={critOn}
+      />
+
       <ul className="attack-list">
         {weapons.map((item) => {
+          const base = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus);
+          const martial = martialAttack(character, {
+            strength: base.ability === "str",
+            ranged: item.weapon.kind === "ranged",
+          });
           const attack = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus, {
             attack: stats.attackBonus,
-            damage: stats.damageBonus,
+            damage: stats.damageBonus + martial.damageBonus,
           });
           const useTwoHands = Boolean(twoHanded[item.id] && attack.versatileDamage);
           const damage = useTwoHands ? attack.versatileDamage! : attack.damage;
@@ -71,6 +95,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   {abilityLabels[attack.ability].short} ({formatModifier(abilityMod)})
                   {item.weapon.damageBonus !== 0 && ` + arma (${formatModifier(item.weapon.damageBonus)})`}
                   {stats.damageBonus !== 0 && ` + rasgos (${formatModifier(stats.damageBonus)})`}
+                  {martial.damageBonus !== 0 && ` + furia (${formatModifier(martial.damageBonus)})`}
                 </p>
               </div>
 
@@ -80,8 +105,9 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                     label={`Ataque con ${item.name}`}
                     bonus={attack.attackBonus}
                     character={character}
-                    test={{ kind: "attack", ability: attack.ability }}
+                    test={{ kind: "attack", ability: attack.ability, reckless }}
                     caption="Ataque"
+                    critOn={martial.critOn}
                   />
                   <button
                     type="button"
@@ -97,6 +123,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   >
                     💥 Crítico {criticalDamage}
                   </button>
+                  <ExtraButtons extras={martial.extras} roll={rollThis} />
                   {attack.versatileDamage && (
                     <label className="checkbox">
                       <input
@@ -127,8 +154,9 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
               label="Golpe desarmado"
               bonus={unarmed.attackBonus}
               character={character}
-              test={{ kind: "attack", ability: "str" }}
+              test={{ kind: "attack", ability: "str", reckless }}
               caption="Ataque"
+              critOn={critOn}
             />
             <span className="muted">Daño: {unarmed.damage} contundente</span>
           </div>
@@ -177,5 +205,101 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         ataque con la mano torpe, todavía se suman a mano con el bonificador del arma.
       </p>
     </section>
+  );
+}
+
+function ExtraButtons({ extras, roll }: { extras: AttackExtra[]; roll: (formula: string, label: string) => void }) {
+  return (
+    <>
+      {extras.map((extra) => (
+        <button
+          key={extra.label}
+          type="button"
+          className="roll-button"
+          title={extra.note}
+          onClick={() => roll(extra.dice, `${extra.label}: +${extra.dice}`)}
+        >
+          ＋ {extra.label} {extra.dice}
+        </button>
+      ))}
+    </>
+  );
+}
+
+// Furia y Ataque temerario del bárbaro, y el aviso del crítico ampliado del Campeón.
+function MartialBar({
+  character,
+  stats,
+  raging,
+  reckless,
+  onReckless,
+  critOn,
+}: {
+  character: Character;
+  stats: CharacterStats;
+  raging: boolean;
+  reckless: boolean;
+  onReckless: (on: boolean) => void;
+  critOn: number;
+}) {
+  const barbarian = character.classes.find((characterClass) => characterClass.classId === "barbarian");
+  const rage = barbarian
+    ? classResources(character, stats.modifiers, stats.proficiencyBonus).find(
+        (status) => status.key === resourceKey("barbarian", "rage"),
+      )
+    : undefined;
+  if (!barbarian && critOn === 20) return null;
+
+  const setRaging = (on: boolean) => {
+    if (on && rage) {
+      // Entrar en furia gasta un uso.
+      const used = { ...(character.resourcesUsed ?? {}), [rage.key]: rage.used + 1 };
+      void updateCharacter(character.id, { resourcesUsed: used, combat: { ...character.combat, raging: true } });
+    } else {
+      void updateCharacter(character.id, { combat: { ...character.combat, raging: false } });
+      onReckless(false);
+    }
+  };
+
+  return (
+    <div className="martial-bar">
+      {barbarian && (
+        <>
+          <div className={raging ? "rage-status raging" : "rage-status"}>
+            {raging ? (
+              <>
+                <strong>🔥 En furia</strong>
+                <span className="hint">
+                  +{rageDamage(barbarian.level)} al daño con Fuerza · ventaja en pruebas y salvaciones de Fuerza ·
+                  resistencia a daño contundente, cortante y perforante
+                </span>
+                <button type="button" className="button small" onClick={() => setRaging(false)}>
+                  Terminar furia
+                </button>
+              </>
+            ) : (
+              <>
+                <span className="muted">Sin furia</span>
+                <button
+                  type="button"
+                  className="button small button-primary"
+                  disabled={!rage || rage.remaining === 0}
+                  onClick={() => setRaging(true)}
+                >
+                  {rage && rage.remaining === 0 ? "Sin usos de furia" : `Entrar en furia (${rage?.remaining ?? 0})`}
+                </button>
+              </>
+            )}
+          </div>
+          {canRecklessAttack(character) && (
+            <label className="checkbox">
+              <input type="checkbox" checked={reckless} onChange={(e) => onReckless(e.target.checked)} />
+              Ataque temerario este turno (ventaja con Fuerza; los ataques contra ti también la tienen)
+            </label>
+          )}
+        </>
+      )}
+      {critOn < 20 && <p className="hint">Crítico mejorado: tus ataques son crítico con {critOn}–20.</p>}
+    </div>
   );
 }

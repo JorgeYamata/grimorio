@@ -8,6 +8,7 @@ import {
   changeResourceUse,
   classResources,
   planResourceAction,
+  resourceKey,
   type ResourceStatus,
 } from "../../rules/core/classFeatures";
 import { roll } from "../dice/diceStore";
@@ -61,7 +62,15 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
 
   function spend(status: ResourceStatus, amount: number, text: string) {
     if (amount < 1 || amount > status.remaining) return;
-    void save(status, amount);
+    if (status.key === resourceKey("barbarian", "rage")) {
+      // Entrar en furia: gasta un uso y deja la hoja "en furia" (daño extra y ventaja en FUE).
+      void updateCharacter(character.id, {
+        resourcesUsed: changeResourceUse(character.resourcesUsed ?? {}, status, amount),
+        combat: { ...character.combat, raging: true },
+      });
+    } else {
+      void save(status, amount);
+    }
     setLastUse({ key: status.key, amount, text });
   }
 

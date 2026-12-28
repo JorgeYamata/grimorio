@@ -48,5 +48,6 @@ export function longRest(combat: Combat): Combat {
     hpTemp: 0,
     deathSaves: { successes: 0, failures: 0 },
     exhaustion: Math.max(0, combat.exhaustion - 1),
+    raging: false, // la furia no dura un descanso largo
   };
 }

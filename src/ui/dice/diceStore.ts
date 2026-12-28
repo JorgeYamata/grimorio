@@ -76,6 +76,7 @@ export interface RollRequest {
   table?: { id: string; name: string } | null; // para tirar directo en una mesa (el DM)
   secret?: boolean;
   online?: boolean; // si hay sesión e internet
+  critOn?: number; // ataque con crítico ampliado (Crítico mejorado del Campeón)
 }
 
 function addHistory(roll: ShownRoll) {
@@ -99,7 +100,7 @@ export async function roll(request: RollRequest): Promise<ShownRoll | null> {
         characterName: request.character?.name ?? request.characterName ?? "",
         secret: request.secret ?? false,
       });
-      const shown = tableRollToShown(saved, myUserId, table.name);
+      const shown = { ...tableRollToShown(saved, myUserId, table.name), critOn: request.critOn };
       addHistory(shown);
       setState({ current: shown, busy: false });
       return shown;
@@ -117,6 +118,7 @@ export async function roll(request: RollRequest): Promise<ShownRoll | null> {
       tableName: null,
       at: new Date().toISOString(),
       mine: true,
+      critOn: request.critOn,
     };
     addHistory(shown);
     setState({ current: shown, busy: false });

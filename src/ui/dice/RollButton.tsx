@@ -15,6 +15,7 @@ interface RollButtonProps {
   test?: RollTest; // qué se tira: con esto la hoja decide sola si va con ventaja o desventaja
   className?: string;
   caption?: string; // texto antes del bonificador: "🎲 Ataque +5"
+  critOn?: number; // crítico ampliado (Campeón): 19 o 18
   children?: ReactNode; // contenido propio del botón (por defecto: 🎲 +X)
 }
 
@@ -26,6 +27,7 @@ export default function RollButton({
   test,
   className = "",
   caption,
+  critOn,
   children,
 }: RollButtonProps) {
   const cloud = useCloudState();
@@ -43,7 +45,14 @@ export default function RollButton({
       title={`Tirar ${label}: ${d20Formula(total)}${why ? ` · ${why}` : ""}`}
       aria-label={`Tirar ${label} (${formatModifier(total)})${why ? `, ${why}` : ""}`}
       onClick={() =>
-        void roll({ formula: d20Formula(total), label: labelWithAdvice(label, advice), character, online, mode })
+        void roll({
+          formula: d20Formula(total),
+          label: labelWithAdvice(label, advice),
+          character,
+          online,
+          mode,
+          critOn,
+        })
       }
     >
       {children ?? (

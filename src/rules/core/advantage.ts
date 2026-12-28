@@ -8,7 +8,7 @@ import type { ActiveEffect } from "./sheetEffects";
 export type RollTest =
   | { kind: "check"; ability: Ability; skill?: SkillId }
   | { kind: "save"; ability: Ability }
-  | { kind: "attack"; ability?: Ability }
+  | { kind: "attack"; ability?: Ability; reckless?: boolean }
   | { kind: "initiative" };
 
 export interface RollAdvice {
@@ -29,6 +29,12 @@ function classAdvice(character: AdviceSource, test: RollTest, add: (why: string,
   if (barbarian.level >= 2 && test.kind === "save" && test.ability === "dex" && !incapacitated)
     add("Sentido del peligro", "advantage");
   if (barbarian.level >= 7 && test.kind === "initiative") add("Instinto salvaje", "advantage");
+  // Furia: ventaja en pruebas y salvaciones de Fuerza mientras dura.
+  if (character.combat.raging && (test.kind === "check" || test.kind === "save") && test.ability === "str")
+    add("Furia", "advantage");
+  // Ataque temerario: ventaja en los ataques con Fuerza de este turno (lo activa el jugador).
+  if (barbarian.level >= 2 && test.kind === "attack" && test.reckless && test.ability === "str")
+    add("Ataque temerario", "advantage");
 }
 
 function conditionAdvice(

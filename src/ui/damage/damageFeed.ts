@@ -3,6 +3,7 @@ import { supabase } from "../../cloud/supabaseClient";
 import { getCharacter, updateCharacter } from "../../db/characterRepository";
 import { damagePhrase, saveRequestSchema, saveSummary } from "../../models/saves";
 import { applyDamage, applyHealing } from "../../rules/core/hitPoints";
+import { damageAfterResistance } from "../../rules/core/martial";
 import { conditionLabels } from "../labels";
 import { afterCondition, afterDamage } from "./concentration";
 import { pushNotice } from "./notices";
@@ -60,12 +61,15 @@ async function applyOne(damage: PendingDamage) {
   }
 
   const healing = damage.kind === "healing";
-  const combat = healing ? applyHealing(character.combat, damage.amount) : applyDamage(character.combat, damage.amount);
+  // Resistencias que la hoja conoce (p. ej. la Furia del bárbaro); el aviso dice cuánto se recibió.
+  const resisted = healing ? null : damageAfterResistance(character, damage.amount, damage.damage_type);
+  const amount = resisted?.amount ?? damage.amount;
+  const combat = healing ? applyHealing(character.combat, amount) : applyDamage(character.combat, amount);
   await updateCharacter(character.id, { combat });
   pushNotice({
     id: damage.id,
     kind: healing ? "healing" : "damage",
-    text: `${damageText(damage)}.`,
+    text: `${damageText(damage)}${resisted?.reason ? `; recibes ${amount} por ${resisted.reason}` : ""}.`,
     characterId: character.id,
     before: {
       hpCurrent: character.combat.hpCurrent,
@@ -75,7 +79,7 @@ async function applyOne(damage: PendingDamage) {
     hpAfter: combat.hpCurrent,
     hpMax: combat.hpMax,
   });
-  if (!healing) await afterDamage(character, damage.amount, combat.hpCurrent);
+  if (!healing) await afterDamage(character, amount, combat.hpCurrent);
 }
 
 function enqueue(damage: PendingDamage) {

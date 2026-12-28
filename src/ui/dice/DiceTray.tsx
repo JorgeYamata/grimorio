@@ -170,7 +170,7 @@ function RollDisplay({ roll: shown, compact = false }: { roll: ShownRoll; compac
     };
   }, [shown]);
 
-  const crit = rolling ? null : criticalKind(shown.result);
+  const crit = rolling ? null : criticalKind(shown.result, shown.critOn);
 
   return (
     <div className={`roll-display ${compact ? "compact" : ""} ${crit ?? ""}`}>
