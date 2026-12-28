@@ -65,17 +65,22 @@ export function weaponAttack(
   try {
     parseFormula(weapon.damage);
     if (weapon.versatile) parseFormula(weapon.versatile);
+    if (weapon.extraDice) parseFormula(weapon.extraDice);
   } catch {
     valid = false;
   }
   return {
     ability,
     attackBonus,
-    damage: withBonus(weapon.damage, damageMod),
-    versatileDamage: weapon.versatile ? withBonus(weapon.versatile, damageMod) : null,
+    damage: withBonus(withExtraDice(weapon.damage, weapon.extraDice), damageMod),
+    versatileDamage: weapon.versatile ? withBonus(withExtraDice(weapon.versatile, weapon.extraDice), damageMod) : null,
     valid,
   };
 }
+
+// Dados extra de un arma mágica (p. ej. 2d6 de fuego) en la misma tirada de daño.
+const withExtraDice = (dice: string, extra: string | null | undefined) =>
+  extra ? `${dice.replace(/\s+/g, "")}+${extra.replace(/\s+/g, "")}` : dice;
 
 // Golpe desarmado: ataque con Fuerza + competencia; daño 1 + Fuerza (mínimo 1 en total).
 export function unarmedStrike(modifiers: Record<Ability, number>, proficiencyBonus: number) {

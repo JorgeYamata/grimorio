@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { defaultCombat, type Character } from "../../models/character";
 import { rollAdvice } from "./advantage";
 import { criticalKind } from "../dice";
-import { criticalThreshold, damageAfterResistance, martialAttack, rageDamage } from "./martial";
+import { criticalThreshold, damageAfterResistance, fastMovement, martialAttack, rageDamage } from "./martial";
 
 type Source = Pick<Character, "classes" | "edition" | "combat" | "inventory">;
 const make = (classes: [string, string, number][], edition: "2014" | "2024" = "2024", raging = false): Source => ({
@@ -21,6 +21,16 @@ const make = (classes: [string, string, number][], edition: "2014" | "2024" = "2
 });
 
 describe("combate marcial", () => {
+  it("Movimiento rápido: +10 pies desde nivel 5, no con armadura pesada", () => {
+    expect(fastMovement(make([["barbarian", "", 4]]))).toBe(0);
+    expect(fastMovement(make([["barbarian", "", 5]]))).toBe(10);
+    const heavy = {
+      ...make([["barbarian", "", 5]]),
+      inventory: [{ equipped: true, armor: { type: "heavy" } }] as never,
+    };
+    expect(fastMovement(heavy)).toBe(0);
+  });
+
   it("daño de furia por nivel", () => {
     expect([1, 8, 9, 15, 16, 20].map(rageDamage)).toEqual([2, 2, 3, 3, 4, 4]);
   });

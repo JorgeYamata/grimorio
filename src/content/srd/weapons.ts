@@ -1,7 +1,7 @@
-import type { DamageType, Edition } from "../../models/character";
+import type { DamageType, Edition, WeaponMastery } from "../../models/character";
 
 // Armas del SRD 5.1 (2014) y SRD 5.2.1 (2024). Peso en libras y precio en piezas de oro.
-// Las propiedades de "maestría" de 2024 no se incluyen todavía.
+// Las propiedades de maestría (2024) vienen del SRD 5.2.1.
 
 export interface WeaponDefinition {
   id: string;
@@ -17,9 +17,10 @@ export interface WeaponDefinition {
   properties: string; // texto para mostrar
   weight: number;
   cost: number;
+  mastery: WeaponMastery | null; // solo en 2024
 }
 
-type Base = Omit<WeaponDefinition, "versatile" | "finesse" | "thrown" | "range"> &
+type Base = Omit<WeaponDefinition, "versatile" | "finesse" | "thrown" | "range" | "mastery"> &
   Partial<Pick<WeaponDefinition, "versatile" | "finesse" | "thrown" | "range">>;
 
 const w = (base: Base): WeaponDefinition => ({
@@ -27,6 +28,7 @@ const w = (base: Base): WeaponDefinition => ({
   finesse: false,
   thrown: false,
   range: "",
+  mastery: null,
   ...base,
 });
 
@@ -77,13 +79,58 @@ const CHANGES_2024: Record<string, Partial<WeaponDefinition>> = {
   "war-pick": { versatile: "1d10", properties: "Versátil (1d10)" },
 };
 
+// Maestría de cada arma en el SRD 5.2.1.
+const MASTERY_2024: Record<string, WeaponMastery> = {
+  club: "slow",
+  dagger: "nick",
+  greatclub: "push",
+  handaxe: "vex",
+  javelin: "slow",
+  "light-hammer": "nick",
+  mace: "sap",
+  quarterstaff: "topple",
+  sickle: "nick",
+  spear: "sap",
+  "light-crossbow": "slow",
+  dart: "vex",
+  shortbow: "vex",
+  sling: "slow",
+  battleaxe: "topple",
+  flail: "sap",
+  glaive: "graze",
+  greataxe: "cleave",
+  greatsword: "graze",
+  halberd: "cleave",
+  longsword: "sap",
+  maul: "topple",
+  morningstar: "sap",
+  pike: "push",
+  rapier: "vex",
+  scimitar: "nick",
+  shortsword: "vex",
+  trident: "topple",
+  "war-pick": "sap",
+  warhammer: "push",
+  whip: "slow",
+  "hand-crossbow": "vex",
+  "heavy-crossbow": "push",
+  longbow: "slow",
+};
+
 export function weaponsFor(edition: Edition): WeaponDefinition[] {
   return BASE.map((weapon) => {
     const changes = edition === "2024" ? CHANGES_2024[weapon.id] : undefined;
-    return { ...weapon, ...changes, id: `${edition === "2014" ? "srd51" : "srd521"}:${weapon.id}` };
+    const mastery = edition === "2024" ? (MASTERY_2024[weapon.id] ?? null) : null;
+    return { ...weapon, ...changes, mastery, id: `${edition === "2014" ? "srd51" : "srd521"}:${weapon.id}` };
   });
 }
 
 export function findWeapon(edition: Edition, id: string | null | undefined): WeaponDefinition | undefined {
   return id ? weaponsFor(edition).find((weapon) => weapon.id === id) : undefined;
+}
+
+// Busca un arma del catálogo por su nombre (para armas guardadas antes de tener maestría).
+export function findWeaponByName(edition: Edition, name: string): WeaponDefinition | undefined {
+  const clean = name.trim().toLowerCase();
+  return weaponsFor(edition).find((weapon) => weapon.name.toLowerCase() === clean);
 }

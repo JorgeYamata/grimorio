@@ -16,9 +16,21 @@ const longsword: Weapon = {
   attackBonus: 0,
   damageBonus: 0,
   proficient: true,
+  mastery: "sap",
+  masteryChosen: false,
+  extraDice: null,
+  extraDamageType: null,
 };
 
 describe("ataques con armas", () => {
+  it("un arma mágica con 2d6 de fuego los suma a la tirada de daño", () => {
+    const flame = { ...longsword, extraDice: "2d6", extraDamageType: "fire" as const };
+    const attack = weaponAttack(flame, mods(3, 1), 2);
+    expect(attack.damage).toBe("1d8+2d6+3");
+    expect(attack.versatileDamage).toBe("1d10+2d6+3");
+    expect(criticalFormula(attack.damage)).toBe("2d8+4d6+3");
+  });
+
   it("espada larga con FUE +3 y competencia +2: ataque +5, daño 1d8+3 o 1d10+3 a dos manos", () => {
     expect(weaponAttack(longsword, mods(3, 1), 2)).toEqual({
       ability: "str",
@@ -79,7 +91,7 @@ describe("ataques con armas", () => {
   });
 
   it("lista primero las armas equipadas y omite las que no tienen datos o cantidad 0", () => {
-    const base = { description: "", weight: 0, value: 0, properties: "", attuned: false, charges: null, armor: null, acBonus: 0 };
+    const base = { description: "", weight: 0, value: 0, properties: "", attuned: false, requiresAttunement: false, effects: [], charges: null, armor: null, acBonus: 0 };
     const list = attackableWeapons([
       { ...base, id: "a", name: "Daga", category: "weapon", quantity: 1, equipped: false, weapon: longsword },
       { ...base, id: "b", name: "Espada", category: "weapon", quantity: 1, equipped: true, weapon: longsword },

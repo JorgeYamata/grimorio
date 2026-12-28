@@ -16,6 +16,8 @@ export function createInventoryItem(name: string, category: ItemCategory): Inven
     properties: "",
     equipped: false,
     attuned: false,
+    requiresAttunement: false,
+    effects: [],
     charges: null,
     armor: category === "armor" ? { type: "light", baseAc: 11, stealthDisadvantage: false } : null,
     acBonus: category === "shield" ? 2 : 0,
@@ -37,6 +39,10 @@ export function defaultWeapon(): Weapon {
     attackBonus: 0,
     damageBonus: 0,
     proficient: true,
+    mastery: null,
+    masteryChosen: false,
+    extraDice: null,
+    extraDamageType: null,
   };
 }
 
@@ -59,6 +65,10 @@ export function createWeaponItem(definition: WeaponDefinition, proficient: boole
       attackBonus: 0,
       damageBonus: 0,
       proficient,
+      mastery: definition.mastery,
+      masteryChosen: false,
+      extraDice: null,
+      extraDamageType: null,
     },
   };
 }

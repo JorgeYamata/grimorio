@@ -63,6 +63,10 @@ export const damageTypeSchema = z.enum([
 export type DamageType = z.infer<typeof damageTypeSchema>;
 
 // Datos de un arma para calcular su ataque y su daño.
+// Propiedades de maestría con armas (2024): Hender, Rozar, Mella, Empujar, Debilitar, Ralentizar, Derribar, Hostigar.
+export const weaponMasterySchema = z.enum(["cleave", "graze", "nick", "push", "sap", "slow", "topple", "vex"]);
+export type WeaponMastery = z.infer<typeof weaponMasterySchema>;
+
 export const weaponSchema = z.object({
   kind: z.enum(["melee", "ranged"]), // cuerpo a cuerpo o a distancia
   martial: z.boolean(), // marcial (true) o sencilla (false)
@@ -75,6 +79,10 @@ export const weaponSchema = z.object({
   attackBonus: z.number().int().default(0), // arma mágica +1, +2…
   damageBonus: z.number().int().default(0),
   proficient: z.boolean().default(true), // ¿el personaje es competente con esta arma?
+  mastery: weaponMasterySchema.nullable().default(null), // propiedad de maestría del arma (2024)
+  masteryChosen: z.boolean().default(false), // el personaje eligió esta arma para su Maestría con armas
+  extraDice: z.string().trim().nullable().default(null), // dados extra al impactar (arma mágica), p. ej. "2d6"
+  extraDamageType: damageTypeSchema.nullable().default(null), // tipo de esos dados extra, p. ej. fuego
 });
 export type Weapon = z.infer<typeof weaponSchema>;
 
@@ -183,6 +191,30 @@ const combatSchema = z
     path: ["hpCurrent"],
   });
 
+// Lo que hace un objeto mágico mientras está activo (equipado, o sintonizado si lo necesita).
+export const itemEffectSchema = z.discriminatedUnion("kind", [
+  // Fija una característica (Cinturón de fuerza de gigante: FUE 21). Solo sube, nunca baja.
+  z.object({ kind: z.literal("setScore"), ability: abilitySchema, score: z.number().int().min(1).max(30) }),
+  // Bono a un valor de la hoja (Anillo de protección: +1 CA y +1 salvaciones).
+  z.object({
+    kind: z.literal("bonus"),
+    target: z.enum(["ac", "attack", "damage", "save", "initiative", "speed", "spellAttack", "spellDc"]),
+    value: z.number().int().min(-10).max(30),
+    condition: z.enum(["always", "unarmored"]).default("always"), // unarmored: sin armadura ni escudo
+  }),
+  // Ventaja o desventaja en un tipo de tirada (se aplica sola al tirar).
+  z.object({
+    kind: z.literal("advantage"),
+    mode: z.enum(["advantage", "disadvantage"]),
+    on: z.enum(["check", "save", "attack", "initiative"]),
+    ability: abilitySchema.nullable().default(null),
+    skill: skillIdSchema.nullable().default(null),
+  }),
+  // Resistencia a un tipo de daño (Anillo de resistencia).
+  z.object({ kind: z.literal("resistance"), damageType: damageTypeSchema }),
+]);
+export type ItemEffect = z.infer<typeof itemEffectSchema>;
+
 export const inventoryItemSchema = z.object({
   id: z.string().min(1),
   name: z.string().trim().min(1, "El objeto necesita un nombre").max(80),
@@ -194,6 +226,8 @@ export const inventoryItemSchema = z.object({
   properties: z.string().default(""),
   equipped: z.boolean(),
   attuned: z.boolean(),
+  requiresAttunement: z.boolean().default(false), // si necesita sintonización para funcionar
+  effects: z.array(itemEffectSchema).default([]), // efectos calculables del objeto mágico
   // Usos o cargas (pociones, varitas). null = el objeto no tiene usos.
   charges: z
     .object({

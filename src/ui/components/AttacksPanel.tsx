@@ -2,11 +2,19 @@ import { useState } from "react";
 import { Link } from "react-router";
 import { useCloudState } from "../../cloud/cloudSync";
 import { updateCharacter } from "../../db/characterRepository";
-import type { Character, CriticalRule } from "../../models/character";
+import type { Character, CriticalRule, InventoryItem, Weapon } from "../../models/character";
+import { updateItem } from "../../models/inventory";
 import type { CharacterStats } from "../../rules/characterStats";
 import { attackableWeapons, criticalFormula, unarmedStrike, weaponAttack } from "../../rules/core/attacks";
 import { classResources, resourceKey } from "../../rules/core/classFeatures";
 import { canRecklessAttack, isRaging, martialAttack, rageDamage, type AttackExtra } from "../../rules/core/martial";
+import {
+  chosenMasteries,
+  masteryCount,
+  masteryDetail,
+  masteryNames,
+  weaponMasteryOf,
+} from "../../rules/core/weaponMastery";
 import { roll } from "../dice/diceStore";
 import RollButton from "../dice/RollButton";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
@@ -35,6 +43,15 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
     damage: Math.max(1, unarmedBase.damage + stats.damageBonus + unarmedMartial.damageBonus),
   };
   const critOn = unarmedMartial.critOn;
+  const masteryMax = masteryCount(character);
+  const mastered = chosenMasteries(character.inventory);
+  const setMastery = (item: InventoryItem & { weapon: Weapon }, chosen: boolean) => {
+    const mastery = weaponMasteryOf(character.edition, item);
+    const inventory = updateItem(character.inventory, item.id, {
+      weapon: { ...item.weapon, mastery, masteryChosen: chosen },
+    });
+    void updateCharacter(character.id, { inventory });
+  };
 
   const critical = character.houseRules.critical;
   const rollThis = (formula: string, label: string) => void roll({ formula, label, character, online });
@@ -62,6 +79,13 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         critOn={critOn}
       />
 
+      {masteryMax > 0 && (
+        <p className="hint">
+          Maestría con armas: {mastered.length} de {masteryMax} armas elegidas. Márcalas abajo; al terminar un descanso
+          largo puedes cambiar una.
+        </p>
+      )}
+
       <ul className="attack-list">
         {weapons.map((item) => {
           const base = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus);
@@ -78,6 +102,21 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
           const damageLabel = `${item.name} (${damageTypeLabels[item.weapon.damageType]})`;
           const criticalDamage = criticalFormula(damage, critical);
           const abilityMod = stats.modifiers[attack.ability];
+          const mastery = masteryMax > 0 ? weaponMasteryOf(character.edition, item) : null;
+          const masteryOn = Boolean(mastery && item.weapon.masteryChosen);
+          const masteryFull =
+            !masteryOn && !mastered.includes(item.name.trim().toLowerCase()) && mastered.length >= masteryMax;
+          const masteryInfo =
+            mastery &&
+            masteryDetail(mastery, {
+              abilityMod,
+              proficiencyBonus: stats.proficiencyBonus,
+              dice: [useTwoHands ? item.weapon.versatile : item.weapon.damage, item.weapon.extraDice]
+                .filter(Boolean)
+                .join("+"),
+              damageType: item.weapon.damageType,
+              abilityShort: abilityLabels[attack.ability].short,
+            });
           return (
             <li key={item.id} className="attack-item">
               <div className="attack-name">
@@ -96,7 +135,24 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   {item.weapon.damageBonus !== 0 && ` + arma (${formatModifier(item.weapon.damageBonus)})`}
                   {stats.damageBonus !== 0 && ` + rasgos (${formatModifier(stats.damageBonus)})`}
                   {martial.damageBonus !== 0 && ` + furia (${formatModifier(martial.damageBonus)})`}
+                  {item.weapon.extraDice &&
+                    ` + ${item.weapon.extraDice}${item.weapon.extraDamageType ? ` de ${damageTypeLabels[item.weapon.extraDamageType]}` : ""} (arma)`}
                 </p>
+                {mastery && masteryInfo && (
+                  <div className={masteryOn ? "mastery mastery-on" : "mastery"}>
+                    <label className="checkbox">
+                      <input
+                        type="checkbox"
+                        checked={masteryOn}
+                        disabled={masteryFull}
+                        onChange={(e) => setMastery(item, e.target.checked)}
+                      />
+                      Maestría: {masteryNames[mastery]}
+                      {masteryFull && " (ya elegiste todas)"}
+                    </label>
+                    {masteryOn && <p className="hint">{masteryInfo.text}.</p>}
+                  </div>
+                )}
               </div>
 
               {attack.valid ? (
@@ -124,6 +180,21 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                     💥 Crítico {criticalDamage}
                   </button>
                   <ExtraButtons extras={martial.extras} roll={rollThis} />
+                  {masteryOn && masteryInfo?.roll && (
+                    <button
+                      type="button"
+                      className="roll-button"
+                      title="Daño del segundo objetivo de Hender"
+                      onClick={() =>
+                        rollThis(masteryInfo.roll!.formula, `${masteryInfo.roll!.label} con ${damageLabel}`)
+                      }
+                    >
+                      ⚔ Hender {masteryInfo.roll.formula}
+                    </button>
+                  )}
+                  {masteryOn && masteryInfo?.flat !== null && masteryInfo?.flat !== undefined && (
+                    <span className="muted">Si fallas: {masteryInfo.flat} de daño (Rozar)</span>
+                  )}
                   {attack.versatileDamage && (
                     <label className="checkbox">
                       <input

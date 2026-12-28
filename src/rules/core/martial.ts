@@ -1,5 +1,6 @@
 import { findSubclass } from "../../content/subclassOptions";
 import type { Character } from "../../models/character";
+import { itemModifiers } from "./itemEffects";
 
 // Reglas de combate de las clases marciales del SRD que la hoja calcula sola:
 // Furia (bárbaro), Frenesí (Berserker 2024), Golpe brutal (bárbaro 2024) y Crítico mejorado (Campeón).
@@ -78,13 +79,24 @@ export function martialAttack(character: MartialSource, attack: { strength: bool
 export const canRecklessAttack = (character: Pick<Character, "classes">) => levelOf(character, "barbarian") >= 2;
 
 // Resistencias automáticas al recibir daño: la Furia da resistencia a contundente, cortante y perforante.
+// También las resistencias de los objetos mágicos activos (Anillo de resistencia).
 export function damageAfterResistance(
-  character: MartialSource,
+  character: MartialSource & { inventory?: Character["inventory"] },
   amount: number,
   damageType: string | null,
 ): { amount: number; reason: string | null } {
-  if (isRaging(character) && damageType && ["bludgeoning", "piercing", "slashing"].includes(damageType)) {
+  if (!damageType) return { amount, reason: null };
+  if (isRaging(character) && ["bludgeoning", "piercing", "slashing"].includes(damageType)) {
     return { amount: Math.floor(amount / 2), reason: "resistencia por Furia" };
   }
+  const item = itemModifiers(character.inventory).resistances.find((entry) => entry.damageType === damageType);
+  if (item) return { amount: Math.floor(amount / 2), reason: `resistencia por ${item.source}` };
   return { amount, reason: null };
+}
+
+// Movimiento rápido (bárbaro nivel 5): +10 pies de velocidad si no lleva armadura pesada.
+export function fastMovement(character: Pick<Character, "classes" | "inventory">): number {
+  if (levelOf(character, "barbarian") < 5) return 0;
+  const heavy = character.inventory.some((item) => item.equipped && item.armor?.type === "heavy");
+  return heavy ? 0 : 10;
 }

@@ -3,7 +3,8 @@ import { getCustomSubclasses } from "../content/customContent";
 import { totalLevel, type Ability, type Character, type ProficiencyLevel, type SkillId } from "../models/character";
 import { abilityModifier } from "./core/abilities";
 import { proficiencyContribution } from "./core/checks";
-import { effectiveScores, effectTotals, unarmoredDefenseBonus } from "./core/effects";
+import { effectTotals, unarmoredDefenseBonus } from "./core/effects";
+import { finalScores, itemModifiers } from "./core/itemEffects";
 import { computeArmorClass, encumbrance, totalWeight, type ArmorClassResult, type LoadResult } from "./core/equipment";
 import { xpProgress, type XpProgress } from "./core/experience";
 import { hitDiceTotals, remainingHitDice, type HitDiceCount } from "./core/hitDice";
@@ -11,6 +12,7 @@ import { proficiencyBonus } from "./core/proficiency";
 import { ABILITIES, SKILLS } from "./core/skills";
 import { activeEffects, summarizeEffects, type EffectSummary } from "./core/sheetEffects";
 import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./core/spellcasting";
+import { fastMovement } from "./core/martial";
 
 export interface SaveStat {
   ability: Ability;
@@ -74,7 +76,7 @@ export function skillLevel(character: Pick<Character, "proficiencies">, skill: S
 export function computeStats(character: Character): CharacterStats {
   const level = totalLevel(character);
   const bonus = proficiencyBonus(level);
-  const scores = effectiveScores(character.abilityScores, character.abilityBonuses);
+  const scores = finalScores(character); // con los objetos que fijan características
 
   const modifiers = Object.fromEntries(
     ABILITIES.map((ability) => [ability, abilityModifier(scores[ability])]),
@@ -83,6 +85,8 @@ export function computeStats(character: Character): CharacterStats {
   // Armadura primero: algunos efectos solo cuentan con armadura puesta.
   const baseArmorClass = computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc);
   const sheet = summarizeEffects(activeEffects(character, getCustomSubclasses()), bonus, baseArmorClass.armored);
+  // Objetos mágicos activos (equipados, o sintonizados si lo necesitan).
+  const items = itemModifiers(character.inventory, !baseArmorClass.armored && !baseArmorClass.shield);
 
   const saves = ABILITIES.map((ability) => {
     const own = character.proficiencies.saves.includes(ability);
@@ -90,7 +94,7 @@ export function computeStats(character: Character): CharacterStats {
     return {
       ability,
       proficient,
-      bonus: modifiers[ability] + (proficient ? bonus : 0) + sheet.bonus.save,
+      bonus: modifiers[ability] + (proficient ? bonus : 0) + sheet.bonus.save + items.bonus.save,
       fromFeature: !own && proficient,
     };
   });
@@ -130,8 +134,8 @@ export function computeStats(character: Character): CharacterStats {
             classIndex: index,
             className: characterClass.name,
             ability: characterClass.spellAbility,
-            saveDc: spellSaveDc(modifiers[characterClass.spellAbility], bonus),
-            attackBonus: spellAttackBonus(modifiers[characterClass.spellAbility], bonus),
+            saveDc: spellSaveDc(modifiers[characterClass.spellAbility], bonus) + items.bonus.spellDc,
+            attackBonus: spellAttackBonus(modifiers[characterClass.spellAbility], bonus) + items.bonus.spellAttack,
           },
         ]
       : [],
@@ -147,10 +151,13 @@ export function computeStats(character: Character): CharacterStats {
     modifiers,
     saves,
     skills,
-    initiative: modifiers.dex + effects.initiative + sheet.bonus.initiative,
+    initiative: modifiers.dex + effects.initiative + sheet.bonus.initiative + items.bonus.initiative,
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
-    speed: character.combat.speed + effects.speed + sheet.bonus.speed,
-    armorClass: { ...baseArmorClass, value: baseArmorClass.value + effects.ac + unarmored + sheet.bonus.ac },
+    speed: character.combat.speed + effects.speed + sheet.bonus.speed + items.bonus.speed + fastMovement(character),
+    armorClass: {
+      ...baseArmorClass,
+      value: baseArmorClass.value + effects.ac + unarmored + sheet.bonus.ac + items.bonus.ac,
+    },
     totalWeight: weight,
     load: encumbrance(character.houseRules.encumbrance, scores.str, weight),
     spellcasting: {
@@ -166,8 +173,8 @@ export function computeStats(character: Character): CharacterStats {
         experience.levelFromXp > level &&
         level < 20,
     },
-    attackBonus: sheet.bonus.attack,
-    damageBonus: sheet.bonus.damage,
+    attackBonus: sheet.bonus.attack + items.bonus.attack,
+    damageBonus: sheet.bonus.damage + items.bonus.damage,
     extraDamage: sheet.extraDamage,
     extraProficiencies: sheet.proficiencies,
     alwaysPrepared: sheet.alwaysPrepared,

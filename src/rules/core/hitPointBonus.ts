@@ -1,7 +1,7 @@
 import type { Character } from "../../models/character";
 import { abilityModifier } from "./abilities";
 import { customContentLoaded, getCustomSubclasses } from "../../content/customContent";
-import { effectiveScores } from "./effects";
+import { finalScores } from "./itemEffects";
 import { activeEffects, effectHitPoints } from "./sheetEffects";
 
 // Especies con Dureza enana: +1 PG máximo por nivel (Enano de las colinas 2014, Enano 2024).
@@ -59,12 +59,14 @@ export function withHpBonus<T extends HpSource & Pick<Character, "combat" | "hpB
   return { ...character, combat: { ...character.combat, hpMax, hpCurrent }, hpBonusApplied: target };
 }
 
-type ConSource = Pick<Character, "abilityScores" | "abilityBonuses" | "classes" | "combat" | "hpConModApplied">;
+type ConSource = Pick<Character, "abilityScores" | "abilityBonuses" | "classes" | "combat" | "hpConModApplied"> & {
+  inventory?: Character["inventory"];
+};
 
 // Regla de la CON: si cambia su modificador, los PG máximos cambian esa diferencia por cada nivel
 // (p. ej. +1 de CON del trasfondo 2024 repartido después de crear el personaje).
 export function withConHitPoints<T extends ConSource>(character: T): T {
-  const modifier = abilityModifier(effectiveScores(character.abilityScores, character.abilityBonuses).con);
+  const modifier = abilityModifier(finalScores(character).con); // incluye objetos (Amuleto de salud)
   if (character.hpConModApplied === null) return { ...character, hpConModApplied: modifier };
   const delta = (modifier - character.hpConModApplied) * totalLevel(character.classes);
   if (modifier === character.hpConModApplied) return character;

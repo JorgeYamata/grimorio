@@ -2,6 +2,7 @@ import type { ResourceDefinition } from "../../content/srd/classFeatures";
 import { findSubclass } from "../../content/subclassOptions";
 import type { Ability, Character, DamageType, SkillId } from "../../models/character";
 import type { CustomSubclass, SubclassEffect } from "../../models/subclass";
+import { activeItemEffects } from "./itemEffects";
 
 // Motor de efectos de la hoja: junta lo que hacen los rasgos que el personaje ya tiene (por ahora, los de
 // las subclases con efectos: del asistente o de paquetes) para que computeStats, los ataques, los recursos
@@ -15,9 +16,22 @@ export interface ActiveEffect {
   effect: SubclassEffect;
 }
 
-type EffectSource = Pick<Character, "classes" | "edition">;
+type EffectSource = Pick<Character, "classes" | "edition"> & { inventory?: Character["inventory"] };
 
 export function activeEffects(character: EffectSource, custom: CustomSubclass[]): ActiveEffect[] {
+  return [...subclassEffects(character, custom), ...itemAdvantages(character)];
+}
+
+// La ventaja o desventaja de los objetos mágicos activos (el resto de sus efectos los suma itemModifiers).
+function itemAdvantages(character: EffectSource): ActiveEffect[] {
+  return activeItemEffects(character.inventory).flatMap(({ source, itemId, effect }) =>
+    effect.kind === "advantage"
+      ? [{ source, subclassId: `item:${itemId}`, classIndex: -1, classLevel: 0, effect }]
+      : [],
+  );
+}
+
+function subclassEffects(character: EffectSource, custom: CustomSubclass[]): ActiveEffect[] {
   return character.classes.flatMap((characterClass, classIndex) => {
     const subclass = findSubclass(characterClass.classId, character.edition, characterClass.subclass, custom);
     if (!subclass) return [];

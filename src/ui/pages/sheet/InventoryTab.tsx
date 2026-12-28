@@ -11,6 +11,8 @@ import {
   type ItemCategory,
 } from "../../../models/character";
 import { findWeapon, weaponsFor } from "../../../content/srd/weapons";
+import { createMagicItem, findMagicItem, MAGIC_ITEMS } from "../../../content/srd/magicItems";
+import { attunedCount, isItemActive, MAX_ATTUNED } from "../../../rules/core/itemEffects";
 import {
   adjustQuantity,
   createInventoryItem,
@@ -25,6 +27,7 @@ import { defaultWeaponProficiency } from "../../../rules/core/attacks";
 import { currencyInGold } from "../../../rules/core/equipment";
 import EditableField from "../../components/EditableField";
 import ItemEditor from "../../components/ItemEditor";
+import { describeItemEffect } from "../../components/itemEffectLabels";
 import { coinLabels, encumbranceRuleLabels, formatNumber, itemCategoryLabels, loadStatusLabels } from "../../labels";
 import { convertDistances, useDistanceUnits } from "../../units";
 
@@ -39,6 +42,8 @@ export default function InventoryTab() {
   const [newCategory, setNewCategory] = useState<ItemCategory>("gear");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [weaponId, setWeaponId] = useState("");
+  const [magicId, setMagicId] = useState("");
+  const attuned = attunedCount(character.inventory);
 
   const saveInventory = (inventory: InventoryItem[]) => updateCharacter(character.id, { inventory });
 
@@ -57,6 +62,14 @@ export default function InventoryTab() {
     const item = createWeaponItem(definition, defaultWeaponProficiency(definition.martial, character.classes));
     void saveInventory([...character.inventory, item]);
     setWeaponId("");
+  }
+
+  // Objeto mágico del catálogo SRD con sus efectos ya listos.
+  function handleAddMagic() {
+    const definition = findMagicItem(magicId);
+    if (!definition) return;
+    void saveInventory([...character.inventory, createMagicItem(definition)]);
+    setMagicId("");
   }
 
   function handleDelete(item: InventoryItem) {
@@ -196,6 +209,25 @@ export default function InventoryTab() {
         </div>
         <p className="hint">Las armas aparecen en la pestaña Combate con su ataque y su daño listos para tirar.</p>
 
+        <div className="add-item">
+          <select value={magicId} aria-label="Objeto mágico del catálogo" onChange={(e) => setMagicId(e.target.value)}>
+            <option value="">Agregar un objeto mágico del catálogo…</option>
+            {MAGIC_ITEMS.map((definition) => (
+              <option key={definition.id} value={definition.id}>
+                {definition.name}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="button" disabled={!magicId} onClick={handleAddMagic}>
+            Agregar objeto
+          </button>
+        </div>
+        <p className={attuned > MAX_ATTUNED ? "field-error" : "hint"}>
+          Objetos sintonizados: {attuned} de {MAX_ATTUNED}.
+          {attuned > MAX_ATTUNED && " Solo puedes estar sintonizado con 3 a la vez; quita la sintonía a alguno."} Los
+          objetos con efectos (CA, salvaciones, características…) se suman solos a la hoja mientras funcionan.
+        </p>
+
         {character.inventory.length === 0 ? (
           <p className="muted">Tu inventario está vacío.</p>
         ) : (
@@ -205,6 +237,7 @@ export default function InventoryTab() {
                 item.weight > 0 ? `${formatNumber(item.weight * item.quantity)} lb` : "",
                 item.charges ? `Usos: ${item.charges.current}/${item.charges.max}` : "",
                 item.properties,
+                item.effects.map(describeItemEffect).join(", "),
               ].filter(Boolean);
 
               return (
@@ -215,6 +248,10 @@ export default function InventoryTab() {
                       <span className="muted"> · {itemCategoryLabels[item.category]}</span>
                       {item.equipped && <span className="item-tag">Equipado</span>}
                       {item.attuned && <span className="item-tag">Sintonizado</span>}
+                      {item.requiresAttunement && !item.attuned && (
+                        <span className="item-tag item-tag-off">Sin sintonizar: no funciona</span>
+                      )}
+                      {isItemActive(item) && <span className="item-tag">✦ Activo</span>}
                     </div>
                     {details.length > 0 && <div className="item-meta muted">{details.join(" · ")}</div>}
                   </div>
@@ -258,6 +295,20 @@ export default function InventoryTab() {
                         onClick={() => void saveInventory(toggleEquipped(character.inventory, item.id))}
                       >
                         {item.equipped ? "Quitar" : "Equipar"}
+                      </button>
+                    )}
+
+                    {item.requiresAttunement && (
+                      <button
+                        type="button"
+                        className={`button small ${item.attuned ? "button-primary" : ""}`}
+                        disabled={!item.attuned && attuned >= MAX_ATTUNED}
+                        title={!item.attuned && attuned >= MAX_ATTUNED ? "Ya tienes 3 objetos sintonizados" : undefined}
+                        onClick={() =>
+                          void saveInventory(updateItem(character.inventory, item.id, { attuned: !item.attuned }))
+                        }
+                      >
+                        {item.attuned ? "Quitar sintonía" : "Sintonizar"}
                       </button>
                     )}
 

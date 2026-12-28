@@ -4857,3 +4857,49 @@ textarea:disabled {
   flex-basis: 100%;
   margin: 0;
 }
+
+/* Maestría con armas (2024) */
+.mastery {
+  margin-top: 0.35rem;
+}
+.mastery-on {
+  border-left: 3px solid var(--gold);
+  padding-left: 0.5rem;
+}
+.mastery .hint {
+  margin: 0.15rem 0 0;
+}
+
+/* Objetos mágicos con efectos */
+.item-tag.item-tag-off {
+  color: var(--text-muted, #9a8fa6);
+}
+.item-effects {
+  margin: 0.75rem 0;
+}
+.item-effect-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 0.5rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.item-effect {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.12));
+  border-radius: 8px;
+}
+.item-effect-fields {
+  flex: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+.item-effect-fields > strong {
+  flex-basis: 100%;
+  font-size: 0.85rem;
+}

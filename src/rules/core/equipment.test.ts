@@ -14,6 +14,8 @@ function item(overrides: Partial<InventoryItem> = {}): InventoryItem {
     properties: "",
     equipped: false,
     attuned: false,
+    requiresAttunement: false,
+    effects: [],
     charges: null,
     armor: null,
     acBonus: 0,

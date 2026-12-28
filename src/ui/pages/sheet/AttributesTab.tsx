@@ -3,6 +3,7 @@ import { updateCharacter } from "../../../db/characterRepository";
 import type { Character } from "../../../models/character";
 import { nextSkillLevel, setSkillLevel, toggleSaveProficiency } from "../../../models/proficiencies";
 import { computeStats } from "../../../rules/characterStats";
+import { scoreSource } from "../../../rules/core/itemEffects";
 import { ABILITIES } from "../../../rules/core/skills";
 import AbilityBonusesPanel from "../../components/AbilityBonusesPanel";
 import RollButton from "../../dice/RollButton";
@@ -26,6 +27,7 @@ export default function AttributesTab() {
 
       <div className="edit-grid">
         {ABILITIES.map((ability) => {
+          const fromItem = scoreSource(character, ability); // p. ej. Cinturón de fuerza de gigante
           const bonusTotal = stats.abilityScores[ability] - character.abilityScores[ability];
           return (
             <div key={ability} className="score-field">
@@ -43,7 +45,7 @@ export default function AttributesTab() {
               />
               <small className="muted">
                 Final {stats.abilityScores[ability]} ({formatModifier(stats.modifiers[ability])})
-                {bonusTotal !== 0 && ` · aumentos ${formatModifier(bonusTotal)}`}
+                {fromItem ? ` · por ${fromItem}` : bonusTotal !== 0 && ` · aumentos ${formatModifier(bonusTotal)}`}
               </small>
             </div>
           );
