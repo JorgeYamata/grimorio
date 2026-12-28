@@ -50,7 +50,7 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
     return () => window.clearTimeout(timer);
   }, [lastUse]);
 
-  const resources = classResources(character, stats.modifiers);
+  const resources = classResources(character, stats.modifiers, stats.proficiencyBonus);
   if (resources.length === 0) return null;
   const multiclass = new Set(resources.map((status) => status.className)).size > 1;
 

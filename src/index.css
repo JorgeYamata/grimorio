@@ -4774,3 +4774,45 @@ textarea:disabled {
   padding: 0.1rem 0;
   border-bottom: 0;
 }
+
+/* Fase 4: efectos de rasgos en la hoja */
+.plain-list {
+  margin: 0 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+.plain-list li {
+  padding: 0.35rem 0;
+  border-bottom: 1px dashed var(--border);
+}
+.feature-effects {
+  margin: 0.2rem 0 0.4rem;
+  padding: 0;
+  list-style: none;
+  color: var(--gold-soft);
+  font-size: 0.92rem;
+}
+.feat-item:has(.feature-effects) {
+  flex-wrap: wrap;
+}
+.feat-item .feature-effects {
+  flex-basis: 100%;
+}
+.feature-effects li {
+  padding: 0.15rem 0;
+}
+.feature-effects .roll-button {
+  margin-left: 0.4rem;
+}
+.effect-applied {
+  color: var(--gold);
+}
+.extra-damage {
+  margin-top: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--border);
+}
+.extra-damage h3 {
+  margin: 0 0 0.2rem;
+  font-size: 1rem;
+}

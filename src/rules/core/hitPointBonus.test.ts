@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { hpBonus, hpBonusParts, withConHitPoints, withHpBonus } from "./hitPointBonus";
+import { setCustomSubclasses } from "../../content/customContent";
+
+setCustomSubclasses([]); // como si la app ya hubiera cargado las subclases del jugador
 
 const feat = (target: "hp" | "hpPerLevel" | "ac", value: number, addProficiency = false) => ({
   id: target,

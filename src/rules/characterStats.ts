@@ -1,4 +1,5 @@
 import { findClass } from "../content/characterOptions";
+import { getCustomSubclasses } from "../content/customContent";
 import { totalLevel, type Ability, type Character, type ProficiencyLevel, type SkillId } from "../models/character";
 import { abilityModifier } from "./core/abilities";
 import { proficiencyContribution } from "./core/checks";
@@ -8,18 +9,21 @@ import { xpProgress, type XpProgress } from "./core/experience";
 import { hitDiceTotals, remainingHitDice, type HitDiceCount } from "./core/hitDice";
 import { proficiencyBonus } from "./core/proficiency";
 import { ABILITIES, SKILLS } from "./core/skills";
+import { activeEffects, summarizeEffects, type EffectSummary } from "./core/sheetEffects";
 import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./core/spellcasting";
 
 export interface SaveStat {
   ability: Ability;
   proficient: boolean;
   bonus: number;
+  fromFeature: boolean; // la competencia la da un rasgo (no la marcó el jugador)
 }
 
 export interface SkillStat {
   skill: SkillId;
   ability: Ability;
   level: ProficiencyLevel;
+  ownLevel: ProficiencyLevel; // lo que marcó el jugador (level puede ser mayor por un rasgo)
   bonus: number;
 }
 
@@ -53,6 +57,12 @@ export interface CharacterStats {
   spellcasting: SpellcastingStats;
   hitDice: { totals: HitDiceCount; remaining: HitDiceCount };
   experience: XpProgress & { canLevelUp: boolean };
+  // De los rasgos con efectos (subclases del asistente o de paquetes):
+  attackBonus: number; // se suma a las tiradas de ataque con armas
+  damageBonus: number; // se suma al daño de las armas
+  extraDamage: EffectSummary["extraDamage"];
+  extraProficiencies: EffectSummary["proficiencies"];
+  alwaysPrepared: EffectSummary["alwaysPrepared"];
 }
 
 export function skillLevel(character: Pick<Character, "proficiencies">, skill: SkillId): ProficiencyLevel {
@@ -70,21 +80,37 @@ export function computeStats(character: Character): CharacterStats {
     ABILITIES.map((ability) => [ability, abilityModifier(scores[ability])]),
   ) as Record<Ability, number>;
 
+  // Armadura primero: algunos efectos solo cuentan con armadura puesta.
+  const baseArmorClass = computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc);
+  const sheet = summarizeEffects(activeEffects(character, getCustomSubclasses()), bonus, baseArmorClass.armored);
+
   const saves = ABILITIES.map((ability) => {
-    const proficient = character.proficiencies.saves.includes(ability);
-    return { ability, proficient, bonus: modifiers[ability] + (proficient ? bonus : 0) };
+    const own = character.proficiencies.saves.includes(ability);
+    const proficient = own || sheet.saves.has(ability);
+    return {
+      ability,
+      proficient,
+      bonus: modifiers[ability] + (proficient ? bonus : 0) + sheet.bonus.save,
+      fromFeature: !own && proficient,
+    };
   });
 
   const skills = SKILLS.map(({ id, ability }) => {
-    const skill = skillLevel(character, id);
-    return { skill: id, ability, level: skill, bonus: modifiers[ability] + proficiencyContribution(skill, bonus) };
+    const ownLevel = skillLevel(character, id);
+    const skill = bestLevel(ownLevel, sheet.skills.get(id));
+    return {
+      skill: id,
+      ability,
+      level: skill,
+      ownLevel,
+      bonus: modifiers[ability] + proficiencyContribution(skill, bonus),
+    };
   });
 
   const perception = skills.find((stat) => stat.skill === "perception");
   const weight = totalWeight(character.inventory, character.currency);
 
   // CA: armadura y objetos, más efectos de dotes (p. ej. Defensa) y Defensa sin armadura de la clase.
-  const baseArmorClass = computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc);
   const effects = effectTotals(character.feats, bonus, baseArmorClass.armored);
   const classDefinitions = character.classes.map((characterClass) =>
     findClass(character.edition, characterClass.classId),
@@ -121,10 +147,10 @@ export function computeStats(character: Character): CharacterStats {
     modifiers,
     saves,
     skills,
-    initiative: modifiers.dex + effects.initiative,
+    initiative: modifiers.dex + effects.initiative + sheet.bonus.initiative,
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
-    speed: character.combat.speed + effects.speed,
-    armorClass: { ...baseArmorClass, value: baseArmorClass.value + effects.ac + unarmored },
+    speed: character.combat.speed + effects.speed + sheet.bonus.speed,
+    armorClass: { ...baseArmorClass, value: baseArmorClass.value + effects.ac + unarmored + sheet.bonus.ac },
     totalWeight: weight,
     load: encumbrance(character.houseRules.encumbrance, scores.str, weight),
     spellcasting: {
@@ -140,5 +166,17 @@ export function computeStats(character: Character): CharacterStats {
         experience.levelFromXp > level &&
         level < 20,
     },
+    attackBonus: sheet.bonus.attack,
+    damageBonus: sheet.bonus.damage,
+    extraDamage: sheet.extraDamage,
+    extraProficiencies: sheet.proficiencies,
+    alwaysPrepared: sheet.alwaysPrepared,
   };
+}
+
+const LEVEL_ORDER: ProficiencyLevel[] = ["none", "half", "proficient", "expertise"];
+// La mayor entre lo que marcó el jugador y lo que da un rasgo.
+function bestLevel(own: ProficiencyLevel, fromEffect: ProficiencyLevel | undefined): ProficiencyLevel {
+  if (!fromEffect) return own;
+  return LEVEL_ORDER.indexOf(fromEffect) > LEVEL_ORDER.indexOf(own) ? fromEffect : own;
 }

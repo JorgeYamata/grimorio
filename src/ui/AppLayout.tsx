@@ -1,4 +1,7 @@
+import { useLiveQuery } from "dexie-react-hooks";
 import { lazy, Suspense, useEffect } from "react";
+import { setCustomSubclasses } from "../content/customContent";
+import { listCustomSubclasses } from "../db/spellRepository";
 import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
 import { listMyTables } from "../cloud/tablesApi";
@@ -26,6 +29,10 @@ export default function AppLayout() {
   const dice3d = useDice3dEnabled();
   const { received, userId } = useCloudState();
   const dm = useAppMode() === "dm";
+  // Las subclases del jugador (paquetes, mesa y asistente) para que la hoja calcule sus efectos.
+  // Se cargan aquí una vez; al cambiar, esta pantalla se vuelve a dibujar y las hojas con ella.
+  const customSubclasses = useLiveQuery(listCustomSubclasses, []);
+  if (customSubclasses) setCustomSubclasses(customSubclasses);
 
   // Arranca la sincronización con la nube (si está configurada y hay sesión iniciada).
   useEffect(() => startCloudSync(), []);

@@ -1,4 +1,5 @@
 import "fake-indexeddb/auto";
+import { setCustomSubclasses } from "../content/customContent";
 import { beforeEach, describe, expect, it } from "vitest";
 import { db } from "./database";
 import { defaultCombat } from "../models/character";
@@ -23,6 +24,8 @@ const basicInput = {
 beforeEach(async () => {
   await db.characters.clear();
 });
+
+setCustomSubclasses([]); // como si la app ya hubiera cargado las subclases del jugador
 
 describe("characterRepository", () => {
   it("crea un personaje con valores por defecto y lo guarda", async () => {

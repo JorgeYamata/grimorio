@@ -1,16 +1,23 @@
-import { useLiveQuery } from "dexie-react-hooks";
-import { listCustomSubclasses } from "../../db/spellRepository";
+import { getCustomSubclasses } from "../../content/customContent";
 import type { Character } from "../../models/character";
 import { classFeatureGroups } from "../../rules/core/classFeatures";
 import { convertDistances, useDistanceUnits } from "../units";
 import RulesText from "./RulesText";
+import { useCloudState } from "../../cloud/cloudSync";
+import type { SubclassEffect } from "../../models/subclass";
+import { roll } from "../dice/diceStore";
+import { useOnlineStatus } from "../pwa/connection";
+import { describeSubclassEffect } from "../subclasses/subclassEffects";
 
 // Rasgos de clase obtenidos hasta el nivel actual, y un adelanto del siguiente nivel.
 export default function ClassFeaturesPanel({ character }: { character: Character }) {
-  const customSubclasses = useLiveQuery(listCustomSubclasses, []) ?? [];
-  const groups = classFeatureGroups(character.classes, character.edition, customSubclasses);
+  // Las subclases del jugador las mantiene AppLayout (paquetes, mesa y asistente).
+  const groups = classFeatureGroups(character.classes, character.edition, getCustomSubclasses());
   const custom = character.classes.filter((characterClass) => !characterClass.classId);
   const units = useDistanceUnits(); // los resúmenes vienen en pies; se pasan a metros si así lo eligió
+  const cloud = useCloudState();
+  const online = useOnlineStatus() && cloud.userId !== null;
+  const rollThis = (formula: string, label: string) => void roll({ formula, label, character, online });
 
   return (
     <section className="panel">
@@ -50,6 +57,10 @@ export default function ClassFeaturesPanel({ character }: { character: Character
                       </summary>
                       <RulesText text={feature.description} />
                     </details>
+                    <FeatureEffects
+                      effects={(feature as { effects?: SubclassEffect[] }).effects ?? []}
+                      roll={rollThis}
+                    />
                   </li>
                 ))}
               </ul>
@@ -75,5 +86,40 @@ export default function ClassFeaturesPanel({ character }: { character: Character
         completos (toca uno para leerlo); si la escribiste a mano, anótalos aparte.
       </p>
     </section>
+  );
+}
+
+// Lo que hace el rasgo (subclases con efectos): la hoja ya lo aplica; aquí se ve qué es y, si tiene dados, se tiran.
+function FeatureEffects({
+  effects,
+  roll: rollFormula,
+}: {
+  effects: SubclassEffect[];
+  roll: (formula: string, label: string) => void;
+}) {
+  if (effects.length === 0) return null;
+  return (
+    <ul className="feature-effects">
+      {effects.map((effect, index) => {
+        const dice = effect.kind === "other" ? effect.dice : "";
+        return (
+          <li key={index}>
+            <span className="effect-applied" title="La hoja lo aplica sola">
+              ✦
+            </span>{" "}
+            {describeSubclassEffect(effect)}
+            {dice && (
+              <button
+                type="button"
+                className="roll-button small"
+                onClick={() => rollFormula(dice, effect.kind === "other" ? effect.text : "Rasgo")}
+              >
+                🎲 {dice}
+              </button>
+            )}
+          </li>
+        );
+      })}
+    </ul>
   );
 }

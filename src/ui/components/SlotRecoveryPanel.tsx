@@ -32,7 +32,7 @@ export default function SlotRecoveryPanel({ character, stats, totals }: SlotReco
 
   const { spellcasting } = character;
   const resourcesUsed = character.resourcesUsed ?? {};
-  const resources = classResources(character, stats.modifiers);
+  const resources = classResources(character, stats.modifiers, stats.proficiencyBonus);
   const find = (key: string) => resources.find((status) => status.key === key);
 
   const arcaneRecovery = find("wizard:arcaneRecovery");

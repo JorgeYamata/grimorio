@@ -18,7 +18,8 @@ export type Recharge = "long" | "short" | "shortOne";
 export type UsesRule =
   | { kind: "table"; table: [level: number, uses: number][] } // a partir de cada nivel, tantos usos
   | { kind: "perLevel"; from: number; times?: number } // igual al nivel (× times) desde cierto nivel
-  | { kind: "ability"; ability: Ability; plus?: number; min?: number; from?: number }; // modificador (+ plus)
+  | { kind: "ability"; ability: Ability; plus?: number; min?: number; from?: number } // modificador (+ plus)
+  | { kind: "proficiency" }; // igual al bonificador por competencia (subclases del asistente)
 
 // Botón para usar un recurso: gasta un uso y, si tiene dados o salvación, los muestra o los tira.
 export interface ResourceAction {

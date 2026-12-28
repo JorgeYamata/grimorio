@@ -16,9 +16,7 @@ export default function AttributesTab() {
   const saveProficiencies = (proficiencies: Character["proficiencies"]) =>
     updateCharacter(character.id, { proficiencies });
 
-  const sortedSkills = [...stats.skills].sort((a, b) =>
-    skillLabels[a.skill].localeCompare(skillLabels[b.skill], "es"),
-  );
+  const sortedSkills = [...stats.skills].sort((a, b) => skillLabels[a.skill].localeCompare(skillLabels[b.skill], "es"));
 
   return (
     <div className="form">
@@ -63,13 +61,14 @@ export default function AttributesTab() {
                   className={`prof-toggle level-${save.proficient ? "proficient" : "none"}`}
                   aria-pressed={save.proficient}
                   title={save.proficient ? "Con competencia" : "Sin competencia"}
-                  onClick={() =>
-                    void saveProficiencies(toggleSaveProficiency(character.proficiencies, save.ability))
-                  }
+                  onClick={() => void saveProficiencies(toggleSaveProficiency(character.proficiencies, save.ability))}
                 >
                   {save.proficient ? "●" : "○"}
                 </button>
-                <span className="prof-name">{abilityLabels[save.ability].long}</span>
+                <span className="prof-name">
+                  {abilityLabels[save.ability].long}
+                  {save.fromFeature && <small className="muted"> · por un rasgo</small>}
+                </span>
                 <RollButton
                   className="prof-bonus"
                   label={`Salvación de ${abilityLabels[save.ability].long}`}
@@ -92,7 +91,7 @@ export default function AttributesTab() {
                   title={`${proficiencyLevelLabels[skill.level].name}. Toca para cambiar.`}
                   onClick={() =>
                     void saveProficiencies(
-                      setSkillLevel(character.proficiencies, skill.skill, nextSkillLevel(skill.level)),
+                      setSkillLevel(character.proficiencies, skill.skill, nextSkillLevel(skill.ownLevel)),
                     )
                   }
                 >
@@ -100,14 +99,33 @@ export default function AttributesTab() {
                 </button>
                 <span className="prof-name">
                   {skillLabels[skill.skill]} <small className="muted">({abilityLabels[skill.ability].short})</small>
+                  {skill.level !== skill.ownLevel && <small className="muted"> · por un rasgo</small>}
                 </span>
-                <RollButton className="prof-bonus" label={skillLabels[skill.skill]} bonus={skill.bonus} character={character} />
+                <RollButton
+                  className="prof-bonus"
+                  label={skillLabels[skill.skill]}
+                  bonus={skill.bonus}
+                  character={character}
+                />
               </li>
             ))}
           </ul>
           <p className="hint">○ sin competencia · ● competencia · ◆ pericia · ◐ media competencia</p>
         </section>
       </div>
+
+      {stats.extraProficiencies.length > 0 && (
+        <section className="panel">
+          <h2>Competencias de tus rasgos</h2>
+          <ul className="plain-list">
+            {stats.extraProficiencies.map((entry, index) => (
+              <li key={index}>
+                {entry.text} <small className="muted">· {entry.source}</small>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <AbilityBonusesPanel character={character} />
     </div>

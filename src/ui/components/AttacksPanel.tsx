@@ -23,7 +23,8 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
   const weapons = attackableWeapons(character.inventory);
   // Armas guardadas antes de la 12.2 (sin datos de ataque) para avisar cómo completarlas.
   const withoutData = character.inventory.filter((item) => item.category === "weapon" && item.weapon === null);
-  const unarmed = unarmedStrike(stats.modifiers, stats.proficiencyBonus);
+  const unarmedBase = unarmedStrike(stats.modifiers, stats.proficiencyBonus);
+  const unarmed = { ...unarmedBase, attackBonus: unarmedBase.attackBonus + stats.attackBonus };
 
   const critical = character.houseRules.critical;
   const rollThis = (formula: string, label: string) => void roll({ formula, label, character, online });
@@ -44,7 +45,10 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
 
       <ul className="attack-list">
         {weapons.map((item) => {
-          const attack = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus);
+          const attack = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus, {
+            attack: stats.attackBonus,
+            damage: stats.damageBonus,
+          });
           const useTwoHands = Boolean(twoHanded[item.id] && attack.versatileDamage);
           const damage = useTwoHands ? attack.versatileDamage! : attack.damage;
           const damageLabel = `${item.name} (${damageTypeLabels[item.weapon.damageType]})`;
@@ -60,11 +64,13 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   {item.weapon.proficient ? " + competencia" : " (sin competencia)"}
                   {item.weapon.range && ` · alcance ${item.weapon.range}`}
                   {item.weapon.attackBonus !== 0 && ` · arma ${formatModifier(item.weapon.attackBonus)}`}
+                  {stats.attackBonus !== 0 && ` · rasgos ${formatModifier(stats.attackBonus)}`}
                 </p>
                 <p className="hint">
-                  Daño: {useTwoHands ? item.weapon.versatile : item.weapon.damage} + {abilityLabels[attack.ability].short} (
-                  {formatModifier(abilityMod)})
+                  Daño: {useTwoHands ? item.weapon.versatile : item.weapon.damage} +{" "}
+                  {abilityLabels[attack.ability].short} ({formatModifier(abilityMod)})
                   {item.weapon.damageBonus !== 0 && ` + arma (${formatModifier(item.weapon.damageBonus)})`}
+                  {stats.damageBonus !== 0 && ` + rasgos (${formatModifier(stats.damageBonus)})`}
                 </p>
               </div>
 
@@ -77,7 +83,11 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   >
                     🎲 Ataque {formatModifier(attack.attackBonus)}
                   </button>
-                  <button type="button" className="roll-button" onClick={() => rollThis(damage, `Daño de ${damageLabel}`)}>
+                  <button
+                    type="button"
+                    className="roll-button"
+                    onClick={() => rollThis(damage, `Daño de ${damageLabel}`)}
+                  >
                     🎲 Daño {damage}
                   </button>
                   <button
@@ -125,6 +135,31 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         </li>
       </ul>
 
+      {stats.extraDamage.length > 0 && (
+        <div className="extra-damage">
+          <h3>Daño extra de tus rasgos</h3>
+          <p className="hint">Tíralo y súmalo cuando se cumpla lo que dice el rasgo.</p>
+          <div className="attack-actions">
+            {stats.extraDamage.map((extra, index) => {
+              const type = extra.damageType ? ` de ${damageTypeLabels[extra.damageType]}` : "";
+              return (
+                <button
+                  key={index}
+                  type="button"
+                  className="roll-button"
+                  title={extra.note || undefined}
+                  onClick={() => rollThis(extra.dice, `${extra.source}: daño extra${type}`)}
+                >
+                  ＋ {extra.dice}
+                  {type} · {extra.source}
+                  {extra.note && ` (${extra.note})`}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
       {withoutData.length > 0 && (
         <p className="hint">
           {withoutData.map((item) => item.name).join(", ")}: les faltan datos de ataque. Ábrelas en{" "}
@@ -138,8 +173,8 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         </p>
       )}
       <p className="hint">
-        Si el personaje está en una mesa, las tiradas se comparten. Estilos de combate como Tiro con arco o Duelo, y
-        el ataque con la mano torpe, todavía se suman a mano con el bonificador del arma.
+        Si el personaje está en una mesa, las tiradas se comparten. Estilos de combate como Tiro con arco o Duelo, y el
+        ataque con la mano torpe, todavía se suman a mano con el bonificador del arma.
       </p>
     </section>
   );

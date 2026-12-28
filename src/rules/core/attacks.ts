@@ -7,7 +7,9 @@ const MARTIAL_CLASSES = new Set(["barbarian", "fighter", "paladin", "ranger"]);
 
 export function defaultWeaponProficiency(martial: boolean, classes: Pick<CharacterClass, "classId">[]): boolean {
   if (!martial) return true;
-  return classes.some((characterClass) => characterClass.classId !== null && MARTIAL_CLASSES.has(characterClass.classId));
+  return classes.some(
+    (characterClass) => characterClass.classId !== null && MARTIAL_CLASSES.has(characterClass.classId),
+  );
 }
 
 // Fuerza para cuerpo a cuerpo, Destreza a distancia; las armas sutiles usan la mejor de las dos.
@@ -48,15 +50,17 @@ export interface WeaponAttack {
   valid: boolean; // false si los dados de daño no se entienden
 }
 
+// extra: bonos de rasgos que se suman a todas las armas (p. ej. una subclase con +1 al ataque).
 export function weaponAttack(
   weapon: Weapon,
   modifiers: Record<Ability, number>,
   proficiencyBonus: number,
+  extra: { attack: number; damage: number } = { attack: 0, damage: 0 },
 ): WeaponAttack {
   const ability = weaponAbility(weapon, modifiers);
   const abilityMod = modifiers[ability];
-  const attackBonus = abilityMod + (weapon.proficient ? proficiencyBonus : 0) + weapon.attackBonus;
-  const damageMod = abilityMod + weapon.damageBonus;
+  const attackBonus = abilityMod + (weapon.proficient ? proficiencyBonus : 0) + weapon.attackBonus + extra.attack;
+  const damageMod = abilityMod + weapon.damageBonus + extra.damage;
   let valid = true;
   try {
     parseFormula(weapon.damage);

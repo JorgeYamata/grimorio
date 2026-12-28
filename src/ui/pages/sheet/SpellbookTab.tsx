@@ -458,6 +458,15 @@ export default function SpellbookTab() {
         </section>
       )}
 
+      {stats.alwaysPrepared.length > 0 && (
+        <AlwaysPreparedPanel
+          entries={stats.alwaysPrepared}
+          spellcasting={spellcasting}
+          catalog={catalog.all.filter((spell) => spell.edition === character.edition)}
+          onChange={(next) => void saveSpellcasting(next)}
+        />
+      )}
+
       <section className="panel">
         <div className="section-header">
           <h2>Mis hechizos</h2>
@@ -594,3 +603,68 @@ export default function SpellbookTab() {
     </div>
   );
 }
+
+// Hechizos que un rasgo deja siempre preparados (subclases con efectos). Se agregan al libro con el estado
+// "siempre preparado", que no cuenta para el límite de preparados.
+function AlwaysPreparedPanel({
+  entries,
+  spellcasting,
+  catalog,
+  onChange,
+}: {
+  entries: CharacterStats["alwaysPrepared"];
+  spellcasting: Spellcasting;
+  catalog: Spell[];
+  onChange: (next: Spellcasting) => void;
+}) {
+  const byName = new Map(catalog.map((spell) => [normalizeName(spell.name), spell]));
+  const rows = entries.map((entry) => {
+    const spell = byName.get(normalizeName(entry.name)) ?? null;
+    const status = spell ? (spellcasting.spells.find((item) => item.spellId === spell.id)?.status ?? null) : null;
+    return { ...entry, spell, status };
+  });
+  const pending = rows.filter((row) => row.spell && row.status !== "always");
+
+  function apply(next: Spellcasting, spell: Spell): Spellcasting {
+    const added = addSpell(next, spell.id, "always");
+    return setSpellStatus(added, spell.id, "always");
+  }
+
+  return (
+    <section className="panel">
+      <h2>Siempre preparados por tus rasgos</h2>
+      <ul className="plain-list">
+        {rows.map((row, index) => (
+          <li key={index}>
+            <strong>{row.name}</strong> <small className="muted">· {row.source}</small>{" "}
+            {!row.spell ? (
+              <small className="muted">(no está en el catálogo de estas reglas)</small>
+            ) : row.status === "always" ? (
+              <small className="muted">✓ en tu libro</small>
+            ) : (
+              <button type="button" className="button small" onClick={() => onChange(apply(spellcasting, row.spell!))}>
+                Agregar
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+      {pending.length > 1 && (
+        <button
+          type="button"
+          className="button"
+          onClick={() => onChange(pending.reduce((next, row) => apply(next, row.spell!), spellcasting))}
+        >
+          Agregar todos
+        </button>
+      )}
+    </section>
+  );
+}
+
+const normalizeName = (text: string) =>
+  text
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .trim();

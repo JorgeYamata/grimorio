@@ -7,14 +7,21 @@ import {
 } from "../../content/srd/classFeatures";
 import type { SubclassFeature } from "../../content/srd/subclasses";
 import { findSubclass } from "../../content/subclassOptions";
+import { getCustomSubclasses } from "../../content/customContent";
 import type { Ability, Character, CharacterClass, Edition } from "../../models/character";
 import type { CustomSubclass } from "../../models/subclass";
+import { activeEffects, effectResources } from "./sheetEffects";
 import { withBonus } from "./attacks";
 
 type ClassRef = Pick<CharacterClass, "classId" | "name" | "level" | "subclass">;
 
 // Máximo de usos de un recurso en cierto nivel de clase. 0 = todavía no lo tiene.
-export function resourceMax(rule: UsesRule, classLevel: number, modifiers: Record<Ability, number>): number {
+export function resourceMax(
+  rule: UsesRule,
+  classLevel: number,
+  modifiers: Record<Ability, number>,
+  proficiencyBonus = 0,
+): number {
   switch (rule.kind) {
     case "table": {
       let uses = 0;
@@ -26,6 +33,8 @@ export function resourceMax(rule: UsesRule, classLevel: number, modifiers: Recor
     case "ability":
       if (classLevel < (rule.from ?? 1)) return 0;
       return Math.max(rule.min ?? 0, modifiers[rule.ability] + (rule.plus ?? 0));
+    case "proficiency":
+      return proficiencyBonus;
   }
 }
 
@@ -98,8 +107,38 @@ export interface ResourceStatus {
 export function classResources(
   character: Pick<Character, "classes" | "edition" | "resourcesUsed">,
   modifiers: Record<Ability, number>,
+  proficiencyBonus = 0,
 ): ResourceStatus[] {
   const resourcesUsed = character.resourcesUsed ?? {};
+  // Los recursos de las subclases con efectos (asistente o paquetes), después de los de su clase.
+  const fromSubclasses = effectResources(activeEffects(character, getCustomSubclasses())).flatMap(
+    ({ key, classIndex, definition }) => {
+      const characterClass = character.classes[classIndex];
+      const max = resourceMax(definition.uses, characterClass.level, modifiers, proficiencyBonus);
+      if (max <= 0) return [];
+      const used = Math.min(max, resourcesUsed[key] ?? 0);
+      return [
+        {
+          key,
+          definition,
+          className: characterClass.name,
+          classLevel: characterClass.level,
+          spellAbility: characterClass.spellAbility,
+          max,
+          used,
+          remaining: max - used,
+        },
+      ];
+    },
+  );
+  return [...classResourcesOnly(character, modifiers, resourcesUsed), ...fromSubclasses];
+}
+
+function classResourcesOnly(
+  character: Pick<Character, "classes" | "edition">,
+  modifiers: Record<Ability, number>,
+  resourcesUsed: Record<string, number>,
+): ResourceStatus[] {
   return character.classes.flatMap((characterClass) => {
     const progression = findProgression(characterClass.classId, character.edition);
     if (!progression || !characterClass.classId) return [];
@@ -158,6 +197,9 @@ export function shortRestResources(
       if (fullOnShort) next[key] = 0;
       else if (definition.recharge === "shortOne") next[key] = used - 1;
     }
+  }
+  for (const { key, definition } of effectResources(activeEffects(character, getCustomSubclasses()))) {
+    if ((next[key] ?? 0) > 0 && definition.recharge === "short") next[key] = 0;
   }
   return next;
 }

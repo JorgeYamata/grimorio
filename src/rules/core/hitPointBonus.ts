@@ -1,11 +1,13 @@
 import type { Character } from "../../models/character";
 import { abilityModifier } from "./abilities";
+import { customContentLoaded, getCustomSubclasses } from "../../content/customContent";
 import { effectiveScores } from "./effects";
+import { activeEffects, effectHitPoints } from "./sheetEffects";
 
 // Especies con Dureza enana: +1 PG máximo por nivel (Enano de las colinas 2014, Enano 2024).
 const DWARVEN_TOUGHNESS = new Set(["srd51:hill-dwarf", "srd521:dwarf"]);
 
-type HpSource = Pick<Character, "feats" | "classes" | "speciesId">;
+type HpSource = Pick<Character, "feats" | "classes" | "speciesId"> & Partial<Pick<Character, "edition">>;
 
 export const totalLevel = (classes: Pick<Character["classes"][number], "level">[]) =>
   classes.reduce((sum, characterClass) => sum + characterClass.level, 0);
@@ -31,6 +33,11 @@ export function hpBonusParts(character: HpSource, proficiencyBonus = 0): HpBonus
   if (character.speciesId && DWARVEN_TOUGHNESS.has(character.speciesId)) {
     parts.push({ source: "Dureza enana", amount: level });
   }
+  // Rasgos de subclase con "PG máximos extra por nivel" (asistente o paquetes).
+  if (character.edition) {
+    const effects = activeEffects({ classes: character.classes, edition: character.edition }, getCustomSubclasses());
+    parts.push(...effectHitPoints(effects));
+  }
   return parts;
 }
 
@@ -43,6 +50,7 @@ export function withHpBonus<T extends HpSource & Pick<Character, "combat" | "hpB
   character: T,
   proficiencyBonus = 0,
 ): T {
+  if (!customContentLoaded()) return character; // se ajusta en el siguiente cambio
   const target = hpBonus(character, proficiencyBonus);
   const delta = target - (character.hpBonusApplied ?? 0);
   if (delta === 0) return character;
