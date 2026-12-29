@@ -16,7 +16,10 @@ export interface ActiveEffect {
   effect: SubclassEffect;
 }
 
-type EffectSource = Pick<Character, "classes" | "edition"> & { inventory?: Character["inventory"] };
+type EffectSource = Pick<Character, "classes" | "edition"> & {
+  inventory?: Character["inventory"];
+  feats?: Character["feats"];
+};
 
 export function activeEffects(character: EffectSource, custom: CustomSubclass[]): ActiveEffect[] {
   return [...subclassEffects(character, custom), ...itemAdvantages(character)];
@@ -24,7 +27,7 @@ export function activeEffects(character: EffectSource, custom: CustomSubclass[])
 
 // La ventaja o desventaja de los objetos mágicos activos (el resto de sus efectos los suma itemModifiers).
 function itemAdvantages(character: EffectSource): ActiveEffect[] {
-  return activeItemEffects(character.inventory).flatMap(({ source, itemId, effect }) =>
+  return activeItemEffects(character).flatMap(({ source, itemId, effect }) =>
     effect.kind === "advantage"
       ? [{ source, subclassId: `item:${itemId}`, classIndex: -1, classLevel: 0, effect }]
       : [],

@@ -9,9 +9,12 @@ import {
   type FeatCategory,
   type FeatEffect,
   type FeatInstance,
+  type ItemEffect,
 } from "../../../models/character";
 import { addFeat, featFromDefinition, removeFeat } from "../../../models/traits";
 import ClassFeaturesPanel from "../../components/ClassFeaturesPanel";
+import ItemEffectsEditor from "../../components/ItemEffectsEditor";
+import { describeItemEffect } from "../../components/itemEffectLabels";
 import RulesText from "../../components/RulesText";
 import { describeEffect, effectTargetLabels, featCategoryLabels } from "../../labels";
 import { convertDistances, useDistanceUnits } from "../../units";
@@ -22,6 +25,7 @@ export default function FeatsTab() {
   const [catalogId, setCatalogId] = useState("");
   const [catalogSource, setCatalogSource] = useState("");
   const [showCustom, setShowCustom] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null); // dote con su editor de efectos abierto
 
   const available = featsFor(character.edition);
   const selected = findFeat(catalogId);
@@ -33,6 +37,9 @@ export default function FeatsTab() {
     setCatalogId("");
     setCatalogSource("");
   }
+
+  const saveSheetEffects = (feat: FeatInstance, sheetEffects: ItemEffect[]) =>
+    saveFeats(character.feats.map((item) => (item.id === feat.id ? { ...item, sheetEffects } : item)));
 
   function handleRemove(feat: FeatInstance) {
     if (window.confirm(`¿Quitar "${feat.name}"?`)) void saveFeats(removeFeat(character.feats, feat.id));
@@ -55,12 +62,32 @@ export default function FeatsTab() {
                   {feat.source && <p className="muted">{feat.source}</p>}
                   {feat.description && <p>{feat.description}</p>}
                   <FeatFullText featId={feat.featId} />
-                  {feat.effects.length > 0 && (
+                  {(feat.effects.length > 0 || feat.sheetEffects.length > 0) && (
                     <p className="hint">
-                      Se aplica solo: {convertDistances(feat.effects.map(describeEffect).join(" · "), units)}
+                      Se aplica solo:{" "}
+                      {convertDistances(
+                        [...feat.effects.map(describeEffect), ...feat.sheetEffects.map(describeItemEffect)].join(" · "),
+                        units,
+                      )}
                     </p>
                   )}
+                  {editingId === feat.id && (
+                    <ItemEffectsEditor
+                      effects={feat.sheetEffects}
+                      onSave={(effects) => saveSheetEffects(feat, effects)}
+                      title="Efectos de la dote"
+                      hint="Siempre activos: salvaciones, ventajas, resistencias y daño con armas (por ejemplo, el −5/+10 de una dote de tu manual)."
+                    />
+                  )}
                 </div>
+                <button
+                  type="button"
+                  className="button small"
+                  aria-expanded={editingId === feat.id}
+                  onClick={() => setEditingId(editingId === feat.id ? null : feat.id)}
+                >
+                  {editingId === feat.id ? "Listo" : "Efectos"}
+                </button>
                 <button
                   type="button"
                   className="button small button-danger"
@@ -125,7 +152,8 @@ export default function FeatsTab() {
         </div>
         <p className="hint">
           Para dotes de tus libros o rasgos de clase. Si suman a la CA, la iniciativa o la velocidad, agrega un efecto y
-          la app lo aplicará sola.
+          la app lo aplicará sola. Para salvaciones, ventajas, resistencias o daño con armas, guarda la dote y toca
+          "Efectos".
         </p>
         {showCustom && (
           <CustomFeatForm

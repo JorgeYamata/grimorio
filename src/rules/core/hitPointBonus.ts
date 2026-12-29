@@ -61,6 +61,7 @@ export function withHpBonus<T extends HpSource & Pick<Character, "combat" | "hpB
 
 type ConSource = Pick<Character, "abilityScores" | "abilityBonuses" | "classes" | "combat" | "hpConModApplied"> & {
   inventory?: Character["inventory"];
+  feats?: Character["feats"];
 };
 
 // Regla de la CON: si cambia su modificador, los PG máximos cambian esa diferencia por cada nivel

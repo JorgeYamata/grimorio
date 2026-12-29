@@ -34,6 +34,7 @@ const style = (key: string) => ({
   source: "",
   description: "",
   effects: [],
+  sheetEffects: [],
 });
 
 function make(classes: [string, number][], overrides: Partial<Character> = {}): Character {

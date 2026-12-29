@@ -87,7 +87,7 @@ export function computeStats(character: Character): CharacterStats {
   const baseArmorClass = computeArmorClass(character.inventory, modifiers.dex, character.combat.acMisc);
   const sheet = summarizeEffects(activeEffects(character, getCustomSubclasses()), bonus, baseArmorClass.armored);
   // Objetos mágicos activos (equipados, o sintonizados si lo necesitan).
-  const items = itemModifiers(character.inventory, !baseArmorClass.armored && !baseArmorClass.shield);
+  const items = itemModifiers(character, !baseArmorClass.armored && !baseArmorClass.shield);
 
   // Aura de protección del paladín: su Carisma a todas sus salvaciones.
   const aura = auraOfProtection(character, modifiers.cha);

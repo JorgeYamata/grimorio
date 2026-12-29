@@ -100,6 +100,7 @@ describe("computeStats", () => {
           source: "Trasfondo: Criminal",
           description: "",
           effects: [{ target: "initiative", value: 0, addProficiency: true, condition: "always" }],
+          sheetEffects: [],
         },
       ],
     });

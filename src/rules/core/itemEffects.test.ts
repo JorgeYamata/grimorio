@@ -3,13 +3,15 @@ import {
   CURRENT_SCHEMA_VERSION,
   defaultCharacterData,
   type Character,
+  type FeatInstance,
+  type ItemEffect,
   type InventoryItem,
 } from "../../models/character";
 import { createMagicItem, findMagicItem, MAGIC_ITEMS } from "../../content/srd/magicItems";
 import { setCustomSubclasses } from "../../content/customContent";
 import { computeStats } from "../characterStats";
 import { rollAdvice } from "./advantage";
-import { attunedCount, finalScores, isItemActive, scoreSource } from "./itemEffects";
+import { attunedCount, finalScores, isItemActive, scoreSource, weaponEffects } from "./itemEffects";
 import { activeEffects } from "./sheetEffects";
 import { damageAfterResistance } from "./martial";
 import { withConHitPoints } from "./hitPointBonus";
@@ -115,5 +117,52 @@ describe("objetos mágicos", () => {
   it("todos los objetos del catálogo tienen nombre y efectos", () => {
     for (const definition of MAGIC_ITEMS) expect(definition.effects.length).toBeGreaterThan(0);
     expect(new Set(MAGIC_ITEMS.map((definition) => definition.id)).size).toBe(MAGIC_ITEMS.length);
+  });
+});
+
+const feat = (name: string, sheetEffects: ItemEffect[]): FeatInstance => ({
+  id: name,
+  featId: null,
+  name,
+  category: "general",
+  source: "",
+  description: "",
+  effects: [],
+  sheetEffects,
+});
+
+describe("dotes con efectos avanzados", () => {
+  it("una dote escrita a mano suma a salvaciones y da resistencia, siempre activa", () => {
+    const character = {
+      ...make([]),
+      feats: [
+        feat("Mi dote", [
+          { kind: "bonus", target: "save", value: 1, condition: "always" },
+          { kind: "resistance", damageType: "poison" },
+        ]),
+      ],
+    };
+    expect(computeStats(character).saves[0].bonus).toBe(computeStats(make([])).saves[0].bonus + 1);
+    expect(damageAfterResistance(character, 9, "poison").reason).toBe("resistencia por Mi dote");
+  });
+
+  it("efectos con armas: daño + competencia en pesadas, ataque poderoso y dado extra", () => {
+    const source = {
+      feats: [
+        feat("Pesadas", [
+          { kind: "weaponDamage", value: 0, addProficiency: true, weapons: "heavy" },
+          { kind: "powerAttack", attack: -5, damage: 10, weapons: "heavy" },
+        ]),
+        feat("Asta", [
+          { kind: "weaponExtra", label: "Otro extremo", dice: "1d4", weapons: "melee", note: "acción adicional" },
+        ]),
+      ],
+    };
+    const heavy = weaponEffects(source, { ranged: false, heavy: true }, 3);
+    expect(heavy.damage).toBe(3);
+    expect(heavy.power).toEqual({ attack: -5, damage: 10, sources: ["Pesadas"] });
+    expect(heavy.extras).toEqual([{ label: "Otro extremo", dice: "1d4", note: "acción adicional" }]);
+    const bow = weaponEffects(source, { ranged: true, heavy: false }, 3);
+    expect(bow).toEqual({ damage: 0, damageNotes: [], power: null, extras: [] });
   });
 });

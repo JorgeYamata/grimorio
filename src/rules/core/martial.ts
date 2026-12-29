@@ -95,7 +95,7 @@ export const canRecklessAttack = (character: Pick<Character, "classes">) => leve
 // Resistencias automáticas al recibir daño: la Furia da resistencia a contundente, cortante y perforante.
 // También las resistencias de los objetos mágicos activos (Anillo de resistencia).
 export function damageAfterResistance(
-  character: MartialSource & { inventory?: Character["inventory"] },
+  character: MartialSource & { inventory?: Character["inventory"]; feats?: Character["feats"] },
   amount: number,
   damageType: string | null,
 ): { amount: number; reason: string | null } {
@@ -103,7 +103,7 @@ export function damageAfterResistance(
   if (isRaging(character) && ["bludgeoning", "piercing", "slashing"].includes(damageType)) {
     return { amount: Math.floor(amount / 2), reason: "resistencia por Furia" };
   }
-  const item = itemModifiers(character.inventory).resistances.find((entry) => entry.damageType === damageType);
+  const item = itemModifiers(character).resistances.find((entry) => entry.damageType === damageType);
   if (item) return { amount: Math.floor(amount / 2), reason: `resistencia por ${item.source}` };
   return { amount, reason: null };
 }

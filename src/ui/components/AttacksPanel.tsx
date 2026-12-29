@@ -14,6 +14,7 @@ import {
   styleBonus,
 } from "../../rules/core/classCombat";
 import SmitePanel from "./SmitePanel";
+import { weaponEffects } from "../../rules/core/itemEffects";
 import { classResources, resourceKey } from "../../rules/core/classFeatures";
 import { canRecklessAttack, isRaging, martialAttack, rageDamage, type AttackExtra } from "../../rules/core/martial";
 import {
@@ -39,6 +40,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
   const online = useOnlineStatus() && cloud.userId !== null;
   const [twoHanded, setTwoHanded] = useState<Record<string, boolean>>({});
   const [reckless, setReckless] = useState(false); // Ataque temerario: dura el turno, no se guarda
+  const [powerOn, setPowerOn] = useState<Record<string, boolean>>({}); // ataque poderoso por arma (−5/+10)
   const raging = isRaging(character);
   const weapons = attackableWeapons(character.inventory);
   // Armas guardadas antes de la 12.2 (sin datos de ataque) para avisar cómo completarlas.
@@ -117,9 +119,16 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
             light: /ligera/i.test(item.properties),
           };
           const style = styleBonus(character, shape);
+          // Dotes y objetos: daño extra, ataque poderoso y dados extra (p. ej. dotes de tus libros).
+          const feats = weaponEffects(
+            character,
+            { ranged: shape.ranged, heavy: /pesada/i.test(item.properties) },
+            stats.proficiencyBonus,
+          );
+          const power = feats.power && powerOn[item.id] ? feats.power : null;
           const attack = weaponAttack(item.weapon, stats.modifiers, stats.proficiencyBonus, {
-            attack: stats.attackBonus + style.attack,
-            damage: stats.damageBonus + martial.damageBonus + style.damage,
+            attack: stats.attackBonus + style.attack + (power?.attack ?? 0),
+            damage: stats.damageBonus + martial.damageBonus + style.damage + feats.damage + (power?.damage ?? 0),
           });
           // Ataque con la mano torpe (arma ligera): sin el modificador de característica, salvo el estilo.
           const offHand =
@@ -172,9 +181,22 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   {stats.damageBonus !== 0 && ` + rasgos (${formatModifier(stats.damageBonus)})`}
                   {martial.damageBonus !== 0 && ` + furia (${formatModifier(martial.damageBonus)})`}
                   {style.damage !== 0 && ` + estilo (${formatModifier(style.damage)})`}
+                  {feats.damageNotes.length > 0 && ` + ${feats.damageNotes.join(" + ")}`}
+                  {power && ` + ataque poderoso (+${power.damage})`}
                   {item.weapon.extraDice &&
                     ` + ${item.weapon.extraDice}${item.weapon.extraDamageType ? ` de ${damageTypeLabels[item.weapon.extraDamageType]}` : ""} (arma)`}
                 </p>
+                {feats.power && (
+                  <label className="checkbox">
+                    <input
+                      type="checkbox"
+                      checked={Boolean(powerOn[item.id])}
+                      onChange={(e) => setPowerOn({ ...powerOn, [item.id]: e.target.checked })}
+                    />
+                    Ataque poderoso: {feats.power.attack} al ataque, +{feats.power.damage} al daño (
+                    {feats.power.sources.join(", ")})
+                  </label>
+                )}
                 {mastery && masteryInfo && (
                   <div className={masteryOn ? "mastery mastery-on" : "mastery"}>
                     <label className="checkbox">
@@ -216,7 +238,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                   >
                     💥 Crítico {criticalDamage}
                   </button>
-                  <ExtraButtons extras={martial.extras} roll={rollThis} />
+                  <ExtraButtons extras={[...martial.extras, ...feats.extras]} roll={rollThis} />
                   {offHand && (
                     <button
                       type="button"

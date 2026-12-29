@@ -1,7 +1,7 @@
 import type { ItemEffect } from "../../models/character";
 import { abilityLabels, damageTypeLabels, skillLabels } from "../labels";
 
-// Nombres y textos de los efectos de los objetos mágicos.
+// Nombres y textos de los efectos de los objetos mágicos y de las dotes.
 
 export type Kind = ItemEffect["kind"];
 export type BonusTarget = Extract<ItemEffect, { kind: "bonus" }>["target"];
@@ -11,6 +11,18 @@ export const itemEffectKindLabels: Record<Kind, string> = {
   bonus: "Bono a un valor",
   advantage: "Ventaja o desventaja",
   resistance: "Resistencia a un daño",
+  weaponDamage: "Daño extra con armas",
+  powerAttack: "Ataque poderoso (−ataque / +daño)",
+  weaponExtra: "Dado extra o ataque adicional",
+};
+
+export type EffectWeapons = Extract<ItemEffect, { kind: "weaponDamage" }>["weapons"];
+
+export const effectWeaponsLabels: Record<EffectWeapons, string> = {
+  all: "Todas las armas",
+  melee: "Armas cuerpo a cuerpo",
+  ranged: "Armas a distancia",
+  heavy: "Armas pesadas",
 };
 
 export const itemEffectTargetLabels: Record<BonusTarget, string> = {
@@ -41,6 +53,12 @@ export function newItemEffect(kind: Kind): ItemEffect {
       return { kind, mode: "advantage", on: "check", ability: null, skill: null };
     case "resistance":
       return { kind, damageType: "fire" };
+    case "weaponDamage":
+      return { kind, value: 0, addProficiency: true, weapons: "heavy" };
+    case "powerAttack":
+      return { kind, attack: -5, damage: 10, weapons: "heavy" };
+    case "weaponExtra":
+      return { kind, label: "Ataque adicional", dice: "1d4", weapons: "melee", note: "" };
   }
 }
 
@@ -60,5 +78,13 @@ export function describeItemEffect(effect: ItemEffect): string {
     }
     case "resistance":
       return `Resistencia a ${damageTypeLabels[effect.damageType]}`;
+    case "weaponDamage": {
+      const amount = `${effect.value !== 0 || !effect.addProficiency ? `${effect.value >= 0 ? "+" : ""}${effect.value}` : ""}${effect.addProficiency ? `${effect.value !== 0 ? " + " : "+"}competencia` : ""}`;
+      return `${amount} al daño con ${lower(effectWeaponsLabels[effect.weapons])}`;
+    }
+    case "powerAttack":
+      return `${effect.attack} al ataque / +${effect.damage} al daño (a elegir) con ${lower(effectWeaponsLabels[effect.weapons])}`;
+    case "weaponExtra":
+      return `${effect.label} ${effect.dice} con ${lower(effectWeaponsLabels[effect.weapons])}`;
   }
 }

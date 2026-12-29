@@ -12,6 +12,7 @@ const feat = (target: "hp" | "hpPerLevel" | "ac", value: number, addProficiency 
   source: "",
   description: "",
   effects: [{ target, value, addProficiency, condition: "always" as const }],
+  sheetEffects: [],
 });
 const classes = [{ level: 3 }, { level: 2 }] as never;
 

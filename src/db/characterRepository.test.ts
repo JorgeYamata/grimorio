@@ -102,6 +102,7 @@ describe("characterRepository", () => {
       source: "",
       description: "",
       effects: [{ target: "hpPerLevel" as const, value: 2, addProficiency: false, condition: "always" as const }],
+      sheetEffects: [],
     };
     const withFeat = await updateCharacter(created.id, { feats: [tough] });
     expect(withFeat.combat.hpMax).toBe(12);

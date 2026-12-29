@@ -129,6 +129,8 @@ export const featInstanceSchema = z.object({
   source: z.string().trim().default(""), // de dónde vino: "Trasfondo: Criminal", "Nivel 4 (Guerrero)"…
   description: z.string().default(""),
   effects: z.array(featEffectSchema),
+  // Efectos avanzados (los mismos de los objetos mágicos): salvaciones, ventajas, daño con armas…
+  sheetEffects: z.array(z.lazy(() => itemEffectSchema)).default([]),
 });
 
 // Un aumento a una característica: de la raza (2014), del trasfondo (2024), de un nivel, de un objeto…
@@ -191,7 +193,10 @@ const combatSchema = z
     path: ["hpCurrent"],
   });
 
-// Lo que hace un objeto mágico mientras está activo (equipado, o sintonizado si lo necesita).
+// Con qué armas cuenta un efecto: todas, cuerpo a cuerpo, a distancia o pesadas.
+export const effectWeaponsSchema = z.enum(["all", "melee", "ranged", "heavy"]).default("all");
+
+// Lo que hace un objeto mágico (o una dote) mientras está activo (equipado, o sintonizado si lo necesita).
 export const itemEffectSchema = z.discriminatedUnion("kind", [
   // Fija una característica (Cinturón de fuerza de gigante: FUE 21). Solo sube, nunca baja.
   z.object({ kind: z.literal("setScore"), ability: abilitySchema, score: z.number().int().min(1).max(30) }),
@@ -212,6 +217,28 @@ export const itemEffectSchema = z.discriminatedUnion("kind", [
   }),
   // Resistencia a un tipo de daño (Anillo de resistencia).
   z.object({ kind: z.literal("resistance"), damageType: damageTypeSchema }),
+  // Daño fijo extra con ciertas armas (p. ej. tu competencia con armas pesadas).
+  z.object({
+    kind: z.literal("weaponDamage"),
+    value: z.number().int().min(-10).max(30),
+    addProficiency: z.boolean().default(false),
+    weapons: effectWeaponsSchema,
+  }),
+  // Ataque poderoso que se activa por arma: penalización al ataque a cambio de daño (−5 / +10).
+  z.object({
+    kind: z.literal("powerAttack"),
+    attack: z.number().int().min(-20).max(0),
+    damage: z.number().int().min(0).max(30),
+    weapons: effectWeaponsSchema,
+  }),
+  // Botón de dados extra al impactar o de un ataque adicional (p. ej. 1d4 con el otro extremo del arma).
+  z.object({
+    kind: z.literal("weaponExtra"),
+    label: z.string().trim().min(1, "Ponle nombre al dado extra").max(40),
+    dice: z.string().trim().regex(/^\d+d\d+(\s*[+-]\s*\d+(d\d+)?)*$/i, 'Los dados deben ser como "1d4" o "1d8+2"'),
+    weapons: effectWeaponsSchema,
+    note: z.string().trim().max(120).default(""),
+  }),
 ]);
 export type ItemEffect = z.infer<typeof itemEffectSchema>;
 
