@@ -3250,6 +3250,8 @@ textarea:disabled {
 
   .app-footer {
     margin-bottom: var(--bottom-nav-height);
+    padding-right: 5rem; /* que el botón de dados no tape el texto */
+    padding-left: 5rem;
   }
 
   .pwa-toast {
@@ -3271,7 +3273,7 @@ textarea:disabled {
   }
 }
 
-/* Botón de dados dorado (como el del boceto). */
+/* Botón de dados aqua (Cristal arcano). */
 .dice-fab {
   border: 1px solid var(--gold-bright);
   background: radial-gradient(circle at 35% 30%, #c8fbf3 0%, var(--gold) 55%, #2c7a71 100%);
