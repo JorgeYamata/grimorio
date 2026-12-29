@@ -5017,3 +5017,68 @@ textarea:disabled {
   display: grid;
   gap: 0.35rem;
 }
+
+/* ================= Fase 6b: hoja del personaje (Cristal arcano) ================= */
+
+/* Retrato: un solo anillo aqua sobre vidrio, sin el doble borde dorado. */
+.portrait {
+  border: 2px solid var(--gold);
+  background: radial-gradient(circle at 35% 30%, rgb(111 227 210 / 0.22) 0%, rgb(150 205 200 / 0.08) 70%);
+  box-shadow: 0 0 18px rgb(111 227 210 / 0.18);
+}
+
+.portrait-initial {
+  font-family: var(--font-title);
+  font-weight: 800;
+  color: var(--text);
+}
+
+.sheet-header p {
+  font-size: 0.95rem;
+}
+
+/* Etiquetas de los cuadros de números en minúsculas normales (sin mayúsculas espaciadas). */
+.stat-label {
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.stat-value {
+  font-family: var(--font-title);
+  font-weight: 800;
+}
+
+/* CD, ataque y preparados: tres cuadros iguales en una fila. */
+.caster-info .stat-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.caster-info .stat-box {
+  min-width: 0;
+  padding: 0.7rem 0.4rem;
+}
+
+/* La casilla "Ver todos" no debe estirarse como el buscador. */
+.spell-search .checkbox {
+  flex: 1 1 100%;
+}
+
+.spell-search input[type="checkbox"] {
+  flex: none;
+  min-width: 0;
+  padding: 0;
+}
+
+@media (max-width: 759px) {
+  .sheet-header .portrait-large {
+    --portrait-size: 3.75rem;
+  }
+
+  .sheet-header p {
+    font-size: 0.85rem;
+  }
+}
