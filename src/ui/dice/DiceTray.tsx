@@ -4,6 +4,7 @@ import { rollModeLabels, type ShownRoll } from "../../models/tableRoll";
 import { criticalKind, describeBreakdown, type RollMode } from "../../rules/dice";
 import { useOnlineStatus } from "../pwa/connection";
 import { closeTray, dismissIncoming, openTray, roll, setMode, useDice } from "./diceStore";
+import { D4Icon } from "./D4Icon";
 
 const QUICK_DICE = [4, 6, 8, 10, 12, 20];
 const MODES: RollMode[] = ["normal", "advantage", "disadvantage"];
@@ -43,7 +44,7 @@ export default function DiceTray() {
     <>
       {!dice.open && (
         <button type="button" className="dice-fab" aria-label="Abrir dados" onClick={openTray}>
-          🎲
+          <D4Icon size="2.65rem" showNumber className="dice-fab-icon" />
         </button>
       )}
 
@@ -138,7 +139,7 @@ export default function DiceTray() {
               ))}
             </ul>
           )}
-          <p className="hint">Toca un bonificador con 🎲 en la hoja para tirarlo directo.</p>
+          <p className="hint">Toca un bonificador con el dado en la hoja para tirarlo directo.</p>
         </aside>
       )}
 

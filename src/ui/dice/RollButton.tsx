@@ -5,6 +5,7 @@ import type { RollTest } from "../../rules/core/advantage";
 import { d20Formula } from "../../rules/dice";
 import { adviceFor, chosenMode, labelWithAdvice } from "./advice";
 import { formatModifier } from "../labels";
+import { D4Icon } from "./D4Icon";
 import { useOnlineStatus } from "../pwa/connection";
 import { roll, useDice } from "./diceStore";
 
@@ -57,7 +58,7 @@ export default function RollButton({
     >
       {children ?? (
         <>
-          <span aria-hidden="true">🎲</span> {caption ? `${caption} ` : ""}
+          <D4Icon size="1.05em" className="roll-icon" /> {caption ? `${caption} ` : ""}
           {formatModifier(total)}
         </>
       )}

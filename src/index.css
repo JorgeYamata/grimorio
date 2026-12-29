@@ -5084,3 +5084,46 @@ textarea:disabled {
     font-size: 0.85rem;
   }
 }
+
+/* ================= Icono del dado: d4 de cristal ================= */
+
+.dice-fab {
+  display: grid;
+  place-items: center;
+  width: 3.9rem;
+  height: 3.9rem;
+  padding: 0;
+  border: 1px solid rgb(111 227 210 / 0.6);
+  background: radial-gradient(circle at 50% 35%, #15393b 0%, #0a1f21 75%);
+  box-shadow:
+    0 0 0 3px rgb(7 21 23 / 0.85),
+    0 8px 22px rgb(0 0 0 / 0.55),
+    0 0 22px rgb(111 227 210 / 0.45);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.dice-fab-icon {
+  filter: drop-shadow(0 0 6px rgb(111 227 210 / 0.55));
+  transform: translateY(-1px);
+}
+
+.dice-fab:hover,
+.dice-fab:focus-visible {
+  box-shadow:
+    0 0 0 3px rgb(7 21 23 / 0.85),
+    0 8px 22px rgb(0 0 0 / 0.55),
+    0 0 30px rgb(111 227 210 / 0.7);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dice-fab:hover .dice-fab-icon,
+  .dice-fab:focus-visible .dice-fab-icon {
+    transition: transform 0.35s ease;
+    transform: translateY(-1px) rotate(-12deg) scale(1.06);
+  }
+}
+
+.roll-icon {
+  flex: none;
+  vertical-align: -0.15em;
+}
