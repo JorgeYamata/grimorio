@@ -180,6 +180,11 @@ const combatSchema = z
     raging: z.boolean().default(false), // bárbaro: si está en furia (suma daño y da ventaja en FUE)
     sacredWeapon: z.boolean().default(false), // paladín de devoción: Arma sagrada activa (CAR a los ataques)
     bardicInspiration: z.string().nullable().default(null), // dado de Inspiración bárdica recibido ("1d8")
+    // Forma salvaje activa (druida): la bestia del bestiario y, en 2014, sus propios PG.
+    wildShape: z
+      .object({ monsterId: z.string(), name: z.string(), hp: z.number().int().min(0), hpMax: z.number().int().min(0) })
+      .nullable()
+      .default(null),
     // Bonificador extra a la CA por rasgos o reglas de la casa (p. ej. estilo de combate Defensa).
     acMisc: z.number().int("Debe ser un número entero"),
     // Dados de golpe gastados, por tamaño de dado.
@@ -434,6 +439,7 @@ export function defaultCombat(): Character["combat"] {
     raging: false,
     sacredWeapon: false,
     bardicInspiration: null,
+    wildShape: null,
     acMisc: 0,
     hitDiceUsed: { d6: 0, d8: 0, d10: 0, d12: 0 },
   };

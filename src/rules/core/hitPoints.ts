@@ -51,5 +51,6 @@ export function longRest(combat: Combat): Combat {
     raging: false, // la furia no dura un descanso largo
     sacredWeapon: false,
     bardicInspiration: null,
+    wildShape: null,
   };
 }

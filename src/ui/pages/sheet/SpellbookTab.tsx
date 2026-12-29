@@ -22,6 +22,7 @@ import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import SpellCard from "../../components/SpellCard";
 import { slotOptions } from "../../spells/slotOptions";
 import SpellCastPanel from "../../components/SpellCastPanel";
+import MetamagicPanel from "../../components/MetamagicPanel";
 import SlotRecoveryPanel from "../../components/SlotRecoveryPanel";
 import { checkAddSpell, checkStatusChange, spellCounts, spellLimits } from "../../../rules/core/preparedSpells";
 import RollButton from "../../dice/RollButton";
@@ -451,6 +452,7 @@ export default function SpellbookTab() {
           )}
 
           <SlotRecoveryPanel character={character} stats={stats} totals={totals} />
+          <MetamagicPanel character={character} stats={stats} />
 
           <div className="rest-buttons">
             <button type="button" className="button small" onClick={handleShortRest}>

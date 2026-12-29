@@ -4946,3 +4946,12 @@ textarea:disabled {
   gap: 0.25rem;
   align-items: center;
 }
+
+/* Metamagia */
+.metamagic-list {
+  list-style: none;
+  padding: 0;
+  margin: 0.5rem 0 0;
+  display: grid;
+  gap: 0.35rem;
+}
