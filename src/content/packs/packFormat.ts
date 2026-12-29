@@ -12,6 +12,14 @@ import { customSubclassSchema, type CustomSubclass } from "../../models/subclass
 import type { CustomFeat } from "../../models/customFeat";
 import { EXAMPLE_FEATS, MAX_PACK_FEATS, rowToFeat } from "./packFeats";
 import { EXAMPLE_ITEMS, MAX_PACK_ITEMS, rowToItem } from "./packItems";
+import {
+  detectSheetKind,
+  featRowsFromSheet,
+  itemRowsFromSheet,
+  SHEET_LABELS,
+  subclassRowsFromSheet,
+  type SheetKind,
+} from "./packSheets";
 import type { CustomItem } from "../../models/customItem";
 import { normalizeText } from "../spellFilters";
 
@@ -304,7 +312,10 @@ export interface ParsedPack {
   subclasses: CustomSubclass[];
   feats: CustomFeat[];
   items: CustomItem[];
-  errors: string[]; // "Fila 4 (Rayo de luna): falta el nombre"
+  errors: string[];
+  // Qué tipos trae el archivo: al importar solo se reemplazan esos (una hoja de dotes no borra los hechizos).
+  // Sin indicar (JSON): todos.
+  kinds?: SheetKind[]; // "Fila 4 (Rayo de luna): falta el nombre"
 }
 
 function buildPack(
@@ -451,18 +462,28 @@ export function parseCsv(content: string): string[][] {
   return rows.filter((cells) => cells.some((cell) => cell.trim() !== ""));
 }
 
+// Una hoja por tipo: hechizos, subclases, dotes u objetos (se reconoce por sus columnas).
 export function parsePackCsv(content: string, name: string, edition: Edition): ParsedPack {
   const [header, ...body] = parseCsv(content);
   if (!header) throw new Error("La hoja está vacía.");
   const columns = header.map((cell) => slugify(cell).replace(/-/g, "_"));
-  if (!columns.includes("nombre") || !columns.includes("nivel")) {
+  const kind = detectSheetKind(columns);
+  if (!kind || (!columns.includes("nombre") && kind !== "subclasses")) {
     throw new Error(
-      'La primera fila debe tener los títulos de las columnas (al menos "nombre" y "nivel"). Usa la plantilla.',
+      "La primera fila debe tener los títulos de las columnas de una plantilla (hechizos, subclases, dotes u objetos).",
     );
   }
-  if (body.length === 0) throw new Error("La hoja no tiene hechizos (solo la fila de títulos).");
-  const rows = body.map((cells) => Object.fromEntries(columns.map((column, index) => [column, cells[index] ?? ""])));
-  return buildPack(rows, name, edition, (index) => `Fila ${index + 2}`);
+  const rows = body
+    .map((cells) => Object.fromEntries(columns.map((column, index) => [column, cells[index] ?? ""])))
+    .filter((row) => Object.values(row).some((value) => String(value).trim() !== "")); // sin filas vacías
+  if (rows.length === 0) throw new Error(`La hoja no tiene ${SHEET_LABELS[kind]} (solo la fila de títulos).`);
+  const where = (index: number) => `Fila ${index + 2}`;
+  let pack: ParsedPack;
+  if (kind === "spells") pack = buildPack(rows, name, edition, where);
+  else if (kind === "subclasses") pack = buildPack([], name, edition, where, subclassRowsFromSheet(rows));
+  else if (kind === "feats") pack = buildPack([], name, edition, where, [], featRowsFromSheet(rows));
+  else pack = buildPack([], name, edition, where, [], [], itemRowsFromSheet(rows));
+  return { ...pack, kinds: [kind] };
 }
 
 // ---------- Plantillas para descargar ----------

@@ -80,8 +80,12 @@ export async function importPack(pack: ParsedPack): Promise<ImportPackResult> {
       `"${OWN_SUBCLASS_PACK.name}" es el nombre de las subclases que creas en la app: cambia el nombre del paquete.`,
     );
   }
+  // Una hoja de cálculo trae un solo tipo: lo demás del paquete se queda como estaba.
+  const replaces = (kind: "spells" | "subclasses" | "feats" | "items") => !pack.kinds || pack.kinds.includes(kind);
   return db.transaction("rw", [db.spells, db.subclasses, db.feats, db.items, db.tombstones], async () => {
-    const existing = await db.spells.filter((spell) => spell.id.startsWith(prefix(pack.slug))).toArray();
+    const existing = !replaces("spells")
+      ? []
+      : await db.spells.filter((spell) => spell.id.startsWith(prefix(pack.slug))).toArray();
     const incoming = new Set(pack.spells.map((spell) => spell.id));
     const stale = existing.filter((spell) => !incoming.has(spell.id));
     for (const spell of stale) {
@@ -90,7 +94,9 @@ export async function importPack(pack: ParsedPack): Promise<ImportPackResult> {
     }
     await db.spells.bulkPut(pack.spells);
 
-    const existingSubclasses = await db.subclasses.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
+    const existingSubclasses = !replaces("subclasses")
+      ? []
+      : await db.subclasses.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
     const incomingSubclasses = new Set(pack.subclasses.map((item) => item.id));
     const staleSubclasses = existingSubclasses.filter((item) => !incomingSubclasses.has(item.id));
     for (const subclass of staleSubclasses) {
@@ -99,7 +105,9 @@ export async function importPack(pack: ParsedPack): Promise<ImportPackResult> {
     }
     await db.subclasses.bulkPut(pack.subclasses);
 
-    const existingFeats = await db.feats.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
+    const existingFeats = !replaces("feats")
+      ? []
+      : await db.feats.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
     const incomingFeats = new Set(pack.feats.map((item) => item.id));
     const staleFeats = existingFeats.filter((item) => !incomingFeats.has(item.id));
     for (const feat of staleFeats) {
@@ -108,7 +116,9 @@ export async function importPack(pack: ParsedPack): Promise<ImportPackResult> {
     }
     await db.feats.bulkPut(pack.feats);
 
-    const existingItems = await db.items.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
+    const existingItems = !replaces("items")
+      ? []
+      : await db.items.filter((item) => item.id.startsWith(prefix(pack.slug))).toArray();
     const incomingItems = new Set(pack.items.map((item) => item.id));
     const staleItems = existingItems.filter((item) => !incomingItems.has(item.id));
     for (const item of staleItems) {

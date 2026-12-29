@@ -12,6 +12,7 @@ import {
 } from "../../content/packs/packFormat";
 import { db } from "../../db/database";
 import { EFFECT_HELP } from "../../content/packs/packFeats";
+import { sheetTemplateFeats, sheetTemplateItems, sheetTemplateSubclasses } from "../../content/packs/packSheets";
 import { ITEM_HELP } from "../../content/packs/packItems";
 import { countCharactersUsingPack, importPack, installedPacks, removePack } from "../../db/packRepository";
 import type { Edition } from "../../models/character";
@@ -96,18 +97,40 @@ export default function ContentPacksPanel() {
     <div className="panel">
       <h2>Paquetes de contenido</h2>
       <p className="hint">
-        Carga hechizos, subclases, dotes y objetos de tus libros desde un archivo tuyo: una hoja de cálculo (CSV, solo
-        hechizos) o un JSON (hechizos, subclases, dotes y objetos con sus efectos). Quedan solo en tu cuenta y en tus
-        dispositivos; no se publican en la app.
+        Carga hechizos, subclases, dotes y objetos de tus libros desde un archivo tuyo: hojas de cálculo (Excel o Google
+        Sheets guardadas como CSV, una por tipo) o un JSON con todo junto. Quedan solo en tu cuenta y en tus
+        dispositivos; no se publican en la app. Si importas una hoja con el nombre de un paquete que ya tienes, solo se
+        reemplaza ese tipo (por ejemplo, la hoja de dotes no borra sus hechizos).
       </p>
 
       <div className="sheet-actions pack-templates">
         <button
           type="button"
           className="button small"
-          onClick={() => downloadText("plantilla-paquete.csv", packTemplateCsv(), "text/csv")}
+          onClick={() => downloadText("plantilla-hechizos.csv", packTemplateCsv(), "text/csv")}
         >
-          Plantilla de hoja (CSV)
+          Hoja de hechizos
+        </button>
+        <button
+          type="button"
+          className="button small"
+          onClick={() => downloadText("plantilla-subclases.csv", sheetTemplateSubclasses(), "text/csv")}
+        >
+          Hoja de subclases
+        </button>
+        <button
+          type="button"
+          className="button small"
+          onClick={() => downloadText("plantilla-dotes.csv", sheetTemplateFeats(), "text/csv")}
+        >
+          Hoja de dotes
+        </button>
+        <button
+          type="button"
+          className="button small"
+          onClick={() => downloadText("plantilla-objetos.csv", sheetTemplateItems(), "text/csv")}
+        >
+          Hoja de objetos
         </button>
         <button
           type="button"
@@ -217,6 +240,18 @@ export default function ContentPacksPanel() {
         cada personaje (según su edición) y en el Catálogo; las subclases, en el menú de subclases de su clase; las
         dotes, en el catálogo de la pestaña Dotes; los objetos, en Inventario. Todo con sus efectos listos.
       </p>
+      <details className="feat-text">
+        <summary>Efectos y usos en las hojas de cálculo</summary>
+        <p className="hint">
+          En la columna "efectos" (y "usos" en objetos) escribe cada uno separado por punto y coma, con campo=valor. Las
+          palabras con espacios van entre comillas o con guion bajo. Los campos son los mismos del JSON.
+        </p>
+        <ul>
+          <li>ataque_poderoso ataque=-5 dano=10 armas=pesadas; pg_por_nivel valor=2</li>
+          <li>ventaja en=pruebas habilidad=sigilo; resistencia dano=fuego</li>
+          <li>&quot;Bola de fuego&quot; dados=8d6 por_carga=1d6 tipo_dano=fuego salvacion=DES cd=15 mitad=sí</li>
+        </ul>
+      </details>
       <details className="feat-text">
         <summary>Cómo escribir objetos en el JSON</summary>
         <ul>
