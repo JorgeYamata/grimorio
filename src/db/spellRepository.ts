@@ -2,6 +2,7 @@ import { addTombstone, db } from "./database";
 import { mergeById } from "../models/sharedPack";
 import { customSpellInputSchema, spellSchema, type CustomSpellInput, type Spell } from "../models/spell";
 import type { CustomSubclass } from "../models/subclass";
+import type { CustomFeat } from "../models/customFeat";
 
 // Los tuyos (personalizados y de tus paquetes) y los de los paquetes que compartió el DM de tus mesas.
 export async function listCustomSpells(): Promise<Spell[]> {
@@ -18,6 +19,15 @@ export async function listCustomSubclasses(): Promise<CustomSubclass[]> {
   return mergeById(
     own,
     shared.flatMap((pack) => pack.subclasses),
+  );
+}
+
+// Dotes de tus paquetes y de los que compartió el DM.
+export async function listCustomFeats(): Promise<CustomFeat[]> {
+  const [own, shared] = await Promise.all([db.feats.toArray(), db.sharedPacks.toArray()]);
+  return mergeById(
+    own,
+    shared.flatMap((pack) => pack.feats ?? []),
   );
 }
 

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { spellSchema } from "./spell";
 import { customSubclassSchema } from "./subclass";
+import { customFeatSchema } from "./customFeat";
 
 // Paquete que el DM compartió en una mesa. Se guarda en el dispositivo de cada jugador (no en su cuenta):
 // si sale de la mesa o el DM lo quita, desaparece en la siguiente sincronización.
@@ -11,6 +12,7 @@ export const sharedPackSchema = z.object({
   name: z.string(),
   spells: z.array(spellSchema),
   subclasses: z.array(customSubclassSchema),
+  feats: z.array(customFeatSchema).default([]),
   updatedAt: z.string(),
 });
 

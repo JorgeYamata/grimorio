@@ -115,6 +115,7 @@ export default function FeatsTab() {
                   {group.map((feat) => (
                     <option key={feat.id} value={feat.id}>
                       {feat.name}
+                      {feat.id.startsWith("pack:") ? ` · ${feat.source}` : ""}
                     </option>
                   ))}
                 </optgroup>
@@ -133,7 +134,9 @@ export default function FeatsTab() {
         </div>
         {selected && (
           <details className="feat-text" open>
-            <summary>Texto completo del SRD</summary>
+            <summary>
+              {selected.id.startsWith("pack:") ? `Texto de «${selected.source}»` : "Texto completo del SRD"}
+            </summary>
             <RulesText text={selected.text} />
           </details>
         )}
@@ -174,7 +177,9 @@ function FeatFullText({ featId }: { featId: string | null }) {
   if (!definition?.text) return null;
   return (
     <details className="feat-text">
-      <summary>Texto completo del SRD</summary>
+      <summary>
+        {definition.id.startsWith("pack:") ? `Texto de «${definition.source}»` : "Texto completo del SRD"}
+      </summary>
       <RulesText text={definition.text} />
     </details>
   );

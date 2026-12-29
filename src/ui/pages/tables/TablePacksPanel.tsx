@@ -9,18 +9,11 @@ import {
 } from "../../../cloud/tablePacksApi";
 import { db } from "../../../db/database";
 import { installedPacks } from "../../../db/packRepository";
+import { packContents } from "../../../content/packs/packFormat";
 
 interface TablePacksPanelProps {
   tableId: string;
   isDm: boolean;
-}
-
-// "12 hechizos y 2 subclases"
-function contents(spells: number, subclasses: number): string {
-  const parts = [];
-  if (spells > 0 || subclasses === 0) parts.push(`${spells} ${spells === 1 ? "hechizo" : "hechizos"}`);
-  if (subclasses > 0) parts.push(`${subclasses} ${subclasses === 1 ? "subclase" : "subclases"}`);
-  return parts.join(" y ");
 }
 
 // El DM comparte en la mesa los paquetes que tiene instalados; los jugadores los ven en su buscador de
@@ -32,7 +25,8 @@ export default function TablePacksPanel({ tableId, isDm }: TablePacksPanelProps)
 function DmPacks({ tableId }: { tableId: string }) {
   const spells = useLiveQuery(() => db.spells.toArray(), []);
   const subclasses = useLiveQuery(() => db.subclasses.toArray(), []);
-  const mine = installedPacks(spells ?? [], subclasses ?? []);
+  const feats = useLiveQuery(() => db.feats.toArray(), []);
+  const mine = installedPacks(spells ?? [], subclasses ?? [], feats ?? []);
   const [shared, setShared] = useState<TablePackSummary[] | null>(null);
   const [choice, setChoice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,8 +63,9 @@ function DmPacks({ tableId }: { tableId: string }) {
     <div className="panel">
       <h2>Paquetes de la mesa</h2>
       <p className="hint">
-        Comparte un paquete que tengas instalado y tus jugadores verán sus hechizos en el buscador y sus subclases en el
-        menú de subclases, mientras estén en esta mesa. Es tu contenido: compártelo solo con tu grupo.
+        Comparte un paquete que tengas instalado y tus jugadores verán sus hechizos en el buscador, sus subclases en el
+        menú de subclases y sus dotes en el catálogo de dotes, mientras estén en esta mesa. Es tu contenido: compártelo
+        solo con tu grupo.
       </p>
 
       {shared === null ? (
@@ -86,7 +81,7 @@ function DmPacks({ tableId }: { tableId: string }) {
                 <div>
                   <strong>{pack.name}</strong>
                   <p className="muted">
-                    {contents(pack.spellCount, pack.subclassCount)} · compartido el{" "}
+                    {packContents(pack.spellCount, pack.subclassCount, pack.featCount)} · compartido el{" "}
                     {new Date(pack.updatedAt).toLocaleDateString("es-MX")}
                   </p>
                 </div>
@@ -99,7 +94,7 @@ function DmPacks({ tableId }: { tableId: string }) {
                       onClick={() =>
                         void run(async () => {
                           const updated = await shareTablePack(tableId, pack.slug);
-                          return `Actualizado en la mesa: ${contents(updated.spellCount, updated.subclassCount)}.`;
+                          return `Actualizado en la mesa: ${packContents(updated.spellCount, updated.subclassCount, updated.featCount)}.`;
                         })
                       }
                     >
@@ -136,7 +131,7 @@ function DmPacks({ tableId }: { tableId: string }) {
           <select value={selected} aria-label="Paquete" onChange={(event) => setChoice(event.target.value)}>
             {mine.map((pack) => (
               <option key={pack.slug} value={pack.slug}>
-                {pack.name} ({contents(pack.spellCount, pack.subclassCount)})
+                {pack.name} ({packContents(pack.spellCount, pack.subclassCount, pack.featCount)})
                 {sharedSlugs.has(pack.slug) ? " · ya compartido" : ""}
               </option>
             ))}
@@ -148,7 +143,7 @@ function DmPacks({ tableId }: { tableId: string }) {
             onClick={() =>
               void run(async () => {
                 const done = await shareTablePack(tableId, selected);
-                return `"${done.name}" compartido: ${contents(done.spellCount, done.subclassCount)}.`;
+                return `"${done.name}" compartido: ${packContents(done.spellCount, done.subclassCount, done.featCount)}.`;
               })
             }
           >
@@ -178,7 +173,9 @@ function PlayerPacks({ tableId }: { tableId: string }) {
           <li key={pack.key}>
             <div>
               <strong>{pack.name}</strong>
-              <p className="muted">{contents(pack.spells.length, pack.subclasses.length)}</p>
+              <p className="muted">
+                {packContents(pack.spells.length, pack.subclasses.length, (pack.feats ?? []).length)}
+              </p>
             </div>
           </li>
         ))}

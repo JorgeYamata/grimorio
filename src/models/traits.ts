@@ -17,7 +17,7 @@ export function featFromDefinition(
     source,
     description: definition.description,
     effects: definition.effects.map((effect) => ({ ...effect })),
-    sheetEffects: [],
+    sheetEffects: (definition.sheetEffects ?? []).map((effect) => ({ ...effect })),
   };
 }
 

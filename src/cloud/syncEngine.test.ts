@@ -11,6 +11,7 @@ function memoryRemote(): Remote & { rows: Record<SyncedTable, Map<string, Remote
     characters: new Map<string, RemoteRow>(),
     spells: new Map<string, RemoteRow>(),
     subclasses: new Map<string, RemoteRow>(),
+    feats: new Map<string, RemoteRow>(),
   };
   return {
     rows,

@@ -3,6 +3,7 @@ import type { Character } from "../models/character";
 import { migrateCharacter } from "../models/migrations";
 import { spellSchema, type Spell } from "../models/spell";
 import { customSubclassSchema, type CustomSubclass } from "../models/subclass";
+import { customFeatSchema, type CustomFeat } from "../models/customFeat";
 import { planSync } from "./syncPlan";
 
 // Lo que la sincronización necesita de la nube. Supabase lo implementa en cloudRemote.ts;
@@ -73,6 +74,20 @@ export async function syncAll(remote: Remote, userId: string): Promise<SyncResul
     result.errors.push(`Subclases: ${errorText(error)}`);
   }
 
+  // Igual con las dotes de los paquetes (supabase/dotes.sql).
+  try {
+    await syncTable<CustomFeat>(remote, "feats", result, {
+      readLocal: () => db.feats.toArray(),
+      version: (feat) => feat.updatedAt,
+      parse: (data) => customFeatSchema.parse(data),
+      writeLocal: async (feats) => {
+        await db.feats.bulkPut(feats);
+      },
+    });
+  } catch (error) {
+    result.errors.push(`Dotes: ${errorText(error)}`);
+  }
+
   await setMeta(META_OWNER, userId);
   await setMeta(META_LAST_SYNC, new Date().toISOString());
   return result;
@@ -82,6 +97,7 @@ const TABLE_LABELS: Record<SyncedTable, string> = {
   characters: "Personaje",
   spells: "Hechizo",
   subclasses: "Subclase",
+  feats: "Dote",
 };
 
 interface TableAdapter<T extends { id: string }> {
@@ -150,12 +166,13 @@ async function syncTable<T extends { id: string }>(
 export async function clearLocalData(): Promise<void> {
   await db.transaction(
     "rw",
-    [db.characters, db.spells, db.subclasses, db.sharedPacks, db.tombstones, db.meta],
+    [db.characters, db.spells, db.subclasses, db.feats, db.sharedPacks, db.tombstones, db.meta],
     async () => {
       await Promise.all([
         db.characters.clear(),
         db.spells.clear(),
         db.subclasses.clear(),
+        db.feats.clear(),
         db.sharedPacks.clear(),
         db.tombstones.clear(),
         db.meta.clear(),

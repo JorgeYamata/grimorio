@@ -7,6 +7,7 @@ const tableNames: Record<SyncedTable, string> = {
   characters: "characters",
   spells: "custom_spells",
   subclasses: "custom_subclasses",
+  feats: "custom_feats",
 };
 
 interface Row {

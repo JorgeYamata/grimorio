@@ -1,7 +1,7 @@
 import { useLiveQuery } from "dexie-react-hooks";
 import { lazy, Suspense, useEffect } from "react";
-import { setCustomSubclasses } from "../content/customContent";
-import { listCustomSubclasses } from "../db/spellRepository";
+import { setCustomFeats, setCustomSubclasses } from "../content/customContent";
+import { listCustomFeats, listCustomSubclasses } from "../db/spellRepository";
 import { Link, NavLink, Outlet } from "react-router";
 import { dismissReceived, startCloudSync, useCloudState } from "../cloud/cloudSync";
 import { listMyTables } from "../cloud/tablesApi";
@@ -33,6 +33,8 @@ export default function AppLayout() {
   // Se cargan aquí una vez; al cambiar, esta pantalla se vuelve a dibujar y las hojas con ella.
   const customSubclasses = useLiveQuery(listCustomSubclasses, []);
   if (customSubclasses) setCustomSubclasses(customSubclasses);
+  const customFeats = useLiveQuery(listCustomFeats, []);
+  if (customFeats) setCustomFeats(customFeats);
 
   // Arranca la sincronización con la nube (si está configurada y hay sesión iniciada).
   useEffect(() => startCloudSync(), []);

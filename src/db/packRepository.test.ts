@@ -16,15 +16,22 @@ describe("paquetes instalados", () => {
   it("importa, actualiza (quitando lo que ya no viene) y quita un paquete", async () => {
     await importPack(parsePackCsv([header, row("Uno"), row("Dos")].join("\n"), "Mis libros", "2024"));
     expect(installedPacks(await db.spells.toArray())).toEqual([
-      { slug: "mis-libros", name: "Mis libros", spellCount: 2, subclassCount: 0, editions: ["2024"] },
+      { slug: "mis-libros", name: "Mis libros", spellCount: 2, subclassCount: 0, featCount: 0, editions: ["2024"] },
     ]);
 
     const result = await importPack(parsePackCsv([header, row("Uno"), row("Tres")].join("\n"), "Mis libros", "2024"));
-    expect(result).toEqual({ added: 2, removed: 1, subclassesAdded: 0, subclassesRemoved: 0 });
+    expect(result).toEqual({
+      added: 2,
+      removed: 1,
+      subclassesAdded: 0,
+      subclassesRemoved: 0,
+      featsAdded: 0,
+      featsRemoved: 0,
+    });
     expect((await db.spells.toArray()).map((spell) => spell.name).sort()).toEqual(["Tres", "Uno"]);
     expect(await db.tombstones.count()).toBe(1); // "Dos" se borra también de la nube
 
-    expect(await removePack("mis-libros")).toEqual({ spells: 2, subclasses: 0 });
+    expect(await removePack("mis-libros")).toEqual({ spells: 2, subclasses: 0, feats: 0 });
     expect(await db.spells.count()).toBe(0);
   });
 
@@ -48,12 +55,12 @@ describe("paquetes instalados", () => {
       );
     await importPack(pack(["Juramento A", "Juramento B"]));
     expect(installedPacks([], await db.subclasses.toArray())).toEqual([
-      { slug: "mis-libros", name: "Mis libros", spellCount: 0, subclassCount: 2, editions: ["2014"] },
+      { slug: "mis-libros", name: "Mis libros", spellCount: 0, subclassCount: 2, featCount: 0, editions: ["2014"] },
     ]);
     const result = await importPack(pack(["Juramento A"]));
     expect(result.subclassesRemoved).toBe(1);
     expect(await db.tombstones.where("table").equals("subclasses").count()).toBe(1);
-    expect(await removePack("mis-libros")).toEqual({ spells: 0, subclasses: 1 });
+    expect(await removePack("mis-libros")).toEqual({ spells: 0, subclasses: 1, feats: 0 });
     expect(await db.subclasses.count()).toBe(0);
   });
 });

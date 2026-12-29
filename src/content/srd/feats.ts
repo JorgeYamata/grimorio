@@ -1,4 +1,4 @@
-import type { Edition, FeatCategory, FeatEffect } from "../../models/character";
+import type { Edition, FeatCategory, FeatEffect, ItemEffect } from "../../models/character";
 
 export interface FeatDefinition {
   id: string;
@@ -12,6 +12,8 @@ export interface FeatDefinition {
   // "**Nombre.**" al inicio de un párrafo se muestra en negritas.
   text: string;
   effects: FeatEffect[]; // lo que la app aplica sola
+  sheetEffects?: ItemEffect[]; // efectos avanzados (solo las dotes de paquetes)
+  prerequisite?: string; // requisito (solo las dotes de paquetes)
 }
 
 const SRD51 = { edition: "2014" as const, source: "SRD 5.1" };

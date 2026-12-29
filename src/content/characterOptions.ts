@@ -4,6 +4,8 @@ import { BACKGROUNDS, type BackgroundDefinition } from "./srd/backgrounds";
 import { CLASSES, type ClassDefinition } from "./srd/classes";
 import { FEATS, type FeatDefinition } from "./srd/feats";
 import { SPECIES, type SpeciesDefinition } from "./srd/species";
+import { getCustomFeats } from "./customContent";
+import type { CustomFeat } from "../models/customFeat";
 
 // Consultas al contenido de reglas incluido en la app. Todo se filtra por edición
 // para que un personaje de 2024 nunca vea opciones de 2014, y al revés.
@@ -33,12 +35,36 @@ export function findBackground(id: string | null | undefined): BackgroundDefinit
   return id ? BACKGROUNDS.find((definition) => definition.id === id) : undefined;
 }
 
+// Una dote de paquete con la misma forma que las del SRD (su texto es la descripción del paquete).
+export function packFeatDefinition(feat: CustomFeat): FeatDefinition {
+  return {
+    id: feat.id,
+    edition: feat.edition,
+    source: feat.source,
+    name: feat.name,
+    category: feat.category,
+    description: feat.prerequisite ? `Requisito: ${feat.prerequisite}` : "",
+    text: feat.description,
+    effects: feat.effects,
+    sheetEffects: feat.sheetEffects,
+    prerequisite: feat.prerequisite,
+  };
+}
+
+// Las del SRD y las de tus paquetes (y los de tu mesa) de esa edición.
 export function featsFor(edition: Edition): FeatDefinition[] {
-  return FEATS.filter((definition) => definition.edition === edition);
+  const custom = getCustomFeats()
+    .filter((feat) => feat.edition === edition)
+    .map(packFeatDefinition);
+  return [...FEATS.filter((definition) => definition.edition === edition), ...custom];
 }
 
 export function findFeat(id: string | null | undefined): FeatDefinition | undefined {
-  return id ? FEATS.find((definition) => definition.id === id) : undefined;
+  if (!id) return undefined;
+  const srd = FEATS.find((definition) => definition.id === id);
+  if (srd) return srd;
+  const custom = getCustomFeats().find((feat) => feat.id === id);
+  return custom ? packFeatDefinition(custom) : undefined;
 }
 
 // Reconoce el nombre de una clase escrito a mano ("Clérigo", "clériga", "Bruja"…).

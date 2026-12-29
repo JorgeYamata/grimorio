@@ -1,4 +1,5 @@
 import type { CustomSubclass } from "../models/subclass";
+import type { CustomFeat } from "../models/customFeat";
 
 // Contenido del jugador que los cálculos de la hoja necesitan leer al momento (sus subclases de paquetes,
 // compartidas en la mesa o creadas en el asistente). AppLayout lo mantiene al día desde la base local;
@@ -19,4 +20,15 @@ export function customContentLoaded(): boolean {
 
 export function getCustomSubclasses(): CustomSubclass[] {
   return customSubclasses;
+}
+
+// Dotes de los paquetes (tuyos y de la mesa): salen en el catálogo de dotes junto a las del SRD.
+let customFeats: CustomFeat[] = [];
+
+export function setCustomFeats(list: CustomFeat[]): void {
+  customFeats = list;
+}
+
+export function getCustomFeats(): CustomFeat[] {
+  return customFeats;
 }
