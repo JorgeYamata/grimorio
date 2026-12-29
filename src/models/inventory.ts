@@ -19,6 +19,8 @@ export function createInventoryItem(name: string, category: ItemCategory): Inven
     requiresAttunement: false,
     effects: [],
     charges: null,
+    uses: [],
+    rechargeDice: null,
     armor: category === "armor" ? { type: "light", baseAc: 11, stealthDisadvantage: false } : null,
     acBonus: category === "shield" ? 2 : 0,
     weapon: category === "weapon" ? defaultWeapon() : null,

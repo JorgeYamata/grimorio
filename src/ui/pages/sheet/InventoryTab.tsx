@@ -12,6 +12,8 @@ import {
 } from "../../../models/character";
 import { findWeapon, weaponsFor } from "../../../content/srd/weapons";
 import { createMagicItem, findMagicItem, MAGIC_ITEMS } from "../../../content/srd/magicItems";
+import { ARMORS, createArmorItem, findArmor } from "../../../content/srd/armors";
+import ItemUseButtons from "../../components/ItemUseButtons";
 import { attunedCount, isItemActive, MAX_ATTUNED } from "../../../rules/core/itemEffects";
 import {
   adjustQuantity,
@@ -32,6 +34,19 @@ import { coinLabels, encumbranceRuleLabels, formatNumber, itemCategoryLabels, lo
 import { convertDistances, useDistanceUnits } from "../../units";
 
 const coinOrder: (keyof Currency)[] = ["cp", "sp", "ep", "gp", "pp"];
+const armorGroupLabels = { light: "Ligeras", medium: "Medias", heavy: "Pesadas", shield: "Escudo" } as const;
+
+// Normal, +1, +2 o +3 (armas y armaduras mágicas).
+function BonusSelect({ value, onChange, label }: { value: number; onChange: (value: number) => void; label: string }) {
+  return (
+    <select value={value} aria-label={label} onChange={(e) => onChange(Number(e.target.value))}>
+      <option value={0}>Normal</option>
+      <option value={1}>+1</option>
+      <option value={2}>+2</option>
+      <option value={3}>+3</option>
+    </select>
+  );
+}
 const equippableCategories: ItemCategory[] = ["weapon", "armor", "shield", "magic", "other"];
 
 export default function InventoryTab() {
@@ -43,6 +58,9 @@ export default function InventoryTab() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [weaponId, setWeaponId] = useState("");
   const [magicId, setMagicId] = useState("");
+  const [weaponBonus, setWeaponBonus] = useState(0); // arma mágica +1/+2/+3
+  const [armorId, setArmorId] = useState("");
+  const [armorBonus, setArmorBonus] = useState(0);
   const attuned = attunedCount(character.inventory);
 
   const saveInventory = (inventory: InventoryItem[]) => updateCharacter(character.id, { inventory });
@@ -59,9 +77,30 @@ export default function InventoryTab() {
   function handleAddWeapon() {
     const definition = findWeapon(character.edition, weaponId);
     if (!definition) return;
-    const item = createWeaponItem(definition, defaultWeaponProficiency(definition.martial, character.classes));
+    const base = createWeaponItem(definition, defaultWeaponProficiency(definition.martial, character.classes));
+    // Arma +1/+2/+3: suma al ataque y al daño.
+    const item =
+      weaponBonus > 0 && base.weapon
+        ? {
+            ...base,
+            name: `${base.name} +${weaponBonus}`,
+            category: "weapon" as const,
+            value: 0,
+            weapon: { ...base.weapon, attackBonus: weaponBonus, damageBonus: weaponBonus },
+          }
+        : base;
     void saveInventory([...character.inventory, item]);
     setWeaponId("");
+    setWeaponBonus(0);
+  }
+
+  // Armadura o escudo del catálogo SRD, normal o mágico.
+  function handleAddArmor() {
+    const definition = findArmor(armorId);
+    if (!definition) return;
+    void saveInventory([...character.inventory, createArmorItem(definition, armorBonus)]);
+    setArmorId("");
+    setArmorBonus(0);
   }
 
   // Objeto mágico del catálogo SRD con sus efectos ya listos.
@@ -203,11 +242,32 @@ export default function InventoryTab() {
                 ))}
             </optgroup>
           </select>
+          <BonusSelect value={weaponBonus} onChange={setWeaponBonus} label="Bonificador mágico del arma" />
           <button type="button" className="button" disabled={!weaponId} onClick={handleAddWeapon}>
             Agregar arma
           </button>
         </div>
         <p className="hint">Las armas aparecen en la pestaña Combate con su ataque y su daño listos para tirar.</p>
+
+        <div className="add-item">
+          <select value={armorId} aria-label="Armadura del catálogo" onChange={(e) => setArmorId(e.target.value)}>
+            <option value="">Agregar una armadura o escudo…</option>
+            {(["light", "medium", "heavy", "shield"] as const).map((type) => (
+              <optgroup key={type} label={armorGroupLabels[type]}>
+                {ARMORS.filter((armor) => armor.type === type).map((armor) => (
+                  <option key={armor.id} value={armor.id}>
+                    {armor.name} · {armor.type === "shield" ? `+${armor.baseAc}` : `CA ${armor.baseAc}`}
+                    {armor.type === "light" ? " + DES" : armor.type === "medium" ? " + DES (máx. 2)" : ""}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+          <BonusSelect value={armorBonus} onChange={setArmorBonus} label="Bonificador mágico de la armadura" />
+          <button type="button" className="button" disabled={!armorId} onClick={handleAddArmor}>
+            Agregar armadura
+          </button>
+        </div>
 
         <div className="add-item">
           <select value={magicId} aria-label="Objeto mágico del catálogo" onChange={(e) => setMagicId(e.target.value)}>
@@ -254,6 +314,13 @@ export default function InventoryTab() {
                       {isItemActive(item) && <span className="item-tag">✦ Activo</span>}
                     </div>
                     {details.length > 0 && <div className="item-meta muted">{details.join(" · ")}</div>}
+                    <ItemUseButtons
+                      character={character}
+                      item={item}
+                      onSave={(next) =>
+                        saveInventory(character.inventory.map((entry) => (entry.id === next.id ? next : entry)))
+                      }
+                    />
                   </div>
 
                   <div className="item-actions">
@@ -277,7 +344,7 @@ export default function InventoryTab() {
                       </button>
                     </div>
 
-                    {item.charges && (
+                    {item.charges && item.uses.length === 0 && (
                       <button
                         type="button"
                         className="button small"

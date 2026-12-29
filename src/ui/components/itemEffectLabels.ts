@@ -28,6 +28,7 @@ export const effectWeaponsLabels: Record<EffectWeapons, string> = {
 export const itemEffectTargetLabels: Record<BonusTarget, string> = {
   ac: "CA",
   save: "Tiradas de salvación",
+  check: "Pruebas de característica",
   attack: "Ataque con armas",
   damage: "Daño con armas",
   initiative: "Iniciativa",

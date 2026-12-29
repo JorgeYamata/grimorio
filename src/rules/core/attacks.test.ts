@@ -91,7 +91,7 @@ describe("ataques con armas", () => {
   });
 
   it("lista primero las armas equipadas y omite las que no tienen datos o cantidad 0", () => {
-    const base = { description: "", weight: 0, value: 0, properties: "", attuned: false, requiresAttunement: false, effects: [], charges: null, armor: null, acBonus: 0 };
+    const base = { description: "", weight: 0, value: 0, properties: "", attuned: false, requiresAttunement: false, effects: [], charges: null, uses: [], rechargeDice: null, armor: null, acBonus: 0 };
     const list = attackableWeapons([
       { ...base, id: "a", name: "Daga", category: "weapon", quantity: 1, equipped: false, weapon: longsword },
       { ...base, id: "b", name: "Espada", category: "weapon", quantity: 1, equipped: true, weapon: longsword },

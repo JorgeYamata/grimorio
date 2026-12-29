@@ -4933,3 +4933,16 @@ textarea:disabled {
   padding: 0.2rem 0.4rem;
   font-size: 0.85rem;
 }
+
+/* Usos de varitas y pociones */
+.item-uses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+.item-use {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}

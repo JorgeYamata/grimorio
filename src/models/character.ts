@@ -205,7 +205,8 @@ export const itemEffectSchema = z.discriminatedUnion("kind", [
   // Bono a un valor de la hoja (Anillo de protección: +1 CA y +1 salvaciones).
   z.object({
     kind: z.literal("bonus"),
-    target: z.enum(["ac", "attack", "damage", "save", "initiative", "speed", "spellAttack", "spellDc"]),
+    // check = pruebas de característica (habilidades e iniciativa), p. ej. Piedra de la suerte.
+    target: z.enum(["ac", "attack", "damage", "save", "check", "initiative", "speed", "spellAttack", "spellDc"]),
     value: z.number().int().min(-10).max(30),
     condition: z.enum(["always", "unarmored"]).default("always"), // unarmored: sin armadura ni escudo
   }),
@@ -237,12 +238,32 @@ export const itemEffectSchema = z.discriminatedUnion("kind", [
   z.object({
     kind: z.literal("weaponExtra"),
     label: z.string().trim().min(1, "Ponle nombre al dado extra").max(40),
-    dice: z.string().trim().regex(/^\d+d\d+(\s*[+-]\s*\d+(d\d+)?)*$/i, 'Los dados deben ser como "1d4" o "1d8+2"'),
+    dice: z
+      .string()
+      .trim()
+      .regex(/^\d+d\d+(\s*[+-]\s*\d+(d\d+)?)*$/i, 'Los dados deben ser como "1d4" o "1d8+2"'),
     weapons: effectWeaponsSchema,
     note: z.string().trim().max(120).default(""),
   }),
 ]);
 export type ItemEffect = z.infer<typeof itemEffectSchema>;
+
+const diceRegex = /^\d+d\d+([+-]\d+)?$/i;
+
+// Uso de un objeto con cargas o consumible: varita (gasta cargas) o poción (gasta una unidad).
+export const itemUseSchema = z.object({
+  label: z.string().trim().min(1).max(60), // "Proyectil mágico", "Beber"
+  cost: z.number().int().min(0).max(20).default(1), // cargas que gasta (0 = no gasta)
+  dice: z.string().trim().regex(diceRegex, 'Los dados deben ser como "8d6" o "2d4+2"'),
+  perCharge: z.string().trim().regex(diceRegex).nullable().default(null), // dados extra por cada carga de más
+  kind: z.enum(["damage", "healing"]).default("damage"),
+  damageType: damageTypeSchema.nullable().default(null),
+  save: z
+    .object({ ability: abilitySchema, dc: z.number().int().min(1).max(30), half: z.boolean() })
+    .nullable()
+    .default(null),
+});
+export type ItemUse = z.infer<typeof itemUseSchema>;
 
 export const inventoryItemSchema = z.object({
   id: z.string().min(1),
@@ -264,6 +285,8 @@ export const inventoryItemSchema = z.object({
       max: z.number().int().min(1, "El máximo de usos debe ser al menos 1"),
     })
     .nullable(),
+  uses: z.array(itemUseSchema).max(6).default([]), // botones de uso (varitas, pociones)
+  rechargeDice: z.string().trim().regex(diceRegex).nullable().default(null), // cargas que recupera al amanecer
   // Solo para armaduras. null = no es armadura.
   armor: z
     .object({

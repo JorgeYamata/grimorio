@@ -51,7 +51,7 @@ export interface ItemModifiers {
 export function itemModifiers(source: SheetEffectSource, unarmored = false): ItemModifiers {
   const result: ItemModifiers = {
     scores: [],
-    bonus: { ac: 0, attack: 0, damage: 0, save: 0, initiative: 0, speed: 0, spellAttack: 0, spellDc: 0 },
+    bonus: { ac: 0, attack: 0, damage: 0, save: 0, check: 0, initiative: 0, speed: 0, spellAttack: 0, spellDc: 0 },
     resistances: [],
   };
   for (const { effect, source: name } of activeItemEffects(source)) {

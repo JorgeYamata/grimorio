@@ -1,4 +1,4 @@
-import type { InventoryItem, ItemEffect } from "../../models/character";
+import type { InventoryItem, ItemCategory, ItemEffect, ItemUse } from "../../models/character";
 import { createInventoryItem } from "../../models/inventory";
 
 // Objetos mágicos del SRD (5.1 y 5.2.1) cuyos números la hoja calcula sola. Solo la mecánica, con
@@ -11,7 +11,32 @@ export interface MagicItemDefinition {
   weight: number;
   description: string;
   effects: ItemEffect[];
+  category?: ItemCategory; // "magic" si no se indica; las pociones son consumibles
+  charges?: number; // cargas máximas (varitas)
+  rechargeDice?: string; // cargas que recupera al amanecer
+  uses?: ItemUse[]; // botones de uso
 }
+
+const wandUse = (label: string, dice: string, perCharge: string, extra: Partial<ItemUse> = {}): ItemUse => ({
+  label,
+  cost: 1,
+  dice,
+  perCharge,
+  kind: "damage",
+  damageType: null,
+  save: null,
+  ...extra,
+});
+const potion = (id: string, name: string, dice: string): MagicItemDefinition => ({
+  id,
+  name,
+  requiresAttunement: false,
+  weight: 0.5,
+  category: "consumable",
+  description: `Recuperas ${dice} puntos de golpe al beberla.`,
+  effects: [],
+  uses: [{ label: "Beber", cost: 0, dice, perCharge: null, kind: "healing", damageType: null, save: null }],
+});
 
 const bonus = (
   target: Extract<ItemEffect, { kind: "bonus" }>["target"],
@@ -128,6 +153,70 @@ export const MAGIC_ITEMS: MagicItemDefinition[] = [
   })),
 ];
 
+// Objetos con cargas o de un solo uso.
+MAGIC_ITEMS.push(
+  {
+    id: "stone-of-good-luck",
+    name: "Piedra de la suerte",
+    requiresAttunement: true,
+    weight: 0,
+    description: "+1 a las pruebas de característica y a las tiradas de salvación.",
+    effects: [bonus("check", 1), bonus("save", 1)],
+  },
+  {
+    id: "ioun-stone-protection",
+    name: "Piedra Ioun de protección",
+    requiresAttunement: true,
+    weight: 0,
+    description: "Orbita tu cabeza: +1 a la CA.",
+    effects: [bonus("ac", 1)],
+  },
+  {
+    id: "wand-of-magic-missiles",
+    name: "Varita de proyectiles mágicos",
+    requiresAttunement: false,
+    weight: 1,
+    description:
+      "7 cargas. Lanza Proyectil mágico: 1 carga son 3 dardos, cada carga de más agrega uno. Recupera 1d6+1 al amanecer.",
+    effects: [],
+    charges: 7,
+    rechargeDice: "1d6+1",
+    uses: [wandUse("Proyectil mágico", "3d4+3", "1d4+1", { damageType: "force" })],
+  },
+  {
+    id: "wand-of-fireballs",
+    name: "Varita de bolas de fuego",
+    requiresAttunement: true,
+    weight: 1,
+    description:
+      "7 cargas (sintonía con un lanzador). Bola de fuego: 8d6, +1d6 por carga de más; salvación de DES CD 15, mitad si la supera. Recupera 1d6+1 al amanecer.",
+    effects: [],
+    charges: 7,
+    rechargeDice: "1d6+1",
+    uses: [
+      wandUse("Bola de fuego", "8d6", "1d6", { damageType: "fire", save: { ability: "dex", dc: 15, half: true } }),
+    ],
+  },
+  {
+    id: "wand-of-lightning-bolts",
+    name: "Varita de relámpagos",
+    requiresAttunement: true,
+    weight: 1,
+    description:
+      "7 cargas (sintonía con un lanzador). Relámpago: 8d6, +1d6 por carga de más; salvación de DES CD 15, mitad si la supera. Recupera 1d6+1 al amanecer.",
+    effects: [],
+    charges: 7,
+    rechargeDice: "1d6+1",
+    uses: [
+      wandUse("Relámpago", "8d6", "1d6", { damageType: "lightning", save: { ability: "dex", dc: 15, half: true } }),
+    ],
+  },
+  potion("potion-of-healing", "Poción de curación", "2d4+2"),
+  potion("potion-of-greater-healing", "Poción de curación mayor", "4d4+4"),
+  potion("potion-of-superior-healing", "Poción de curación superior", "8d4+8"),
+  potion("potion-of-supreme-healing", "Poción de curación suprema", "10d4+20"),
+);
+
 export function findMagicItem(id: string): MagicItemDefinition | undefined {
   return MAGIC_ITEMS.find((item) => item.id === id);
 }
@@ -135,11 +224,14 @@ export function findMagicItem(id: string): MagicItemDefinition | undefined {
 // Un objeto del catálogo, listo para el inventario.
 export function createMagicItem(definition: MagicItemDefinition): InventoryItem {
   return {
-    ...createInventoryItem(definition.name, "magic"),
+    ...createInventoryItem(definition.name, definition.category ?? "magic"),
     weight: definition.weight,
     description: definition.description,
     requiresAttunement: definition.requiresAttunement,
     effects: definition.effects.map((effect) => ({ ...effect })),
-    equipped: !definition.requiresAttunement,
+    equipped: !definition.requiresAttunement && definition.effects.length > 0,
+    charges: definition.charges ? { current: definition.charges, max: definition.charges } : null,
+    rechargeDice: definition.rechargeDice ?? null,
+    uses: (definition.uses ?? []).map((use) => ({ ...use })),
   };
 }

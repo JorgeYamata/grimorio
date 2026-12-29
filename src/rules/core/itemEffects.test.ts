@@ -115,7 +115,8 @@ describe("objetos mágicos", () => {
   });
 
   it("todos los objetos del catálogo tienen nombre y efectos", () => {
-    for (const definition of MAGIC_ITEMS) expect(definition.effects.length).toBeGreaterThan(0);
+    for (const definition of MAGIC_ITEMS)
+      expect(definition.effects.length + (definition.uses ?? []).length).toBeGreaterThan(0);
     expect(new Set(MAGIC_ITEMS.map((definition) => definition.id)).size).toBe(MAGIC_ITEMS.length);
   });
 });

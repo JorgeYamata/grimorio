@@ -116,7 +116,8 @@ export function computeStats(character: Character): CharacterStats {
       // Polivalente / Atleta excepcional: medio bonificador si no tiene competencia.
       bonus:
         modifiers[ability] +
-        (skill === "none" ? halfProficiency(character, ability, bonus) : proficiencyContribution(skill, bonus)),
+        (skill === "none" ? halfProficiency(character, ability, bonus) : proficiencyContribution(skill, bonus)) +
+        items.bonus.check,
     };
   });
 
@@ -165,6 +166,7 @@ export function computeStats(character: Character): CharacterStats {
       effects.initiative +
       sheet.bonus.initiative +
       items.bonus.initiative +
+      items.bonus.check + // la iniciativa es una prueba de Destreza
       halfProficiency(character, "dex", bonus),
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
     speed:

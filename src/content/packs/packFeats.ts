@@ -121,6 +121,7 @@ const BASIC: Record<string, FeatEffect["target"]> = {
 };
 const BONUS: Record<string, Extract<ItemEffect, { kind: "bonus" }>["target"]> = {
   salvaciones: "save",
+  pruebas: "check",
   ataque: "attack",
   dano: "damage",
   ataque_conjuro: "spellAttack",
@@ -276,7 +277,7 @@ export const EXAMPLE_FEATS: Row[] = [
 // Ayuda para la página de Ajustes: qué efectos se pueden escribir.
 export const EFFECT_HELP = [
   'ca, iniciativa, velocidad, pg, pg_por_nivel: "valor" (y "competencia": "sí" para sumar tu competencia)',
-  'salvaciones, ataque, dano, ataque_conjuro, cd_conjuros: "valor"',
+  'salvaciones, pruebas, ataque, dano, ataque_conjuro, cd_conjuros: "valor"',
   'ventaja / desventaja: "en" (pruebas, salvaciones, ataques, iniciativa) y opcional "caracteristica" o "habilidad"',
   'resistencia: "dano" (fuego, veneno…) · fija: "caracteristica" y "valor"',
   'dano_armas: "valor", "competencia", "armas" (todas, cuerpo a cuerpo, distancia, pesadas)',
