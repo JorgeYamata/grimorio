@@ -16,6 +16,7 @@ import { parseFormula } from "../../rules/dice";
 import { armorTypeLabels, damageTypeLabels, itemCategoryLabels } from "../labels";
 import EditableField from "./EditableField";
 import ItemEffectsEditor from "./ItemEffectsEditor";
+import ItemUsesEditor from "./ItemUsesEditor";
 
 interface ItemEditorProps {
   item: InventoryItem;
@@ -174,6 +175,15 @@ export default function ItemEditor({ item, onSave }: ItemEditorProps) {
             onSave={(v) => onSave({ charges: { ...charges, max: Number(v) } })}
           />
         </div>
+      )}
+
+      {(charges || item.uses.length > 0 || item.category === "consumable" || item.category === "magic") && (
+        <ItemUsesEditor
+          uses={item.uses}
+          hasCharges={charges !== null}
+          rechargeDice={item.rechargeDice}
+          onSave={(changes) => onSave(changes)}
+        />
       )}
 
       {(item.category === "magic" || item.effects.length > 0 || item.requiresAttunement) && (
