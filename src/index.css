@@ -43,6 +43,19 @@ body {
   line-height: 1.55;
 }
 
+/* Fondo del templo inundado (Cristal arcano): fijo detrás de todo y oscurecido
+   para que el texto se lea; se funde con el fondo hacia abajo. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(180deg, rgb(7 21 23 / 0.55) 0%, rgb(7 21 23 / 0.82) 55%, var(--bg) 100%),
+    url("/arte/templo-inundado.webp") center top / cover no-repeat;
+}
+
 h1,
 h2,
 h3,
