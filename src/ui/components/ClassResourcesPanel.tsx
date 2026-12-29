@@ -12,6 +12,7 @@ import {
   type ResourceStatus,
 } from "../../rules/core/classFeatures";
 import { roll } from "../dice/diceStore";
+import { hasSacredWeapon, turnUndeadExtra } from "../../rules/core/classTraits";
 import { abilityLabels } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
 
@@ -60,13 +61,19 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
       resourcesUsed: changeResourceUse(character.resourcesUsed ?? {}, status, delta),
     });
 
-  function spend(status: ResourceStatus, amount: number, text: string) {
+  function spend(status: ResourceStatus, amount: number, text: string, activates?: { sacredWeapon?: boolean }) {
     if (amount < 1 || amount > status.remaining) return;
     if (status.key === resourceKey("barbarian", "rage")) {
       // Entrar en furia: gasta un uso y deja la hoja "en furia" (daño extra y ventaja en FUE).
       void updateCharacter(character.id, {
         resourcesUsed: changeResourceUse(character.resourcesUsed ?? {}, status, amount),
         combat: { ...character.combat, raging: true },
+      });
+    } else if (activates?.sacredWeapon) {
+      // Arma sagrada: gasta Canalizar divinidad y deja activo el bono de CAR a los ataques.
+      void updateCharacter(character.id, {
+        resourcesUsed: changeResourceUse(character.resourcesUsed ?? {}, status, amount),
+        combat: { ...character.combat, sacredWeapon: true },
       });
     } else {
       void save(status, amount);
@@ -76,7 +83,15 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
 
   function undo(status: ResourceStatus) {
     if (!lastUse || lastUse.key !== status.key) return;
-    void save(status, -lastUse.amount);
+    if (lastUse.text.startsWith("Arma sagrada")) {
+      // Deshacer Arma sagrada también la apaga.
+      void updateCharacter(character.id, {
+        resourcesUsed: changeResourceUse(character.resourcesUsed ?? {}, status, -lastUse.amount),
+        combat: { ...character.combat, sacredWeapon: false },
+      });
+    } else {
+      void save(status, -lastUse.amount);
+    }
     setLastUse(null);
   }
 
@@ -92,9 +107,12 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
       plan.formula && action.kind === "healing" ? "curación" : "",
       saveText,
     ].filter(Boolean);
+    const undead = action.special === "turnUndead" ? turnUndeadExtra(character, stats.modifiers.wis) : null;
+    if (undead?.note) parts.push(undead.note);
     const text = `${action.label}${parts.length > 0 ? `: ${parts.join(" · ")}` : ""}`;
-    spend(status, 1, text);
+    spend(status, 1, text, { sacredWeapon: action.special === "sacredWeapon" });
     if (plan.formula) void roll({ formula: plan.formula, label: text, character, online });
+    if (undead?.dice) void roll({ formula: undead.dice, label: `${action.label}: daño radiante`, character, online });
   }
 
   return (
@@ -108,6 +126,7 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
               ? rechargeLabels.short
               : rechargeLabels[definition.recharge];
           const actions = (definition.actions ?? [{ label: "Usar" }]).flatMap((action) => {
+            if (action.special === "sacredWeapon" && !hasSacredWeapon(character)) return [];
             const plan = planResourceAction(action, status, stats.modifiers, stats.proficiencyBonus);
             return plan ? [{ action, plan }] : [];
           });
@@ -155,6 +174,9 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
                     {plan.formula && ` (${plan.formula})`}
                     {plan.die && ` (${plan.die})`}
                     {plan.save && ` · CD ${plan.save.dc}`}
+                    {action.special === "turnUndead" &&
+                      turnUndeadExtra(character, stats.modifiers.wis).dice &&
+                      ` + ${turnUndeadExtra(character, stats.modifiers.wis).dice}`}
                   </button>
                 ))}
                 {isPool && (

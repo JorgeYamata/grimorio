@@ -14,6 +14,8 @@ import { activeEffects, summarizeEffects, type EffectSummary } from "./core/shee
 import { pactSlots, spellAttackBonus, spellSaveDc, spellSlots } from "./core/spellcasting";
 import { fastMovement } from "./core/martial";
 import { auraOfProtection, unarmoredMovement } from "./core/classCombat";
+import { classSaveProficiencies, halfProficiency } from "./core/classTraits";
+import { sacredWeaponBonus } from "./core/classTraits";
 
 export interface SaveStat {
   ability: Ability;
@@ -91,9 +93,10 @@ export function computeStats(character: Character): CharacterStats {
 
   // Aura de protección del paladín: su Carisma a todas sus salvaciones.
   const aura = auraOfProtection(character, modifiers.cha);
+  const classSaves = classSaveProficiencies(character); // Alma de diamante, Mente escurridiza…
   const saves = ABILITIES.map((ability) => {
     const own = character.proficiencies.saves.includes(ability);
-    const proficient = own || sheet.saves.has(ability);
+    const proficient = own || sheet.saves.has(ability) || classSaves.includes(ability);
     return {
       ability,
       proficient,
@@ -110,7 +113,10 @@ export function computeStats(character: Character): CharacterStats {
       ability,
       level: skill,
       ownLevel,
-      bonus: modifiers[ability] + proficiencyContribution(skill, bonus),
+      // Polivalente / Atleta excepcional: medio bonificador si no tiene competencia.
+      bonus:
+        modifiers[ability] +
+        (skill === "none" ? halfProficiency(character, ability, bonus) : proficiencyContribution(skill, bonus)),
     };
   });
 
@@ -154,7 +160,12 @@ export function computeStats(character: Character): CharacterStats {
     modifiers,
     saves,
     skills,
-    initiative: modifiers.dex + effects.initiative + sheet.bonus.initiative + items.bonus.initiative,
+    initiative:
+      modifiers.dex +
+      effects.initiative +
+      sheet.bonus.initiative +
+      items.bonus.initiative +
+      halfProficiency(character, "dex", bonus),
     passivePerception: 10 + (perception?.bonus ?? modifiers.wis),
     speed:
       character.combat.speed +
@@ -182,7 +193,7 @@ export function computeStats(character: Character): CharacterStats {
         experience.levelFromXp > level &&
         level < 20,
     },
-    attackBonus: sheet.bonus.attack + items.bonus.attack,
+    attackBonus: sheet.bonus.attack + items.bonus.attack + sacredWeaponBonus(character, modifiers.cha),
     damageBonus: sheet.bonus.damage + items.bonus.damage,
     extraDamage: sheet.extraDamage,
     extraProficiencies: sheet.proficiencies,

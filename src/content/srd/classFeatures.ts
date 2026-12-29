@@ -28,6 +28,8 @@ export interface ResourceAction {
   dice?: [level: number, dice: string][]; // dados según el nivel de clase
   bonus?: "spellAbility" | "classLevel" | Ability; // lo que se suma a los dados
   kind?: "healing" | "damage" | "healingOrDamage" | "die"; // die = se entrega el dado sin tirarlo
+  // turnUndead = suma Abrasar/Destruir muertos vivientes · sacredWeapon = activa Arma sagrada (devoción)
+  special?: "turnUndead" | "sacredWeapon";
   save?: { ability: Ability; dc: "spellAbility" | Ability }; // el objetivo se salva contra 8 + competencia + esto
   note?: string;
 }
@@ -330,7 +332,7 @@ const PROGRESSIONS: ClassProgression[] = [
         recharge: "short",
         uses: table([2, 1], [6, 2], [18, 3]),
         actions: [
-          { label: "Expulsar muertos vivientes", save: { ability: "wis", dc: "spellAbility" } },
+          { label: "Expulsar muertos vivientes", save: { ability: "wis", dc: "spellAbility" }, special: "turnUndead" },
           { label: "Opción de mi dominio" },
         ],
       },
@@ -391,7 +393,7 @@ const PROGRESSIONS: ClassProgression[] = [
             save: { ability: "con", dc: "spellAbility" },
             note: "Cura a una criatura, o le hace daño radiante o necrótico (mitad si supera la salvación).",
           },
-          { label: "Expulsar muertos vivientes", save: { ability: "wis", dc: "spellAbility" } },
+          { label: "Expulsar muertos vivientes", save: { ability: "wis", dc: "spellAbility" }, special: "turnUndead" },
           { label: "Opción de mi subclase" },
         ],
       },
@@ -671,7 +673,20 @@ const PROGRESSIONS: ClassProgression[] = [
         recharge: "long",
         uses: { kind: "perLevel", from: 1, times: 5 },
       },
-      { id: "channel", name: "Canalizar divinidad", recharge: "short", uses: table([3, 1]) },
+      {
+        id: "channel",
+        name: "Canalizar divinidad",
+        recharge: "short",
+        uses: table([3, 1]),
+        actions: [
+          {
+            label: "Arma sagrada",
+            special: "sacredWeapon",
+            note: "Juramento de devoción: suma tu CAR a los ataques con armas",
+          },
+          { label: "Opción de mi juramento" },
+        ],
+      },
       {
         id: "cleansingTouch",
         name: "Toque purificador",
@@ -733,6 +748,12 @@ const PROGRESSIONS: ClassProgression[] = [
         actions: [
           { label: "Sentido divino" },
           { label: "Abjurar enemigos", minLevel: 9, save: { ability: "wis", dc: "spellAbility" } },
+          {
+            label: "Arma sagrada",
+            minLevel: 3,
+            special: "sacredWeapon",
+            note: "Juramento de devoción: suma tu CAR a los ataques con armas",
+          },
           { label: "Opción de mi juramento" },
         ],
       },

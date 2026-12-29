@@ -14,6 +14,7 @@ import {
   styleBonus,
 } from "../../rules/core/classCombat";
 import SmitePanel from "./SmitePanel";
+import { hasSacredWeapon, sacredWeaponBonus } from "../../rules/core/classTraits";
 import { weaponEffects } from "../../rules/core/itemEffects";
 import { classResources, resourceKey } from "../../rules/core/classFeatures";
 import { canRecklessAttack, isRaging, martialAttack, rageDamage, type AttackExtra } from "../../rules/core/martial";
@@ -56,6 +57,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
   const monkDie = martialArtsDie(character);
   const monkStrike = monkDie ? monkUnarmedStrike(monkDie, stats.modifiers, stats.proficiencyBonus) : null;
   const perAction = attacksPerAction(character);
+  const sacredBonus = sacredWeaponBonus(character, stats.modifiers.cha); // Arma sagrada: solo con armas
   const masteryMax = masteryCount(character);
   const mastered = chosenMasteries(character.inventory);
   const setMastery = (item: InventoryItem & { weapon: Weapon }, chosen: boolean) => {
@@ -96,6 +98,20 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
         <p className="hint">Ataque extra: haces {perAction} ataques cada vez que usas la acción de Atacar.</p>
       )}
       <SmitePanel character={character} stats={stats} online={online} />
+      {character.combat.sacredWeapon && hasSacredWeapon(character) && (
+        <div className="martial-bar">
+          <span className="rage-status">
+            ✨ Arma sagrada: {formatModifier(Math.max(1, stats.modifiers.cha))} a los ataques con armas (ya sumado)
+          </span>
+          <button
+            type="button"
+            className="button small"
+            onClick={() => void updateCharacter(character.id, { combat: { ...character.combat, sacredWeapon: false } })}
+          >
+            Terminar
+          </button>
+        </div>
+      )}
 
       {masteryMax > 0 && (
         <p className="hint">
@@ -294,7 +310,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
           <div className="attack-actions">
             <RollButton
               label="Golpe desarmado"
-              bonus={(monkStrike?.attackBonus ?? unarmedBase.attackBonus) + stats.attackBonus}
+              bonus={(monkStrike?.attackBonus ?? unarmedBase.attackBonus) + stats.attackBonus - sacredBonus}
               character={character}
               test={{ kind: "attack", ability: monkStrike?.ability ?? "str", reckless }}
               caption="Ataque"

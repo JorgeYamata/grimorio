@@ -1,5 +1,6 @@
 import type { Ability, Character, DamageType, FeatInstance, InventoryItem, ItemEffect } from "../../models/character";
 import { effectiveScores } from "./effects";
+import { capstoneIncreases } from "./classTraits";
 
 // Objetos mágicos y dotes con efectos calculables: fijan características, suman a CA, salvaciones o conjuros,
 // dan ventaja, resistencias o daño con armas. Un objeto funciona si está equipado, o sintonizado cuando lo
@@ -64,9 +65,19 @@ export function itemModifiers(source: SheetEffectSource, unarmored = false): Ite
 
 // Puntuaciones finales: base + aumentos, y luego los objetos que fijan una característica (si es mayor).
 export function finalScores(
-  character: Pick<Character, "abilityScores" | "abilityBonuses"> & SheetEffectSource,
+  character: Pick<Character, "abilityScores" | "abilityBonuses"> &
+    SheetEffectSource &
+    Partial<Pick<Character, "classes" | "edition">>,
 ): Record<Ability, number> {
   const scores = effectiveScores(character.abilityScores, character.abilityBonuses);
+  // Aumentos de nivel 20 de la clase (Campeón primigenio, Cuerpo y mente), con su máximo.
+  if (character.classes && character.edition) {
+    for (const { ability, amount, max } of capstoneIncreases({
+      classes: character.classes,
+      edition: character.edition,
+    }))
+      scores[ability] = Math.max(scores[ability], Math.min(max, scores[ability] + amount));
+  }
   for (const { ability, score } of itemModifiers(character).scores) {
     scores[ability] = Math.max(scores[ability], score);
   }

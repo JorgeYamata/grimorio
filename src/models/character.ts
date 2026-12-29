@@ -178,6 +178,8 @@ const combatSchema = z
     conditions: z.array(z.string()),
     exhaustion: z.number().int().min(0).max(6),
     raging: z.boolean().default(false), // bárbaro: si está en furia (suma daño y da ventaja en FUE)
+    sacredWeapon: z.boolean().default(false), // paladín de devoción: Arma sagrada activa (CAR a los ataques)
+    bardicInspiration: z.string().nullable().default(null), // dado de Inspiración bárdica recibido ("1d8")
     // Bonificador extra a la CA por rasgos o reglas de la casa (p. ej. estilo de combate Defensa).
     acMisc: z.number().int("Debe ser un número entero"),
     // Dados de golpe gastados, por tamaño de dado.
@@ -407,6 +409,8 @@ export function defaultCombat(): Character["combat"] {
     conditions: [],
     exhaustion: 0,
     raging: false,
+    sacredWeapon: false,
+    bardicInspiration: null,
     acMisc: 0,
     hitDiceUsed: { d6: 0, d8: 0, d10: 0, d12: 0 },
   };

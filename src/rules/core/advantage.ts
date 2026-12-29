@@ -2,6 +2,7 @@ import type { Ability, Character, SkillId } from "../../models/character";
 import type { SubclassEffect } from "../../models/subclass";
 import type { RollMode } from "../dice";
 import { conditionNames } from "./conditionNames";
+import { hasSrdSubclass } from "./classCombat";
 import type { ActiveEffect } from "./sheetEffects";
 
 // Qué se está tirando: así se sabe qué ventajas y desventajas aplican.
@@ -20,6 +21,15 @@ export interface RollAdvice {
 }
 
 type AdviceSource = Pick<Character, "classes" | "edition" | "combat" | "inventory">;
+
+// Atleta excepcional del Campeón 2024 (guerrero 3): ventaja en iniciativa y en Atletismo.
+function championAdvice(character: AdviceSource, test: RollTest, add: (why: string, mode: "advantage") => void) {
+  if (character.edition !== "2024" || !hasSrdSubclass(character, "fighter")) return;
+  const fighter = character.classes.find((characterClass) => characterClass.classId === "fighter");
+  if (!fighter || fighter.level < 3) return;
+  if (test.kind === "initiative" || (test.kind === "check" && test.skill === "athletics"))
+    add("Atleta excepcional", "advantage");
+}
 
 // Barbaro: Sentido del peligro (nivel 2) e Instinto salvaje (nivel 7), en las dos ediciones.
 function classAdvice(character: AdviceSource, test: RollTest, add: (why: string, mode: "advantage") => void) {
@@ -90,6 +100,7 @@ export function rollAdvice(character: AdviceSource, test: RollTest, effects: Act
   };
 
   classAdvice(character, test, add);
+  championAdvice(character, test, add);
   const autoFail = conditionAdvice(character, test, add);
 
   // Armadura que estorba al moverse en silencio.

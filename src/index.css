@@ -4926,3 +4926,10 @@ textarea:disabled {
 .class-choices h3 {
   margin: 0;
 }
+
+/* Inspiración bárdica recibida (Resumen) */
+.small-select {
+  width: auto;
+  padding: 0.2rem 0.4rem;
+  font-size: 0.85rem;
+}

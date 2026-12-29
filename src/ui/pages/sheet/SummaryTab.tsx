@@ -3,6 +3,7 @@ import { updateCharacter } from "../../../db/characterRepository";
 import type { Character } from "../../../models/character";
 import { computeStats } from "../../../rules/characterStats";
 import { gainInspiration, spendInspiration } from "../../../rules/core/inspiration";
+import BardicInspirationControl from "../../components/BardicInspirationControl";
 import { ABILITIES } from "../../../rules/core/skills";
 import RollButton from "../../dice/RollButton";
 import { abilityLabels, formatModifier } from "../../labels";
@@ -112,6 +113,10 @@ export default function SummaryTab() {
               +
             </button>
           </span>
+        </li>
+        <li>
+          <span>Inspiración bárdica</span>
+          <BardicInspirationControl character={character} />
         </li>
         <li>
           <span>Percepción pasiva</span>
