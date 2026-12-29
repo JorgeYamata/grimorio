@@ -141,7 +141,8 @@ export interface DieToShow {
   dimmed: boolean; // dado descartado (ventaja/desventaja)
 }
 
-export const MAX_DICE_3D = 12;
+// Hasta 20 dados en 3D: se encogen para caber en la pantalla (diceLayout.ts); el resto solo sale en la bandeja.
+export const MAX_DICE_3D = 20;
 
 // Qué dados se dibujan para una tirada (los d100 se muestran como dos d10).
 export function diceForResult(terms: { sides: number; rolls: number[]; kept: number[] }[]): DieToShow[] {

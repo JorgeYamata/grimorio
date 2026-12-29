@@ -18,6 +18,7 @@ import {
   type Texture,
 } from "three";
 import { buildDie, type DieToShow } from "./diceGeometry";
+import { layoutDice } from "./diceLayout";
 
 // Escena de dados 3D: ruedan desde un lado y se detienen mostrando el resultado que ya se calculó.
 // La animación no decide nada: el número final viene de la tirada (local o del servidor).
@@ -85,18 +86,17 @@ export function playRoll(container: HTMLElement, dice: DieToShow[], onDone: () =
   light.position.set(4, 6, 10);
   scene.add(light);
 
-  // Tamaño visible en el plano de los dados, para acomodarlos en filas.
+  // Tamaño visible en el plano de los dados: se acomodan en filas y se encogen si no caben todos.
   const visibleHeight = 2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360);
   const visibleWidth = visibleHeight * camera.aspect;
-  const spacing = 2.7;
-  const columns = Math.max(1, Math.min(dice.length, Math.floor((visibleWidth - 1) / spacing)));
-  const rows = Math.ceil(dice.length / columns);
+  const layout = layoutDice(dice.length, visibleWidth, visibleHeight);
 
   const disposables: { dispose: () => void }[] = [];
   const animated: AnimatedDie[] = dice.map((die, index) => {
     const shape = buildDie(die.sides, die.tens);
     disposables.push(shape.geometry);
     const group = new Group();
+    group.scale.setScalar(layout.scale);
 
     const body = new MeshStandardMaterial({
       color: die.tens ? TENS_COLOR : BODY_COLOR,
@@ -133,9 +133,7 @@ export function playRoll(container: HTMLElement, dice: DieToShow[], onDone: () =
     const twist = Math.atan2(up.x, up.y) + (Math.random() - 0.5) * 0.5;
     const finalQuaternion = new Quaternion().setFromAxisAngle(Z, twist).multiply(toCamera);
 
-    const column = index % columns;
-    const row = Math.floor(index / columns);
-    const to = new Vector3((column - (columns - 1) / 2) * spacing, ((rows - 1) / 2 - row) * spacing - 0.5, 0);
+    const to = new Vector3(layout.positions[index].x, layout.positions[index].y, 0);
     const side = Math.random() < 0.5 ? -1 : 1;
     const from = new Vector3(side * (visibleWidth / 2 + 2), to.y + (Math.random() - 0.5) * 4, 2);
 
@@ -176,7 +174,7 @@ export function playRoll(container: HTMLElement, dice: DieToShow[], onDone: () =
       const t = Math.min(1, Math.max(0, (elapsed - die.delay) / ROLL_MS));
       const eased = easeOut(t);
       die.group.position.lerpVectors(die.from, die.to, eased);
-      die.group.position.z += Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t) * 1.6; // rebotes
+      die.group.position.z += Math.abs(Math.sin(t * Math.PI * 3)) * (1 - t) * 1.6 * layout.scale; // rebotes
       spin.setFromAxisAngle(die.spinAxis, die.spinAngle * (1 - eased));
       die.group.quaternion.copy(spin).multiply(die.finalQuaternion);
     }
