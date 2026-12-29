@@ -5127,3 +5127,45 @@ textarea:disabled {
   flex: none;
   vertical-align: -0.15em;
 }
+
+/* ================= Fase 6d: formularios ================= */
+
+/* Reglas 2014 / 2024: control segmentado (como en el diseño), sin el punto del radio. */
+.edition-choice {
+  gap: 0;
+  padding: 0.25rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: rgb(4 16 18 / 0.55);
+}
+
+.edition-option {
+  position: relative;
+  padding: 0.55rem 0.75rem;
+  border: none;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.edition-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.edition-option.selected {
+  background: var(--gold);
+  color: #06292a;
+}
+
+.edition-option:focus-within {
+  outline: 2px solid var(--gold-bright);
+  outline-offset: 2px;
+}
+
+/* El d4 sobre un botón aqua se vuelve silueta oscura para que se vea. */
+.button-primary .roll-icon {
+  filter: brightness(0) opacity(0.75);
+}

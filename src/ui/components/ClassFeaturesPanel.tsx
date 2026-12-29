@@ -9,6 +9,7 @@ import type { SubclassEffect } from "../../models/subclass";
 import { roll } from "../dice/diceStore";
 import { useOnlineStatus } from "../pwa/connection";
 import { describeSubclassEffect } from "../subclasses/subclassEffects";
+import { D4Icon } from "../dice/D4Icon";
 
 // Rasgos de clase obtenidos hasta el nivel actual, y un adelanto del siguiente nivel.
 export default function ClassFeaturesPanel({ character }: { character: Character }) {
@@ -116,7 +117,7 @@ function FeatureEffects({
                 className="roll-button small"
                 onClick={() => rollFormula(dice, effect.kind === "other" ? effect.text : "Rasgo")}
               >
-                🎲 {dice}
+                <D4Icon size="1.05em" className="roll-icon" /> {dice}
               </button>
             )}
           </li>

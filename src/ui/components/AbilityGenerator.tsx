@@ -25,6 +25,7 @@ import {
 import { ABILITIES } from "../../rules/core/skills";
 import { abilityLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
+import { D4Icon } from "../dice/D4Icon";
 
 interface AbilityGeneratorProps {
   priority: Ability[]; // características principales de la clase (para la sugerencia)
@@ -226,7 +227,11 @@ export default function AbilityGenerator({
                 ? "Tirando…"
                 : rolls.length > 0
                   ? "Volver a tirar"
-                  : "🎲 Tirar características"}
+                  : (
+                    <>
+                      <D4Icon size="1.05em" className="roll-icon" /> Tirar características
+                    </>
+                  )}
             </button>
           </div>
           {rolls.length > 0 && (

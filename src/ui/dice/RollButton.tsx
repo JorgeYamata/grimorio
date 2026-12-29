@@ -15,9 +15,9 @@ interface RollButtonProps {
   character: Character;
   test?: RollTest; // qué se tira: con esto la hoja decide sola si va con ventaja o desventaja
   className?: string;
-  caption?: string; // texto antes del bonificador: "🎲 Ataque +5"
+  caption?: string; // texto antes del bonificador: "Ataque +5"
   critOn?: number; // crítico ampliado (Campeón): 19 o 18
-  children?: ReactNode; // contenido propio del botón (por defecto: 🎲 +X)
+  children?: ReactNode; // contenido propio del botón (por defecto: dado +X)
 }
 
 // Botón de la hoja: tira 1d20 + bonificador. Si el personaje está en una mesa, la tirada se comparte.

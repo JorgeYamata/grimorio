@@ -29,6 +29,7 @@ import { roll } from "../dice/diceStore";
 import RollButton from "../dice/RollButton";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
+import { D4Icon } from "../dice/D4Icon";
 
 interface AttacksPanelProps {
   character: Character;
@@ -245,7 +246,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                     className="roll-button"
                     onClick={() => rollThis(damage, `Daño de ${damageLabel}`)}
                   >
-                    🎲 Daño {damage}
+                    <D4Icon size="1.05em" className="roll-icon" /> Daño {damage}
                   </button>
                   <button
                     type="button"
@@ -325,7 +326,7 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
                     rollThis(withBonus(monkStrike.damage, stats.damageBonus), "Daño de golpe desarmado (contundente)")
                   }
                 >
-                  🎲 Daño {withBonus(monkStrike.damage, stats.damageBonus)}
+                  <D4Icon size="1.05em" className="roll-icon" /> Daño {withBonus(monkStrike.damage, stats.damageBonus)}
                 </button>
                 <button
                   type="button"

@@ -12,6 +12,7 @@ import { adviceFor, chosenMode, labelWithAdvice } from "../dice/advice";
 import { roll, useDice } from "../dice/diceStore";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
+import { D4Icon } from "../dice/D4Icon";
 
 interface SpellCastPanelProps {
   spell: Spell;
@@ -102,7 +103,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
               });
             }}
           >
-            🎲 Ataque {formatModifier(plan.attackBonus)}
+            <D4Icon size="1.05em" className="roll-icon" /> Ataque {formatModifier(plan.attackBonus)}
           </button>
         )}
         {plan.amount && (
@@ -111,7 +112,14 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
             className="roll-button"
             onClick={() => rollThis(plan.amount!.formula, saveText ? `${amountText} · ${saveText}` : amountText, true)}
           >
-            {plan.amount.kind === "healing" ? "💚 Curación" : "🎲 Daño"} {plan.amount.formula}
+            {plan.amount.kind === "healing" ? (
+              "💚 Curación"
+            ) : (
+              <>
+                <D4Icon size="1.05em" className="roll-icon" /> Daño
+              </>
+            )}{" "}
+            {plan.amount.formula}
           </button>
         )}
         {plan.critical && (

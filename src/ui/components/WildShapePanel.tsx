@@ -10,6 +10,7 @@ import { applyDamage } from "../../rules/core/hitPoints";
 import { canWildShapeInto, damageWildShape, wildShapeLimits } from "../../rules/core/wildShape";
 import { roll } from "../dice/diceStore";
 import { useOnlineStatus } from "../pwa/connection";
+import { D4Icon } from "../dice/D4Icon";
 
 type MonstersModule = typeof import("../../content/srd/monsters");
 
@@ -145,7 +146,8 @@ export default function WildShapePanel({ character, stats }: { character: Charac
                           })
                         }
                       >
-                        {item.kind === "attack" ? `🎲 Ataque ${item.label}` : `🎲 ${item.label}`}
+                        <D4Icon size="1.05em" className="roll-icon" />{" "}
+                        {item.kind === "attack" ? `Ataque ${item.label}` : item.label}
                       </button>
                     ))}
                   </div>

@@ -5,6 +5,7 @@ import { rollModeLabels } from "../../../models/tableRoll";
 import { criticalKind, describeBreakdown } from "../../../rules/dice";
 import { openTray, setDiceContext } from "../../dice/diceStore";
 import RollDice from "../../dice/RollDice";
+import { D4Icon } from "../../dice/D4Icon";
 
 interface TableRollsPanelProps {
   tableId: string;
@@ -40,7 +41,7 @@ export default function TableRollsPanel({
       <div className="section-header">
         <h2>Tiradas de la mesa</h2>
         <button type="button" className="button button-primary small" onClick={openTray}>
-          🎲 Tirar
+          <D4Icon size="1.05em" className="roll-icon" /> Tirar
         </button>
       </div>
       <p className="hint">
@@ -49,7 +50,7 @@ export default function TableRollsPanel({
         {isDm
           ? `Como DM puedes hacer tiradas ocultas que solo ves tú.${showList ? "" : " Las tiradas salen en el registro de combate."}`
           : character
-            ? `Tiras como ${character.name}; también desde los botones 🎲 de su hoja.`
+            ? `Tiras como ${character.name}; también desde los botones de dado de su hoja.`
             : "Enlaza tu personaje arriba para tirar con su nombre."}
       </p>
       {isDm && (
