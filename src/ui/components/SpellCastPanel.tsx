@@ -5,6 +5,7 @@ import type { Spell, SpellEffect } from "../../models/spell";
 import type { CharacterStats } from "../../rules/characterStats";
 import { d20Formula } from "../../rules/dice";
 import { casterClassFor, planSpellCast } from "../../rules/core/spellEffects";
+import { spellDamageBonus } from "../../rules/core/casterCombat";
 import SpellTargets from "../combat/SpellTargets";
 import { useLinkedCombat } from "../combat/useLinkedCombat";
 import { adviceFor, chosenMode, labelWithAdvice } from "../dice/advice";
@@ -37,6 +38,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
     );
   }
 
+  const traits = spellDamageBonus(character, spell, effect, stats.modifiers); // Explosión agonizante, etc.
   const plan = planSpellCast(
     spell,
     effect,
@@ -47,6 +49,8 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
       modifier: stats.modifiers[casterClass.ability],
       attackBonus: casterClass.attackBonus,
       saveDc: casterClass.saveDc,
+      perInstanceBonus: traits.perInstance,
+      flatBonus: traits.flat,
     },
     character.houseRules.critical,
   );
@@ -121,6 +125,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
         )}
       </div>
 
+      {plan.amount && traits.notes.length > 0 && <p className="hint">Tus rasgos: {traits.notes.join(" · ")}.</p>}
       {plan.amount && plan.amount.instances > 1 && (
         <p className="hint">
           {plan.amount.instances} rayos o dardos de {plan.amount.perInstance} cada uno. Puedes repartirlos entre varios

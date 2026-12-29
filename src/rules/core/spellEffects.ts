@@ -39,6 +39,8 @@ export interface SpellCaster {
   modifier: number;
   attackBonus: number;
   saveDc: number;
+  perInstanceBonus?: number; // rasgos que suman a cada rayo (Explosión agonizante)
+  flatBonus?: number; // rasgos que suman una vez al daño (Lanzamiento potente, Evocación potenciada…)
 }
 
 export interface SpellAmount {
@@ -78,7 +80,9 @@ export function planSpellCast(
   if (baseGroups.length > 0) {
     const upcastGroups = diceGroups(effect.upcastDice, Math.floor(steps / effect.upcastEvery));
     const perDice = mergeDice([...baseGroups, ...upcastGroups]);
-    const perModifier = (effect.addModifier ? caster.modifier : 0) + effect.bonus;
+    const traits = effect.resolution === "heal" ? 0 : (caster.perInstanceBonus ?? 0);
+    const flat = effect.resolution === "heal" ? 0 : (caster.flatBonus ?? 0);
+    const perModifier = (effect.addModifier ? caster.modifier : 0) + effect.bonus + traits;
     const perInstance = withBonus(perDice, perModifier);
     const totalDice = mergeDice(
       parseFormula(perDice).terms.map((term) => ({
@@ -91,7 +95,7 @@ export function planSpellCast(
       damageType: effect.resolution === "heal" ? null : effect.damageType,
       instances,
       perInstance,
-      formula: withBonus(totalDice, perModifier * instances),
+      formula: withBonus(totalDice, perModifier * instances + flat),
     };
   }
 

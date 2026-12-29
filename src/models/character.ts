@@ -310,6 +310,9 @@ export const characterSchema = z.object({
   inspiration: z.number().int().min(0, "La inspiración no puede ser negativa"),
   // Usos gastados de recursos de clase (Furia, Oleada de acción…). Clave "clase:recurso"; lo que no está = 0.
   resourcesUsed: z.record(z.string(), z.number().int().min(0)).default({}),
+  // Opciones elegidas de los rasgos de clase (Explosión agonizante, Golpes benditos, elemento del dragón…).
+  // Clave "clase:opción"; ver rules/core/casterCombat.ts.
+  classChoices: z.record(z.string(), z.string()).default({}),
   // PG extra de dotes y especie ya sumados a combat.hpMax (para ajustar la diferencia cuando cambian).
   hpBonusApplied: z.number().int().default(0),
   // Modificador de CON con el que están calculados los PG máximos. Si la CON cambia (aumentos del trasfondo,
@@ -420,6 +423,7 @@ export function defaultCharacterData(): Pick<
   | "spellcasting"
   | "inspiration"
   | "resourcesUsed"
+  | "classChoices"
   | "hpBonusApplied"
   | "hpConModApplied"
   | "houseRules"
@@ -443,6 +447,7 @@ export function defaultCharacterData(): Pick<
     spellcasting: defaultSpellcasting(),
     inspiration: 0,
     resourcesUsed: {},
+    classChoices: {},
     hpBonusApplied: 0,
     hpConModApplied: null,
     houseRules: defaultHouseRules(),

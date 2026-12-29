@@ -4913,3 +4913,16 @@ textarea:disabled {
   border: 1px solid var(--border-gold);
   border-radius: var(--radius);
 }
+
+/* Opciones de los rasgos de clase */
+.class-choices {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius);
+}
+.class-choices h3 {
+  margin: 0;
+}

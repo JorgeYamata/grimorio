@@ -1,22 +1,18 @@
-import { findSubclass } from "../../content/subclassOptions";
 import type { Character } from "../../models/character";
-import { radiantStrikes, sneakAttackDice } from "./classCombat";
+import { hasSrdSubclass, radiantStrikes, sneakAttackDice } from "./classCombat";
+import { casterWeaponExtras } from "./casterCombat";
 import { itemModifiers } from "./itemEffects";
 
 // Reglas de combate de las clases marciales del SRD que la hoja calcula sola:
 // Furia (bárbaro), Frenesí (Berserker 2024), Golpe brutal (bárbaro 2024) y Crítico mejorado (Campeón).
 
-type MartialSource = Pick<Character, "classes" | "edition" | "combat">;
+type MartialSource = Pick<Character, "classes" | "edition" | "combat"> & {
+  classChoices?: Character["classChoices"];
+  spellcasting?: Pick<Character["spellcasting"], "concentration">;
+};
 
 const levelOf = (character: Pick<Character, "classes">, classId: string) =>
   character.classes.find((characterClass) => characterClass.classId === classId)?.level ?? 0;
-
-// ¿La subclase es la del SRD de esa clase? (Berserker, Campeón…)
-function hasSrdSubclass(character: Pick<Character, "classes" | "edition">, classId: string): boolean {
-  const characterClass = character.classes.find((item) => item.classId === classId);
-  if (!characterClass) return false;
-  return findSubclass(classId, character.edition, characterClass.subclass)?.source === "SRD";
-}
 
 // Daño de furia: +2, +3 desde nivel 9, +4 desde nivel 16 (igual en 2014 y 2024).
 export function rageDamage(barbarianLevel: number): number {
@@ -89,6 +85,7 @@ export function martialAttack(
   if (radiant && !attack.ranged) {
     extras.push({ label: radiant, dice: "1d8", note: "daño radiante en cada impacto cuerpo a cuerpo" });
   }
+  extras.push(...casterWeaponExtras(character, { ranged: attack.ranged })); // Golpe divino, Marca del cazador…
   return { damageBonus: rageApplies ? rageDamage(barbarian) : 0, critOn: criticalThreshold(character), extras };
 }
 

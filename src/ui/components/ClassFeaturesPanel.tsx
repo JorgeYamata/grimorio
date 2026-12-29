@@ -1,5 +1,6 @@
 import { getCustomSubclasses } from "../../content/customContent";
 import type { Character } from "../../models/character";
+import ClassChoicesPanel from "./ClassChoicesPanel";
 import { classFeatureGroups } from "../../rules/core/classFeatures";
 import { convertDistances, useDistanceUnits } from "../units";
 import RulesText from "./RulesText";
@@ -22,6 +23,7 @@ export default function ClassFeaturesPanel({ character }: { character: Character
   return (
     <section className="panel">
       <h2>Rasgos de clase</h2>
+      <ClassChoicesPanel character={character} />
       {groups.map((group) => (
         <div key={group.classIndex} className="class-features">
           <h3>

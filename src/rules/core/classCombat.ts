@@ -1,3 +1,4 @@
+import { findSubclass } from "../../content/subclassOptions";
 import type { Ability, Character, Edition } from "../../models/character";
 import { withBonus } from "./attacks";
 
@@ -9,6 +10,13 @@ type ClassSource = Pick<Character, "classes">;
 
 export const classLevel = (character: ClassSource, classId: string) =>
   character.classes.find((characterClass) => characterClass.classId === classId)?.level ?? 0;
+
+// ¿La subclase es la del SRD de esa clase? (Berserker, Campeón, Vida, Dracónico, Evocación, Cazador…)
+export function hasSrdSubclass(character: Pick<Character, "classes" | "edition">, classId: string): boolean {
+  const characterClass = character.classes.find((item) => item.classId === classId);
+  if (!characterClass) return false;
+  return findSubclass(classId, character.edition, characterClass.subclass)?.source === "SRD";
+}
 
 // Ataques por acción de Atacar: guerrero 2/3/4 (niveles 5/11/20); bárbaro, monje, paladín y explorador 2 desde el 5.
 export function attacksPerAction(character: ClassSource): number {
