@@ -4,6 +4,7 @@ import { migrateCharacter } from "../models/migrations";
 import { spellSchema, type Spell } from "../models/spell";
 import { customSubclassSchema, type CustomSubclass } from "../models/subclass";
 import { customFeatSchema, type CustomFeat } from "../models/customFeat";
+import { customItemSchema, type CustomItem } from "../models/customItem";
 import { planSync } from "./syncPlan";
 
 // Lo que la sincronización necesita de la nube. Supabase lo implementa en cloudRemote.ts;
@@ -88,6 +89,20 @@ export async function syncAll(remote: Remote, userId: string): Promise<SyncResul
     result.errors.push(`Dotes: ${errorText(error)}`);
   }
 
+  // Y los objetos de los paquetes (supabase/objetos.sql).
+  try {
+    await syncTable<CustomItem>(remote, "items", result, {
+      readLocal: () => db.items.toArray(),
+      version: (item) => item.updatedAt,
+      parse: (data) => customItemSchema.parse(data),
+      writeLocal: async (items) => {
+        await db.items.bulkPut(items);
+      },
+    });
+  } catch (error) {
+    result.errors.push(`Objetos: ${errorText(error)}`);
+  }
+
   await setMeta(META_OWNER, userId);
   await setMeta(META_LAST_SYNC, new Date().toISOString());
   return result;
@@ -98,6 +113,7 @@ const TABLE_LABELS: Record<SyncedTable, string> = {
   spells: "Hechizo",
   subclasses: "Subclase",
   feats: "Dote",
+  items: "Objeto",
 };
 
 interface TableAdapter<T extends { id: string }> {
@@ -166,13 +182,14 @@ async function syncTable<T extends { id: string }>(
 export async function clearLocalData(): Promise<void> {
   await db.transaction(
     "rw",
-    [db.characters, db.spells, db.subclasses, db.feats, db.sharedPacks, db.tombstones, db.meta],
+    [db.characters, db.spells, db.subclasses, db.feats, db.items, db.sharedPacks, db.tombstones, db.meta],
     async () => {
       await Promise.all([
         db.characters.clear(),
         db.spells.clear(),
         db.subclasses.clear(),
         db.feats.clear(),
+        db.items.clear(),
         db.sharedPacks.clear(),
         db.tombstones.clear(),
         db.meta.clear(),

@@ -26,7 +26,8 @@ function DmPacks({ tableId }: { tableId: string }) {
   const spells = useLiveQuery(() => db.spells.toArray(), []);
   const subclasses = useLiveQuery(() => db.subclasses.toArray(), []);
   const feats = useLiveQuery(() => db.feats.toArray(), []);
-  const mine = installedPacks(spells ?? [], subclasses ?? [], feats ?? []);
+  const items = useLiveQuery(() => db.items.toArray(), []);
+  const mine = installedPacks(spells ?? [], subclasses ?? [], feats ?? [], items ?? []);
   const [shared, setShared] = useState<TablePackSummary[] | null>(null);
   const [choice, setChoice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -64,8 +65,8 @@ function DmPacks({ tableId }: { tableId: string }) {
       <h2>Paquetes de la mesa</h2>
       <p className="hint">
         Comparte un paquete que tengas instalado y tus jugadores verán sus hechizos en el buscador, sus subclases en el
-        menú de subclases y sus dotes en el catálogo de dotes, mientras estén en esta mesa. Es tu contenido: compártelo
-        solo con tu grupo.
+        menú de subclases y sus dotes en el catálogo de dotes y sus objetos en el inventario, mientras estén en esta
+        mesa. Es tu contenido: compártelo solo con tu grupo.
       </p>
 
       {shared === null ? (
@@ -81,7 +82,7 @@ function DmPacks({ tableId }: { tableId: string }) {
                 <div>
                   <strong>{pack.name}</strong>
                   <p className="muted">
-                    {packContents(pack.spellCount, pack.subclassCount, pack.featCount)} · compartido el{" "}
+                    {packContents(pack.spellCount, pack.subclassCount, pack.featCount, pack.itemCount)} · compartido el{" "}
                     {new Date(pack.updatedAt).toLocaleDateString("es-MX")}
                   </p>
                 </div>
@@ -94,7 +95,7 @@ function DmPacks({ tableId }: { tableId: string }) {
                       onClick={() =>
                         void run(async () => {
                           const updated = await shareTablePack(tableId, pack.slug);
-                          return `Actualizado en la mesa: ${packContents(updated.spellCount, updated.subclassCount, updated.featCount)}.`;
+                          return `Actualizado en la mesa: ${packContents(updated.spellCount, updated.subclassCount, updated.featCount, updated.itemCount)}.`;
                         })
                       }
                     >
@@ -131,7 +132,7 @@ function DmPacks({ tableId }: { tableId: string }) {
           <select value={selected} aria-label="Paquete" onChange={(event) => setChoice(event.target.value)}>
             {mine.map((pack) => (
               <option key={pack.slug} value={pack.slug}>
-                {pack.name} ({packContents(pack.spellCount, pack.subclassCount, pack.featCount)})
+                {pack.name} ({packContents(pack.spellCount, pack.subclassCount, pack.featCount, pack.itemCount)})
                 {sharedSlugs.has(pack.slug) ? " · ya compartido" : ""}
               </option>
             ))}
@@ -143,7 +144,7 @@ function DmPacks({ tableId }: { tableId: string }) {
             onClick={() =>
               void run(async () => {
                 const done = await shareTablePack(tableId, selected);
-                return `"${done.name}" compartido: ${packContents(done.spellCount, done.subclassCount, done.featCount)}.`;
+                return `"${done.name}" compartido: ${packContents(done.spellCount, done.subclassCount, done.featCount, done.itemCount)}.`;
               })
             }
           >
@@ -174,7 +175,12 @@ function PlayerPacks({ tableId }: { tableId: string }) {
             <div>
               <strong>{pack.name}</strong>
               <p className="muted">
-                {packContents(pack.spells.length, pack.subclasses.length, (pack.feats ?? []).length)}
+                {packContents(
+                  pack.spells.length,
+                  pack.subclasses.length,
+                  (pack.feats ?? []).length,
+                  (pack.items ?? []).length,
+                )}
               </p>
             </div>
           </li>

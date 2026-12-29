@@ -58,6 +58,7 @@ describe("paquetes compartidos en la mesa", () => {
       spells: fromDm.spells,
       subclasses: fromDm.subclasses,
       feats: fromDm.feats,
+      items: fromDm.items,
       updatedAt: new Date().toISOString(),
     });
     expect((await listCustomSpells()).map((spell) => spell.name).sort()).toEqual(["Del DM", "Mío"]);

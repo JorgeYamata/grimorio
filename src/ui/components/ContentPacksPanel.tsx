@@ -12,6 +12,7 @@ import {
 } from "../../content/packs/packFormat";
 import { db } from "../../db/database";
 import { EFFECT_HELP } from "../../content/packs/packFeats";
+import { ITEM_HELP } from "../../content/packs/packItems";
 import { countCharactersUsingPack, importPack, installedPacks, removePack } from "../../db/packRepository";
 import type { Edition } from "../../models/character";
 import { downloadText } from "../download";
@@ -21,7 +22,8 @@ export default function ContentPacksPanel() {
   const spells = useLiveQuery(() => db.spells.toArray(), []);
   const subclasses = useLiveQuery(() => db.subclasses.toArray(), []);
   const feats = useLiveQuery(() => db.feats.toArray(), []);
-  const packs = installedPacks(spells ?? [], subclasses ?? [], feats ?? []);
+  const items = useLiveQuery(() => db.items.toArray(), []);
+  const packs = installedPacks(spells ?? [], subclasses ?? [], feats ?? [], items ?? []);
   const [csv, setCsv] = useState<{ content: string; fileName: string } | null>(null);
   const [csvName, setCsvName] = useState("");
   const [csvEdition, setCsvEdition] = useState<Edition>("2024");
@@ -70,9 +72,9 @@ export default function ContentPacksPanel() {
     try {
       const replacing = packs.some((pack) => pack.slug === parsed.slug);
       const result = await importPack(parsed);
-      const removed = result.removed + result.subclassesRemoved + result.featsRemoved;
+      const removed = result.removed + result.subclassesRemoved + result.featsRemoved + result.itemsRemoved;
       setMessage(
-        `${replacing ? "Paquete actualizado" : "Paquete importado"}: ${packContents(result.added, result.subclassesAdded, result.featsAdded)}${removed > 0 ? `, ${removed} quitados` : ""}.`,
+        `${replacing ? "Paquete actualizado" : "Paquete importado"}: ${packContents(result.added, result.subclassesAdded, result.featsAdded, result.itemsAdded)}${removed > 0 ? `, ${removed} quitados` : ""}.`,
       );
       reset();
     } catch (importError) {
@@ -86,7 +88,7 @@ export default function ContentPacksPanel() {
     if (!window.confirm(`¿Quitar el paquete «${name}»?${warning}`)) return;
     const removed = await removePack(slug);
     setMessage(
-      `Paquete quitado (${packContents(removed.spells, removed.subclasses, removed.feats)}). Las dotes que ya tenían tus personajes se quedan.`,
+      `Paquete quitado (${packContents(removed.spells, removed.subclasses, removed.feats, removed.items)}). Las dotes y objetos que ya tenían tus personajes se quedan.`,
     );
   }
 
@@ -94,9 +96,9 @@ export default function ContentPacksPanel() {
     <div className="panel">
       <h2>Paquetes de contenido</h2>
       <p className="hint">
-        Carga hechizos, subclases y dotes de tus libros desde un archivo tuyo: una hoja de cálculo (CSV, solo hechizos)
-        o un JSON (hechizos, subclases y dotes con sus efectos). Quedan solo en tu cuenta y en tus dispositivos; no se
-        publican en la app.
+        Carga hechizos, subclases, dotes y objetos de tus libros desde un archivo tuyo: una hoja de cálculo (CSV, solo
+        hechizos) o un JSON (hechizos, subclases, dotes y objetos con sus efectos). Quedan solo en tu cuenta y en tus
+        dispositivos; no se publican en la app.
       </p>
 
       <div className="sheet-actions pack-templates">
@@ -149,7 +151,8 @@ export default function ContentPacksPanel() {
         <div className="pack-preview">
           <p>
             <strong>{parsed.name}</strong>:{" "}
-            {packContents(parsed.spells.length, parsed.subclasses.length, parsed.feats.length)} listos
+            {packContents(parsed.spells.length, parsed.subclasses.length, parsed.feats.length, parsed.items.length)}{" "}
+            listos
             {parsed.errors.length > 0 && `, ${parsed.errors.length} con errores (no se importan)`}.
           </p>
           {parsed.errors.length > 0 && (
@@ -164,7 +167,9 @@ export default function ContentPacksPanel() {
             <button
               type="button"
               className="button button-primary"
-              disabled={parsed.spells.length + parsed.subclasses.length + parsed.feats.length === 0}
+              disabled={
+                parsed.spells.length + parsed.subclasses.length + parsed.feats.length + parsed.items.length === 0
+              }
               onClick={() => void handleImport()}
             >
               {packs.some((pack) => pack.slug === parsed.slug) ? "Actualizar paquete" : "Importar"}
@@ -186,7 +191,7 @@ export default function ContentPacksPanel() {
               <div>
                 <strong>{pack.name}</strong>
                 <p className="muted">
-                  {packContents(pack.spellCount, pack.subclassCount, pack.featCount)} · reglas{" "}
+                  {packContents(pack.spellCount, pack.subclassCount, pack.featCount, pack.itemCount)} · reglas{" "}
                   {pack.editions.sort().join(" y ")}
                 </p>
               </div>
@@ -210,10 +215,18 @@ export default function ContentPacksPanel() {
       <p className="hint">
         Para actualizar un paquete, vuelve a importarlo con el mismo nombre. Los hechizos aparecen en el buscador de
         cada personaje (según su edición) y en el Catálogo; las subclases, en el menú de subclases de su clase; las
-        dotes, en el catálogo de la pestaña Dotes, con sus efectos listos.
+        dotes, en el catálogo de la pestaña Dotes; los objetos, en Inventario. Todo con sus efectos listos.
       </p>
       <details className="feat-text">
-        <summary>Efectos que puede llevar una dote en el JSON</summary>
+        <summary>Cómo escribir objetos en el JSON</summary>
+        <ul>
+          {ITEM_HELP.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+      </details>
+      <details className="feat-text">
+        <summary>Efectos que puede llevar una dote u objeto en el JSON</summary>
         <ul>
           {EFFECT_HELP.map((line) => (
             <li key={line}>{line}</li>

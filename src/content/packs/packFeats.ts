@@ -17,22 +17,23 @@ import { normalizeText } from "../spellFilters";
 //     "descripcion": "...", "efectos": [ { "tipo": "ataque_poderoso", "ataque": -5, "dano": 10, "armas": "pesadas" } ] }
 // Los efectos se escriben en español (ver EFFECT_HELP); también se aceptan tal como los guarda la app.
 
-type Row = Record<string, unknown>;
+export type Row = Record<string, unknown>;
 
 export const MAX_PACK_FEATS = 500;
 
-const text = (value: unknown) => (value === undefined || value === null ? "" : String(value).trim());
-const key = (value: unknown) => normalizeText(text(value)).replace(/\s+/g, "_");
-const yes = (value: unknown) => value === true || ["si", "sí", "true", "1", "x"].includes(normalizeText(text(value)));
+export const text = (value: unknown) => (value === undefined || value === null ? "" : String(value).trim());
+export const key = (value: unknown) => normalizeText(text(value)).replace(/\s+/g, "_");
+export const yes = (value: unknown) =>
+  value === true || ["si", "sí", "true", "1", "x"].includes(normalizeText(text(value)));
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return normalizeText(value)
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "")
     .slice(0, 60);
 }
 
-function number(value: unknown, field: string): number {
+export function number(value: unknown, field: string): number {
   const parsed = Number(text(value));
   if (text(value) === "" || !Number.isInteger(parsed)) throw new Error(`"${field}" debe ser un número entero`);
   return parsed;
@@ -48,7 +49,7 @@ const CATEGORIES: Record<string, FeatCategory> = {
   otra: "other",
   otro: "other",
 };
-const ABILITIES: Record<string, Ability> = {
+export const ABILITIES: Record<string, Ability> = {
   fue: "str",
   fuerza: "str",
   des: "dex",
@@ -62,7 +63,7 @@ const ABILITIES: Record<string, Ability> = {
   car: "cha",
   carisma: "cha",
 };
-const SKILLS: Record<string, SkillId> = {
+export const SKILLS: Record<string, SkillId> = {
   acrobacias: "acrobatics",
   trato_con_animales: "animalHandling",
   conocimiento_arcano: "arcana",
@@ -83,7 +84,7 @@ const SKILLS: Record<string, SkillId> = {
   sigilo: "stealth",
   supervivencia: "survival",
 };
-const DAMAGE: Record<string, DamageType> = {
+export const DAMAGE: Record<string, DamageType> = {
   contundente: "bludgeoning",
   perforante: "piercing",
   cortante: "slashing",
@@ -99,7 +100,7 @@ const DAMAGE: Record<string, DamageType> = {
   radiante: "radiant",
   trueno: "thunder",
 };
-const WEAPONS: Record<string, "all" | "melee" | "ranged" | "heavy"> = {
+export const WEAPONS: Record<string, "all" | "melee" | "ranged" | "heavy"> = {
   todas: "all",
   cuerpo_a_cuerpo: "melee",
   distancia: "ranged",
@@ -128,7 +129,7 @@ const BONUS: Record<string, Extract<ItemEffect, { kind: "bonus" }>["target"]> = 
   cd_conjuros: "spellDc",
 };
 
-function pick<T>(map: Record<string, T>, value: unknown, field: string, fallback?: T): T {
+export function pick<T>(map: Record<string, T>, value: unknown, field: string, fallback?: T): T {
   const found = map[key(value)];
   if (found !== undefined) return found;
   if (text(value) === "" && fallback !== undefined) return fallback;
@@ -136,7 +137,7 @@ function pick<T>(map: Record<string, T>, value: unknown, field: string, fallback
 }
 
 // Un efecto del JSON → efecto básico (CA, iniciativa, velocidad, PG) o avanzado.
-function parseEffect(row: Row): { basic?: FeatEffect; sheet?: ItemEffect } {
+export function parseEffect(row: Row): { basic?: FeatEffect; sheet?: ItemEffect } {
   // Tal como lo guarda la app (por ejemplo, copiado de un respaldo).
   if (typeof row.kind === "string") return { sheet: itemEffectSchema.parse(row) };
   if (typeof row.target === "string") return { basic: featEffectSchema.parse(row) };

@@ -3,6 +3,7 @@ import { mergeById } from "../models/sharedPack";
 import { customSpellInputSchema, spellSchema, type CustomSpellInput, type Spell } from "../models/spell";
 import type { CustomSubclass } from "../models/subclass";
 import type { CustomFeat } from "../models/customFeat";
+import type { CustomItem } from "../models/customItem";
 
 // Los tuyos (personalizados y de tus paquetes) y los de los paquetes que compartió el DM de tus mesas.
 export async function listCustomSpells(): Promise<Spell[]> {
@@ -28,6 +29,15 @@ export async function listCustomFeats(): Promise<CustomFeat[]> {
   return mergeById(
     own,
     shared.flatMap((pack) => pack.feats ?? []),
+  );
+}
+
+// Objetos de tus paquetes y de los que compartió el DM.
+export async function listCustomItems(): Promise<CustomItem[]> {
+  const [own, shared] = await Promise.all([db.items.toArray(), db.sharedPacks.toArray()]);
+  return mergeById(
+    own,
+    shared.flatMap((pack) => pack.items ?? []),
   );
 }
 

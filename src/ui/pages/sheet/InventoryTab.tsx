@@ -14,6 +14,9 @@ import { findWeapon, weaponsFor } from "../../../content/srd/weapons";
 import { createMagicItem, findMagicItem, MAGIC_ITEMS } from "../../../content/srd/magicItems";
 import { ARMORS, createArmorItem, findArmor } from "../../../content/srd/armors";
 import ItemUseButtons from "../../components/ItemUseButtons";
+import { useLiveQuery } from "dexie-react-hooks";
+import { listCustomItems } from "../../../db/spellRepository";
+import { itemFromPack } from "../../../content/packs/packItems";
 import { attunedCount, isItemActive, MAX_ATTUNED } from "../../../rules/core/itemEffects";
 import {
   adjustQuantity,
@@ -61,6 +64,11 @@ export default function InventoryTab() {
   const [weaponBonus, setWeaponBonus] = useState(0); // arma mágica +1/+2/+3
   const [armorId, setArmorId] = useState("");
   const [armorBonus, setArmorBonus] = useState(0);
+  const [packItemId, setPackItemId] = useState("");
+  // Objetos de tus paquetes (y de tu mesa) de esta edición o de las dos.
+  const packItems = (useLiveQuery(listCustomItems, []) ?? []).filter(
+    (item) => item.edition === null || item.edition === character.edition,
+  );
   const attuned = attunedCount(character.inventory);
 
   const saveInventory = (inventory: InventoryItem[]) => updateCharacter(character.id, { inventory });
@@ -109,6 +117,13 @@ export default function InventoryTab() {
     if (!definition) return;
     void saveInventory([...character.inventory, createMagicItem(definition)]);
     setMagicId("");
+  }
+
+  function handleAddPackItem() {
+    const custom = packItems.find((item) => item.id === packItemId);
+    if (!custom) return;
+    void saveInventory([...character.inventory, itemFromPack(custom)]);
+    setPackItemId("");
   }
 
   function handleDelete(item: InventoryItem) {
@@ -282,6 +297,25 @@ export default function InventoryTab() {
             Agregar objeto
           </button>
         </div>
+        {packItems.length > 0 && (
+          <div className="add-item">
+            <select
+              value={packItemId}
+              aria-label="Objeto de tus paquetes"
+              onChange={(e) => setPackItemId(e.target.value)}
+            >
+              <option value="">Agregar de tus paquetes…</option>
+              {packItems.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.item.name} · {item.source}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="button" disabled={!packItemId} onClick={handleAddPackItem}>
+              Agregar
+            </button>
+          </div>
+        )}
         <p className={attuned > MAX_ATTUNED ? "field-error" : "hint"}>
           Objetos sintonizados: {attuned} de {MAX_ATTUNED}.
           {attuned > MAX_ATTUNED && " Solo puedes estar sintonizado con 3 a la vez; quita la sintonía a alguno."} Los

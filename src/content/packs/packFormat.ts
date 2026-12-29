@@ -11,6 +11,8 @@ import {
 import { customSubclassSchema, type CustomSubclass } from "../../models/subclass";
 import type { CustomFeat } from "../../models/customFeat";
 import { EXAMPLE_FEATS, MAX_PACK_FEATS, rowToFeat } from "./packFeats";
+import { EXAMPLE_ITEMS, MAX_PACK_ITEMS, rowToItem } from "./packItems";
+import type { CustomItem } from "../../models/customItem";
 import { normalizeText } from "../spellFilters";
 
 // Paquetes de contenido: archivos privados (JSON u hoja de cálculo CSV) con hechizos de tus libros.
@@ -21,6 +23,7 @@ import { normalizeText } from "../spellFilters";
 //          "subclases": [ { "clave": "...", "nombre": "...", "clase": "Paladín", "descripcion": "...",
 //                           "rasgos": [ { "nivel": 3, "nombre": "...", "descripcion": "..." } ] } ] }
 //          "dotes": [ { "clave": "...", "nombre": "...", "tipo": "general", "efectos": [ ... ] } ] (ver packFeats.ts)
+//          "objetos": [ { "clave": "...", "nombre": "...", "tipo": "arma", "arma": { ... } } ] (ver packItems.ts)
 //        (un paquete puede traer hechizos, subclases, dotes o cualquier combinación)
 // CSV:   una fila por hechizo con las mismas columnas (ver PACK_COLUMNS); el nombre del paquete se escribe al importar.
 
@@ -300,6 +303,7 @@ export interface ParsedPack {
   spells: Spell[];
   subclasses: CustomSubclass[];
   feats: CustomFeat[];
+  items: CustomItem[];
   errors: string[]; // "Fila 4 (Rayo de luna): falta el nombre"
 }
 
@@ -310,6 +314,7 @@ function buildPack(
   where: (index: number) => string,
   subclassRows: Row[] = [],
   featRows: Row[] = [],
+  itemRows: Row[] = [],
 ): ParsedPack {
   const packName = name.trim();
   const slug = slugify(packName);
@@ -318,6 +323,8 @@ function buildPack(
   if (subclassRows.length > MAX_PACK_SUBCLASSES)
     throw new Error(`Un paquete puede tener como máximo ${MAX_PACK_SUBCLASSES} subclases.`);
   if (featRows.length > MAX_PACK_FEATS) throw new Error(`Un paquete puede tener como máximo ${MAX_PACK_FEATS} dotes.`);
+  if (itemRows.length > MAX_PACK_ITEMS)
+    throw new Error(`Un paquete puede tener como máximo ${MAX_PACK_ITEMS} objetos.`);
 
   const spells: Spell[] = [];
   const errors: string[] = [];
@@ -359,7 +366,20 @@ function buildPack(
       errors.push(`Dote ${index + 1}${label}: ${error instanceof Error ? error.message : "datos inválidos"}`);
     }
   });
-  return { name: packName, slug, spells, subclasses, feats, errors };
+  const items: CustomItem[] = [];
+  const seenItems = new Set<string>();
+  itemRows.forEach((row, index) => {
+    const label = text(row?.nombre) ? ` (${text(row.nombre)})` : "";
+    try {
+      const item = rowToItem(row ?? {}, slug, packName);
+      if (seenItems.has(item.id)) throw new Error("está repetido (misma clave y edición)");
+      seenItems.add(item.id);
+      items.push(item);
+    } catch (error) {
+      errors.push(`Objeto ${index + 1}${label}: ${error instanceof Error ? error.message : "datos inválidos"}`);
+    }
+  });
+  return { name: packName, slug, spells, subclasses, feats, items, errors };
 }
 
 export function parsePackJson(content: string): ParsedPack {
@@ -378,9 +398,20 @@ export function parsePackJson(content: string): ParsedPack {
   const rows = Array.isArray(pack.hechizos) ? (pack.hechizos as Row[]) : [];
   const subclassRows = Array.isArray(pack.subclases) ? (pack.subclases as Row[]) : [];
   const featRows = Array.isArray(pack.dotes) ? (pack.dotes as Row[]) : [];
-  if (rows.length === 0 && subclassRows.length === 0 && featRows.length === 0)
-    throw new Error('El paquete no tiene hechizos, subclases ni dotes (listas "hechizos", "subclases" y "dotes").');
-  return buildPack(rows, text(pack.nombre), edition, (index) => `Hechizo ${index + 1}`, subclassRows, featRows);
+  const itemRows = Array.isArray(pack.objetos) ? (pack.objetos as Row[]) : [];
+  if (rows.length === 0 && subclassRows.length === 0 && featRows.length === 0 && itemRows.length === 0)
+    throw new Error(
+      'El paquete no tiene hechizos, subclases, dotes ni objetos (listas "hechizos", "subclases", "dotes" y "objetos").',
+    );
+  return buildPack(
+    rows,
+    text(pack.nombre),
+    edition,
+    (index) => `Hechizo ${index + 1}`,
+    subclassRows,
+    featRows,
+    itemRows,
+  );
 }
 
 // ---------- CSV (Google Sheets, Excel: separado por comas o por punto y coma) ----------
@@ -525,6 +556,7 @@ export function packTemplateJson(): string {
       hechizos: EXAMPLE_ROWS,
       subclases: EXAMPLE_SUBCLASSES,
       dotes: EXAMPLE_FEATS,
+      objetos: EXAMPLE_ITEMS,
     },
     null,
     2,
@@ -543,11 +575,13 @@ export function packTemplateCsv(): string {
   return `\uFEFF${lines.join("\r\n")}\r\n`;
 }
 
-// "12 hechizos, 2 subclases y 3 dotes", "1 subclase"
-export function packContents(spells: number, subclasses: number, feats = 0): string {
+// "12 hechizos, 2 subclases y 3 dotes", "1 subclase", "4 objetos"
+export function packContents(spells: number, subclasses: number, feats = 0, items = 0): string {
   const parts = [];
-  if (spells > 0 || (subclasses === 0 && feats === 0)) parts.push(`${spells} ${spells === 1 ? "hechizo" : "hechizos"}`);
+  if (spells > 0 || (subclasses === 0 && feats === 0 && items === 0))
+    parts.push(`${spells} ${spells === 1 ? "hechizo" : "hechizos"}`);
   if (subclasses > 0) parts.push(`${subclasses} ${subclasses === 1 ? "subclase" : "subclases"}`);
   if (feats > 0) parts.push(`${feats} ${feats === 1 ? "dote" : "dotes"}`);
+  if (items > 0) parts.push(`${items} ${items === 1 ? "objeto" : "objetos"}`);
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}` : parts[0];
 }
