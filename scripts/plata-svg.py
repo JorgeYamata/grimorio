@@ -226,7 +226,8 @@ if __name__ == "__main__":
         f"    {bl} bottom left / var(--corner-size) var(--corner-size) no-repeat,\n"
         f"    {br} bottom right / var(--corner-size) var(--corner-size) no-repeat;\n"
     )
-    tail, n1 = re.subn(
+    n1 = 0  # las esquinas ahora son imágenes (public/arte/esquina-*.webp); no se reescriben
+    _unused = re.subn(
         r"  background:\n    url\(.*?bottom right / var\(--corner-size\) var\(--corner-size\) no-repeat;\n",
         lambda m: new_bg,
         tail,
