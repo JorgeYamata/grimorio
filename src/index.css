@@ -5165,7 +5165,9 @@ textarea:disabled {
   outline-offset: 2px;
 }
 
-/* El d4 sobre un botón aqua se vuelve silueta oscura para que se vea. */
-.button-primary .roll-icon {
-  filter: brightness(0) opacity(0.75);
+/* El dado de gema en los botones de tirada. */
+.roll-icon {
+  display: inline-block;
+  object-fit: contain;
+  filter: drop-shadow(0 0 3px rgb(111 227 210 / 0.45));
 }
