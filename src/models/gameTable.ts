@@ -15,6 +15,7 @@ export const gameTableSchema = z.object({
   call_link: z.string().nullable().default(null), // existe tras correr supabase/distancia.sql
   initiative_turn: z.string().nullable().default(null), // existe tras correr supabase/iniciativa.sql
   initiative_round: z.number().int().default(0),
+  active_map: z.string().nullable().default(null), // existe tras correr supabase/mapas.sql
   created_at: z.string(),
 });
 export type GameTable = z.infer<typeof gameTableSchema>;

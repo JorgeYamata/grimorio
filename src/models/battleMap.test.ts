@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import {
+  cellAt,
+  clampToMap,
+  defaultTokenColor,
+  ENEMY_COLOR,
+  fitScale,
+  freeSpotNear,
+  gridToImage,
+  imageToGrid,
+  nextTokenLabel,
+  playerColor,
+  PLAYER_COLORS,
+  snapToGrid,
+  tokenInitials,
+  zoomAround,
+} from "./battleMap";
+import { canUse, limitsFor, PLAN_LIMITS } from "./plan";
+
+const grid = { grid_size: 50, grid_offset_x: 10, grid_offset_y: 20 };
+
+describe("cuadrícula del mapa", () => {
+  it("convierte píxeles de la imagen a cuadros y de regreso", () => {
+    expect(imageToGrid({ x: 110, y: 120 }, grid)).toEqual({ x: 2, y: 2 });
+    expect(gridToImage({ x: 2, y: 2 }, grid)).toEqual({ x: 110, y: 120 });
+  });
+
+  it("acomoda una ficha mediana al cuadro donde se soltó", () => {
+    // centro en (3.4, 1.6) → cuadro (3, 1)
+    expect(snapToGrid({ x: 3.4, y: 1.6 }, 1)).toEqual({ x: 3, y: 1 });
+  });
+
+  it("acomoda una ficha grande usando su centro", () => {
+    // una Grande (2×2) soltada con el centro en (5, 5) ocupa los cuadros 4-5
+    expect(snapToGrid({ x: 5, y: 5 }, 2)).toEqual({ x: 4, y: 4 });
+  });
+
+  it("acomoda las diminutas a medio cuadro", () => {
+    expect(snapToGrid({ x: 1.3, y: 1.8 }, 0.5)).toEqual({ x: 1, y: 1.5 });
+  });
+
+  it("el cuadro tocado es donde se pone una ficha nueva", () => {
+    expect(cellAt({ x: 2.9, y: 0.1 })).toEqual({ x: 2, y: 0 });
+  });
+
+  it("no deja una ficha fuera del mapa", () => {
+    const map = { width: 500, height: 300, grid_size: 50, grid_offset_x: 0, grid_offset_y: 0 };
+    expect(clampToMap({ x: -3, y: 99 }, 1, map)).toEqual({ x: 0, y: 5 });
+    expect(clampToMap({ x: 20, y: 2 }, 2, map)).toEqual({ x: 8, y: 2 });
+  });
+});
+
+describe("vista del mapa", () => {
+  it("calcula la escala para que todo el mapa quepa", () => {
+    expect(fitScale({ width: 400, height: 300 }, { width: 2000, height: 1000 })).toBe(0.2);
+  });
+
+  it("acerca sin mover el punto bajo el dedo", () => {
+    const next = zoomAround({ scale: 1, x: 0, y: 0 }, 2, { x: 100, y: 50 });
+    expect(next).toEqual({ scale: 2, x: -100, y: -50 });
+  });
+
+  it("no acerca más allá del límite", () => {
+    expect(zoomAround({ scale: 1, x: 0, y: 0 }, 100, { x: 0, y: 0 }).scale).toBe(6);
+  });
+});
+
+describe("fichas", () => {
+  it("saca iniciales legibles", () => {
+    expect(tokenInitials("Ullr")).toBe("Ul");
+    expect(tokenInitials("Goblin 2")).toBe("G2");
+    expect(tokenInitials("gran dragón rojo")).toBe("GD");
+    expect(tokenInitials("   ")).toBe("?");
+  });
+
+  it("da a cada jugador siempre el mismo color", () => {
+    expect(playerColor("abc")).toBe(playerColor("abc"));
+    expect(PLAYER_COLORS).toContain(playerColor("otro-usuario"));
+    expect(defaultTokenColor("enemy", null)).toBe(ENEMY_COLOR);
+  });
+
+  it("numera los enemigos repetidos", () => {
+    const tokens = [{ label: "Goblin" }, { label: "Goblin 2" }];
+    expect(nextTokenLabel("Goblin", tokens)).toBe("Goblin 3");
+    expect(nextTokenLabel("Orco", tokens)).toBe("Orco");
+  });
+
+  it("busca un lugar libre junto al centro", () => {
+    expect(freeSpotNear({ x: 5, y: 5 }, [])).toEqual({ x: 5, y: 5 });
+    const spot = freeSpotNear({ x: 5, y: 5 }, [{ x: 5, y: 5 }]);
+    expect(spot).not.toEqual({ x: 5, y: 5 });
+    expect(Math.max(Math.abs(spot.x - 5), Math.abs(spot.y - 5))).toBe(1);
+  });
+});
+
+describe("plan gratis y Pro", () => {
+  it("el plan Pro permite más mapas", () => {
+    expect(PLAN_LIMITS.pro.mapsPerTable).toBeGreaterThan(PLAN_LIMITS.free.mapsPerTable);
+    expect(limitsFor("free").mapsPerTable).toBe(5);
+    expect(canUse("mapAnimated", "free")).toBe(false);
+    expect(canUse("mapAnimated", "pro")).toBe(true);
+  });
+});

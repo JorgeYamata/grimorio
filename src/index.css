@@ -5171,3 +5171,245 @@ textarea:disabled {
   object-fit: contain;
   filter: drop-shadow(0 0 3px rgb(111 227 210 / 0.45));
 }
+
+/* ================= Fase 5a: mapas de batalla ================= */
+
+.map-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.map-board-wrap {
+  position: relative;
+}
+
+.map-board {
+  position: relative;
+  width: 100%;
+  max-height: 70vh;
+  min-height: 260px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: #04100f;
+  touch-action: none; /* el arrastre y el pellizco los maneja el mapa, no la página */
+  user-select: none;
+  cursor: grab;
+}
+
+.map-board:active {
+  cursor: grabbing;
+}
+
+.map-board.placing {
+  cursor: crosshair;
+  outline: 2px dashed var(--gold);
+  outline-offset: -2px;
+}
+
+.map-layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+}
+
+.map-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.map-image-loading {
+  background: repeating-linear-gradient(45deg, #0b2224 0 18px, #0e2a2c 18px 36px);
+}
+
+.map-grid {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.map-token {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: none;
+  background: none;
+  font-family: var(--font-title);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* El círculo de la ficha, un poco más chico que su cuadro. */
+.map-token::before {
+  content: "";
+  position: absolute;
+  inset: 7%;
+  border: 0.09em solid #eaf4f1;
+  border-radius: 50%;
+  background: var(--token-color);
+  box-shadow: 0 0.06em 0.2em rgb(0 0 0 / 0.6);
+}
+
+.map-token-enemy::before {
+  border-color: #3b1916;
+}
+
+.map-token-initials {
+  position: relative;
+  color: #06191b;
+  text-shadow: 0 0 0.15em rgb(255 255 255 / 0.35);
+}
+
+.map-token-name {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  max-width: 300%;
+  padding: 0.05em 0.35em;
+  overflow: hidden;
+  border-radius: 0.3em;
+  background: rgb(4 16 18 / 0.85);
+  color: #eaf4f1;
+  font-family: var(--font-body);
+  font-size: 0.42em;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.map-token.can-move {
+  cursor: grab;
+}
+
+.map-token.is-dragging {
+  z-index: 3;
+  cursor: grabbing;
+  filter: drop-shadow(0 0.15em 0.3em rgb(0 0 0 / 0.7));
+  transform: scale(1.08);
+}
+
+.map-token.is-selected::before {
+  border-color: var(--gold);
+  box-shadow:
+    0 0 0 0.08em var(--gold),
+    0 0 0.4em rgb(111 227 210 / 0.8);
+}
+
+/* Escondida: solo el DM la ve, medio transparente y con borde punteado. */
+.map-token.is-hidden {
+  opacity: 0.55;
+}
+
+.map-token.is-hidden::before {
+  border-style: dashed;
+}
+
+.map-token:focus-visible::before {
+  outline: 0.08em solid var(--gold-bright);
+  outline-offset: 0.08em;
+}
+
+.map-zoom {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.5rem;
+  display: flex;
+  gap: 0.35rem;
+}
+
+.map-zoom .button {
+  min-width: 2.4rem;
+  background: rgb(4 16 18 / 0.85);
+}
+
+.map-actions,
+.map-visibility,
+.map-selected {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.map-actions .hint {
+  flex: 1 1 14rem;
+  margin: 0;
+}
+
+.map-visible-badge {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border-gold);
+  border-radius: 999px;
+  color: var(--gold);
+  font-weight: 700;
+}
+
+.map-selected {
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-gold);
+  border-radius: var(--radius-small);
+}
+
+.map-inline-field {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.map-add-enemy,
+.map-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--border);
+}
+
+.map-add-enemy h3,
+.map-upload h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.map-add-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  align-items: end;
+  gap: 0.6rem;
+}
+
+.map-add-row .field {
+  margin: 0;
+}
+
+.map-more {
+  padding-top: 0.6rem;
+  border-top: 1px solid var(--border);
+}
+
+.map-more > summary {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-more[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.map-add-enemy > .button,
+.map-upload > .button {
+  align-self: flex-start;
+}

@@ -263,7 +263,13 @@ export function useInitiative(tableId: string): { entries: InitiativeEntry[]; er
         () => setReloadKey((key) => key + 1),
       )
       .subscribe();
+    // Al regresar a la app se pone al día (los cambios mientras estaba dormida no llegan).
+    const onVisible = () => {
+      if (document.visibilityState === "visible") setReloadKey((key) => key + 1);
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
+      document.removeEventListener("visibilitychange", onVisible);
       void realtime.removeChannel(channel);
     };
   }, [tableId]);

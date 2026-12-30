@@ -36,6 +36,8 @@ import InitiativePanel from "./InitiativePanel";
 import PartyPanel from "./PartyPanel";
 import CloudGate from "./CloudGate";
 import TableRollsPanel from "./TableRollsPanel";
+import { TableMapPanel } from "../../maps/TableMapPanel";
+import { useWakeLock } from "../../useWakeLock";
 
 const EncountersPanel = lazy(() => import("./EncountersPanel"));
 
@@ -145,13 +147,20 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
   const navigate = useNavigate();
   const { table, members } = details;
   const online = useTablePresence(table.id, userId, table.dm_name);
+  useWakeLock(true); // que la pantalla del DM no se apague a media partida
   const [message, setMessage] = useState("");
   const code = formatInviteCode(table.invite_code);
   const safe = makeSafeAction(setMessage);
-  // Dos pestañas: "Combate" (todo para pelear) y "Mesa" (invitar, jugadores, recompensas, ajustes).
+  // Tres pestañas: "Combate" (todo para pelear), "Mapa" (mapas y fichas) y "Mesa" (invitar, jugadores, recompensas, ajustes).
   const [params, setParams] = useSearchParams();
-  const view = params.get("vista") ?? (members.length > 0 ? "combate" : "mesa");
-  const setView = (next: "combate" | "mesa") => setParams({ vista: next }, { replace: true });
+  const requested = params.get("vista");
+  const view =
+    requested === "combate" || requested === "mapa" || requested === "mesa"
+      ? requested
+      : members.length > 0
+        ? "combate"
+        : "mesa";
+  const setView = (next: "combate" | "mapa" | "mesa") => setParams({ vista: next }, { replace: true });
 
   const link = inviteLink(table.invite_code);
   const inviteText = inviteMessage(table.name, table.invite_code, link);
@@ -220,15 +229,26 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
         <button
           type="button"
           role="tab"
-          aria-selected={view !== "combate"}
-          className={view !== "combate" ? "active" : ""}
+          aria-selected={view === "mapa"}
+          className={view === "mapa" ? "active" : ""}
+          onClick={() => setView("mapa")}
+        >
+          Mapa
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={view === "mesa"}
+          className={view === "mesa" ? "active" : ""}
           onClick={() => setView("mesa")}
         >
           Mesa
         </button>
       </div>
 
-      {view === "combate" ? (
+      {view === "mapa" ? (
+        <TableMapPanel table={table} isDm userId={userId} myTokenLabel={table.dm_name} reloadTable={reload} />
+      ) : view === "combate" ? (
         <>
           <PartyPanel tableId={table.id} members={members} characters={characters} online={online} />
 
@@ -437,6 +457,18 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
         isDm={false}
         userId={userId}
         character={(myCharacters ?? []).find((character) => character.id === me?.character_id) ?? null}
+        reloadTable={reload}
+      />
+
+      <TableMapPanel
+        table={table}
+        isDm={false}
+        userId={userId}
+        myTokenLabel={
+          (myCharacters ?? []).find((character) => character.id === me?.character_id)?.name ??
+          me?.display_name ??
+          "Jugador"
+        }
         reloadTable={reload}
       />
 

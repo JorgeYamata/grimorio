@@ -56,8 +56,15 @@ export function useTableChanges(tableId: string, watchCharacters: boolean, onCha
     if (watchCharacters)
       channel = channel.on("postgres_changes", { event: "*", schema: "public", table: "characters" }, notify);
     channel.subscribe();
+    // Al regresar a la app (después de una llamada o un mensaje) se pone al día,
+    // por si algo cambió mientras el teléfono la tenía dormida.
+    const onVisible = () => {
+      if (document.visibilityState === "visible") notify();
+    };
+    document.addEventListener("visibilitychange", onVisible);
     return () => {
       clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
       void client.removeChannel(channel);
     };
   }, [tableId, watchCharacters]);
