@@ -44,7 +44,7 @@ export default function DiceTray() {
     <>
       {!dice.open && (
         <button type="button" className="dice-fab" aria-label="Abrir dados" onClick={openTray}>
-          <D4Icon size="3.1rem" large className="dice-fab-icon" />
+          <D4Icon size="2.65rem" showNumber className="dice-fab-icon" />
         </button>
       )}
 

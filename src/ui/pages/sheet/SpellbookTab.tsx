@@ -385,8 +385,8 @@ export default function SpellbookTab() {
         <section className="panel">
           <h2>Espacios de conjuro</h2>
           <p className="hint">
-            Gema llena: disponible · engaste vacío: gastado. Toca un espacio disponible para gastarlo. Solo vuelven con
-            los descansos o con rasgos como Recuperación arcana.
+            ◆ disponible · ◇ gastado. Toca un espacio disponible para gastarlo. Solo vuelven con los descansos o con
+            rasgos como Recuperación arcana.
           </p>
 
           {totals.slots.map((total, index) => {
