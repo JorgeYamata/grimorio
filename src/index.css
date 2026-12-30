@@ -5324,3 +5324,57 @@ textarea:disabled {
   border-color: rgb(185 196 201 / 0.45);
   box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08);
 }
+
+/* ================= Fase 6f: más plata ================= */
+/* plata-6f:inicio — generado por scripts/plata-svg.py */
+/* Pestaña activa: rombo de plata con gema aqua. */
+.sheet-tabs a.active::after {
+  width: 14px;
+  height: 14px;
+  bottom: -7px;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cdefs%3E%3ClinearGradient id=%22m%22 gradientUnits=%22userSpaceOnUse%22 x1=%220%22 y1=%220%22 x2=%2216%22 y2=%2216%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%22.18%22 stop-color=%22%23c3ccd0%22/%3E%3Cstop offset=%22.36%22 stop-color=%22%23f2f6f7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%237d898f%22/%3E%3Cstop offset=%22.72%22 stop-color=%22%23dfe6e9%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a959b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M8 1 15 8 8 15 1 8Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M8 4.5 11.5 8 8 11.5 4.5 8Z%22 fill=%22%236fe3d2%22 stroke=%22%230b3b37%22 stroke-width=%22.6%22/%3E%3Cpath d=%22M6.6 6.4 8 5%22 stroke=%22%23ffffff%22 stroke-width=%22.8%22 opacity=%22.9%22 stroke-linecap=%22round%22/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.6));
+}
+
+/* Separador de plata bajo el título de cada panel. */
+.panel > h2,
+.panel > .section-header {
+  padding-bottom: 0.7rem;
+  margin-bottom: 0.9rem;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 12%22 preserveAspectRatio=%22xMinYMid slice%22%3E%3Cdefs%3E%3ClinearGradient id=%22m%22 gradientUnits=%22userSpaceOnUse%22 x1=%220%22 y1=%220%22 x2=%22400%22 y2=%220%22%3E%3Cstop offset=%220%22 stop-color=%22%23f2f6f7%22/%3E%3Cstop offset=%22.25%22 stop-color=%22%239aa6ab%22/%3E%3Cstop offset=%22.6%22 stop-color=%22%236f7c82%22 stop-opacity=%22.6%22/%3E%3Cstop offset=%221%22 stop-color=%22%236f7c82%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cg fill=%22none%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M14 6H400%22 stroke=%22%23141a1c%22 stroke-width=%222.70%22 opacity=%22.85%22/%3E%3Cpath d=%22M14 6H400%22 stroke=%22url%28%23m%29%22 stroke-width=%221.20%22/%3E%3Cpath d=%22M14 6H400%22 stroke=%22%23ffffff%22 stroke-width=%220.38%22 opacity=%22.75%22 transform=%22translate%28-.35 -.35%29%22/%3E%3C/g%3E%3Cpath d=%22M6 1.5 10.5 6 6 10.5 1.5 6Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%22.8%22/%3E%3Cpath d=%22M6 4 8 6 6 8 4 6Z%22 fill=%22%236fe3d2%22/%3E%3C/svg%3E") left bottom / 100% 12px no-repeat;
+}
+
+/* Retrato: aro de plata labrada encima del borde. */
+.portrait {
+  border-color: transparent;
+}
+
+.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Cdefs%3E%3ClinearGradient id=%22m%22 gradientUnits=%22userSpaceOnUse%22 x1=%220%22 y1=%220%22 x2=%22100%22 y2=%22100%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%22.18%22 stop-color=%22%23c3ccd0%22/%3E%3Cstop offset=%22.36%22 stop-color=%22%23f2f6f7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%237d898f%22/%3E%3Cstop offset=%22.72%22 stop-color=%22%23dfe6e9%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a959b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246.5%22 fill=%22none%22 stroke=%22%23141a1c%22 stroke-width=%227.5%22 opacity=%22.85%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2246.5%22 fill=%22none%22 stroke=%22url%28%23m%29%22 stroke-width=%225.5%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2248.6%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%22.7%22 opacity=%22.6%22/%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2244.2%22 fill=%22none%22 stroke=%22%23141a1c%22 stroke-width=%22.9%22 opacity=%22.8%22/%3E%3Cpath d=%22M50 -1 55 4 50 9 45 4Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M50 1.6 52.4 4 50 6.4 47.6 4Z%22 fill=%22%236fe3d2%22/%3E%3Cpath d=%22M96 45 101 50 96 55 91 50Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M96 47.6 98.4 50 96 52.4 93.6 50Z%22 fill=%22%236fe3d2%22/%3E%3Cpath d=%22M50 91 55 96 50 101 45 96Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M50 93.6 52.4 96 50 98.4 47.6 96Z%22 fill=%22%236fe3d2%22/%3E%3Cpath d=%22M4 45 9 50 4 55 -1 50Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M4 47.6 6.4 50 4 52.4 1.6 50Z%22 fill=%22%236fe3d2%22/%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* Espacios de conjuro y de recursos: gemas engastadas en plata. */
+.slot-box {
+  width: 1.85rem;
+  height: 1.85rem;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3ClinearGradient id=%22m%22 gradientUnits=%22userSpaceOnUse%22 x1=%220%22 y1=%220%22 x2=%2224%22 y2=%2224%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%22.18%22 stop-color=%22%23c3ccd0%22/%3E%3Cstop offset=%22.36%22 stop-color=%22%23f2f6f7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%237d898f%22/%3E%3Cstop offset=%22.72%22 stop-color=%22%23dfe6e9%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a959b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M12 1 23 12 12 23 1 12Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M12 5 19 12 12 19 5 12Z%22 fill=%22%2306191b%22 stroke=%22%230b0f10%22 stroke-width=%22.8%22/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: none;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55));
+}
+
+.slot-box.available {
+  background: url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Cdefs%3E%3ClinearGradient id=%22m%22 gradientUnits=%22userSpaceOnUse%22 x1=%220%22 y1=%220%22 x2=%2224%22 y2=%2224%22%3E%3Cstop offset=%220%22 stop-color=%22%23ffffff%22/%3E%3Cstop offset=%22.18%22 stop-color=%22%23c3ccd0%22/%3E%3Cstop offset=%22.36%22 stop-color=%22%23f2f6f7%22/%3E%3Cstop offset=%22.55%22 stop-color=%22%237d898f%22/%3E%3Cstop offset=%22.72%22 stop-color=%22%23dfe6e9%22/%3E%3Cstop offset=%221%22 stop-color=%22%238a959b%22/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d=%22M12 1 23 12 12 23 1 12Z%22 fill=%22url%28%23m%29%22 stroke=%22%23141a1c%22 stroke-width=%221%22/%3E%3Cpath d=%22M12 5 19 12 12 19 5 12Z%22 fill=%22%233fbfae%22 stroke=%22%230b3b37%22 stroke-width=%22.7%22/%3E%3Cpath d=%22M12 5 19 12 12 12Z%22 fill=%22%23a6f2e7%22/%3E%3Cpath d=%22M5 12 12 12 12 19Z%22 fill=%22%231f8a7e%22/%3E%3Cpath d=%22M12 5 5 12 12 12Z%22 fill=%22%236fe3d2%22/%3E%3Cpath d=%22M9.2 8.6 11 6.8%22 stroke=%22%23ffffff%22 stroke-width=%221%22 stroke-linecap=%22round%22 opacity=%22.9%22/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+.slot-box.available:hover,
+.slot-box.available:focus-visible {
+  filter: drop-shadow(0 0 6px rgb(111 227 210 / 0.7));
+}
+/* plata-6f:fin */
