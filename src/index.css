@@ -5212,17 +5212,17 @@ textarea:disabled {
   background:
     conic-gradient(
       from 210deg,
-      #f7fafb,
-      #8d999f 9%,
-      #e9eef0 17%,
-      #5f6b71 27%,
-      #d7dee1 38%,
-      #ffffff 46%,
-      #7f8b91 56%,
-      #e4eaec 66%,
-      #66727a 76%,
-      #c9d1d5 86%,
-      #f7fafb
+      #d2d6d6,
+      #8c9191 10%,
+      #c3c7c7 20%,
+      #6f7474 31%,
+      #b0b5b5 42%,
+      #dadede 50%,
+      #858a8a 60%,
+      #bfc3c3 70%,
+      #737878 80%,
+      #aeb2b2 90%,
+      #d2d6d6
     );
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
@@ -5234,9 +5234,10 @@ textarea:disabled {
 
 .panel::after {
   --corner-size: 64px;
-  inset: 2px;
-  top: 2px;
-  right: 2px;
+  /* las esquinas se montan sobre el marco: sus brazos cubren la línea de plata */
+  inset: -1px;
+  top: -1px;
+  right: -1px;
   width: auto;
   height: auto;
   /* Esquinas de plata labrada con gema (arte generado por Jorge en Gemini). */
@@ -5245,7 +5246,17 @@ textarea:disabled {
     url("/arte/esquina-arriba-der.webp") top right / var(--corner-size) var(--corner-size) no-repeat,
     url("/arte/esquina-abajo-izq.webp") bottom left / var(--corner-size) var(--corner-size) no-repeat,
     url("/arte/esquina-abajo-der.webp") bottom right / var(--corner-size) var(--corner-size) no-repeat;
-  opacity: 0.85;
+  opacity: 1;
+  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.7));
+}
+
+/* Un panel que se abre y se cierra (como "Encuentros preparados"), cerrado, es muy bajito:
+   solo lleva las esquinas de arriba y más chicas, para que no se encimen. */
+details.panel:not([open])::after {
+  --corner-size: 40px;
+  background:
+    url("/arte/esquina-arriba-izq.webp") top left / var(--corner-size) var(--corner-size) no-repeat,
+    url("/arte/esquina-arriba-der.webp") top right / var(--corner-size) var(--corner-size) no-repeat;
 }
 
 /* Los paneles muy chicos no llevan esquinas (se verían amontonadas). */
