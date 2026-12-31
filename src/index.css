@@ -5460,3 +5460,57 @@ textarea:disabled {
   border-radius: var(--radius-small);
   background: rgb(4 16 15 / 0.85);
 }
+
+/* Movimiento en combate: el alcance de tu ficha, el cuadro donde caería y el contador. */
+.map-move-range {
+  position: absolute;
+  border: 2px dashed rgb(111 227 210 / 0.85);
+  border-radius: 6px;
+  background: rgb(111 227 210 / 0.1);
+  pointer-events: none;
+}
+
+.map-drop-cell {
+  position: absolute;
+  border: 2px solid rgb(111 227 210 / 0.95);
+  border-radius: 4px;
+  background: rgb(111 227 210 / 0.22);
+  pointer-events: none;
+}
+
+.map-drop-cell.is-too-far {
+  border-color: #e8695a;
+  background: rgb(232 105 90 / 0.25);
+}
+
+.map-move-badge {
+  position: absolute;
+  top: 0.6rem;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgb(4 16 15 / 0.88);
+  border: 1px solid rgb(111 227 210 / 0.6);
+  font-weight: 700;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.map-move-badge.is-too-far {
+  border-color: #e8695a;
+  color: #ffb3a8;
+}
+
+.map-turn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.map-turn .map-turn-text {
+  margin: 0;
+  flex: 1 1 14rem;
+}

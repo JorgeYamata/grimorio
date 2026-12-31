@@ -12,6 +12,7 @@ import {
   useMapImage,
   useTableMapsLive,
   type MapSettings,
+  turnOwner,
 } from "../../cloud/mapsApi";
 import {
   CREATURE_SIZES,
@@ -25,6 +26,9 @@ import {
   type BattleMap,
   type MapToken,
   type TokenKind,
+  FEET_PER_CELL,
+  movementCells,
+  turnMoveKey,
 } from "../../models/battleMap";
 import type { GameTable } from "../../models/gameTable";
 import { limitsFor } from "../../models/plan";
@@ -39,10 +43,11 @@ interface TableMapPanelProps {
   isDm: boolean;
   userId: string;
   myTokenLabel: string; // nombre para la ficha del jugador (su personaje o su nombre en la mesa)
+  mySpeed: number | null; // velocidad en pies del personaje ligado (null = sin personaje)
   reloadTable: () => void;
 }
 
-export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }: TableMapPanelProps) {
+export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, reloadTable }: TableMapPanelProps) {
   const { maps, tokens, error, reload, setTokensLocal, setMapsLocal } = useTableMapsLive(table.id);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
@@ -59,11 +64,43 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }
   const selected = mapTokens.find((token) => token.id === selectedId) ?? null;
   const image = useMapImage(map?.image_path ?? null);
 
+  // ---------- Turnos: en combate, cada jugador mueve su ficha solo en su turno ----------
+  const turnId = table.initiative_turn;
+  const inCombat = turnId !== null;
+  const [owner, setOwner] = useState<{ turnId: string; userId: string | null } | null>(null);
+  useEffect(() => {
+    if (isDm || !turnId) return;
+    let cancelled = false;
+    turnOwner(turnId)
+      .then((ownerId) => {
+        if (!cancelled) setOwner({ turnId, userId: ownerId });
+      })
+      .catch(() => {
+        if (!cancelled) setOwner({ turnId, userId: null });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isDm, turnId]);
+  const myTurn = inCombat && owner?.turnId === turnId && owner.userId === userId;
+  const moveKey = turnId ? turnMoveKey(table.id, table.initiative_round, turnId) : null;
+  const [, setMovedTick] = useState(0);
+  const movedThisTurn = moveKey !== null && readFlag(moveKey);
+  const [dash, setDash] = useState<{ key: string | null; on: boolean }>({ key: null, on: false });
+  const dashing = dash.key === moveKey && dash.on;
+  const speedFeet = mySpeed ?? 30;
+  const turnCells = movementCells(speedFeet, dashing);
+
+  function moveLimit(token: MapToken): number | null {
+    return !isDm && inCombat && token.user_id === userId ? turnCells : null;
+  }
+
   function run(action: () => Promise<void>, done?: string) {
     setMessage("");
     action()
       .then(() => {
         if (done) setMessage(done);
+        reload(); // lo propio se ve al momento, sin esperar el aviso de la nube
       })
       .catch((actionError: unknown) => {
         setMessage(actionError instanceof Error ? actionError.message : "Algo salió mal.");
@@ -72,10 +109,17 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }
   }
 
   function canMove(token: MapToken) {
-    return isDm || token.user_id === userId;
+    if (isDm) return true;
+    if (token.user_id !== userId) return false;
+    return !inCombat || (myTurn && !movedThisTurn);
   }
 
   function handleMove(token: MapToken, x: number, y: number) {
+    if (!isDm && inCombat && moveKey) {
+      // Al soltar la ficha termina su movimiento de este turno.
+      writeFlag(moveKey);
+      setMovedTick((tick) => tick + 1);
+    }
     // Se ve en su lugar al instante; la nube lo confirma y avisa a los demás.
     setTokensLocal((current) => current.map((item) => (item.id === token.id ? { ...item, x, y } : item)));
     run(() => moveToken(token.id, x, y));
@@ -132,7 +176,41 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }
           onMove={handleMove}
           placing={placing ? { size: 1 } : null}
           onPlace={handlePlace}
+          moveLimit={moveLimit}
+          onMoveTooFar={(_token, limit) =>
+            setMessage(
+              `Solo puedes avanzar ${limit} ${limit === 1 ? "cuadro" : "cuadros"} (${limit * FEET_PER_CELL} pies). Tu ficha regresó a su lugar.`,
+            )
+          }
         />
+        {inCombat && myToken && (
+          <div className="map-turn">
+            {!myTurn ? (
+              <p className="hint map-turn-text">Estamos en combate: podrás mover tu ficha cuando sea tu turno.</p>
+            ) : movedThisTurn ? (
+              <p className="hint map-turn-text">
+                Ya moviste tu ficha en este turno. Podrás moverla de nuevo en tu siguiente turno.
+              </p>
+            ) : (
+              <>
+                <p className="map-turn-text">
+                  <strong>Es tu turno.</strong> {dashing ? "Corriendo" : "Caminando"} puedes avanzar {turnCells}{" "}
+                  {turnCells === 1 ? "cuadro" : "cuadros"} ({turnCells * FEET_PER_CELL} pies
+                  {mySpeed === null ? ", velocidad de 30 porque no tienes personaje ligado" : ""}). Al soltar tu ficha
+                  termina tu movimiento.
+                </p>
+                <button
+                  type="button"
+                  className={dashing ? "button small button-primary" : "button small"}
+                  aria-pressed={dashing}
+                  onClick={() => setDash({ key: moveKey, on: !dashing })}
+                >
+                  {dashing ? "Correr: sí (usa tu acción)" : "Correr (Carrera, doble de velocidad)"}
+                </button>
+              </>
+            )}
+          </div>
+        )}
         {image.error && <p className="level-up-banner">{image.error}</p>}
         {placing ? (
           <div className="map-actions">
@@ -142,12 +220,16 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }
             </button>
           </div>
         ) : myToken ? (
-          <div className="map-actions">
-            <p className="hint">Arrastra tu ficha para moverla. Todos la ven moverse al instante.</p>
-            <button type="button" className="button small" onClick={() => run(() => deleteToken(myToken.id))}>
-              Quitar mi ficha
-            </button>
-          </div>
+          !inCombat && (
+            <div className="map-actions">
+              <p className="hint">
+                Fuera de combate puedes mover tu ficha libremente. Todos la ven moverse al instante.
+              </p>
+              <button type="button" className="button small" onClick={() => run(() => deleteToken(myToken.id))}>
+                Quitar mi ficha
+              </button>
+            </div>
+          )
         ) : (
           <div className="map-actions">
             <button type="button" className="button button-primary" onClick={() => setPlacing(true)}>
@@ -617,4 +699,21 @@ function UploadMapForm({
       {message && <p className="level-up-banner">{message}</p>}
     </form>
   );
+}
+
+// Lo que el jugador ya hizo en este turno se recuerda en el aparato (si recarga la página, sigue igual).
+function readFlag(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(key: string) {
+  try {
+    window.localStorage.setItem(key, "1");
+  } catch {
+    // sin almacenamiento (modo privado): solo dura mientras la página siga abierta
+  }
 }

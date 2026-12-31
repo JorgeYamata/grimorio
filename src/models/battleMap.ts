@@ -194,3 +194,24 @@ export function nextTokenLabel(base: string, tokens: Pick<MapToken, "label">[]):
   }
   return name;
 }
+
+// ---------- Movimiento en combate ----------
+// Cada cuadro mide 5 pies. Las diagonales cuentan como un cuadro (la regla básica de 2014 y 2024).
+
+export const FEET_PER_CELL = 5;
+
+// Cuántos cuadros hay entre dos posiciones (contando diagonales como uno).
+export function cellDistance(from: Point, to: Point): number {
+  return Math.round(Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)));
+}
+
+// Cuántos cuadros puede avanzar en su turno: su velocidad caminando, o el doble si usa la acción de Carrera.
+export function movementCells(speedFeet: number, dashing: boolean): number {
+  const feet = Math.max(0, speedFeet) * (dashing ? 2 : 1);
+  return Math.floor(feet / FEET_PER_CELL);
+}
+
+// Clave para recordar en el aparato que el jugador ya movió su ficha en este turno.
+export function turnMoveKey(tableId: string, round: number, turnId: string): string {
+  return `grimorio:movio:${tableId}:${round}:${turnId}`;
+}

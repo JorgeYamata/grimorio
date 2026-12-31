@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
   cellAt,
+  cellDistance,
+  movementCells,
+  turnMoveKey,
   clampToMap,
   defaultTokenColor,
   ENEMY_COLOR,
@@ -99,5 +102,25 @@ describe("plan gratis y Pro", () => {
     expect(limitsFor("free").mapsPerTable).toBe(5);
     expect(canUse("mapAnimated", "free")).toBe(false);
     expect(canUse("mapAnimated", "pro")).toBe(true);
+  });
+});
+
+describe("movimiento en combate", () => {
+  it("cuenta las diagonales como un cuadro", () => {
+    expect(cellDistance({ x: 2, y: 2 }, { x: 5, y: 4 })).toBe(3);
+    expect(cellDistance({ x: 2, y: 2 }, { x: 2, y: 2 })).toBe(0);
+    expect(cellDistance({ x: 0, y: 0 }, { x: -2, y: 6 })).toBe(6);
+  });
+
+  it("convierte la velocidad en cuadros y la dobla al correr", () => {
+    expect(movementCells(30, false)).toBe(6);
+    expect(movementCells(30, true)).toBe(12);
+    expect(movementCells(25, false)).toBe(5);
+    expect(movementCells(35, false)).toBe(7);
+    expect(movementCells(0, true)).toBe(0);
+  });
+
+  it("arma una clave distinta para cada turno y ronda", () => {
+    expect(turnMoveKey("m", 2, "t")).not.toBe(turnMoveKey("m", 3, "t"));
   });
 });

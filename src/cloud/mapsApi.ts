@@ -222,13 +222,22 @@ export function useTableMapsLive(tableId: string | null) {
         { event: "*", schema: "public", table: "table_maps", filter: `table_id=eq.${tableId}` },
         reload,
       )
+      // Supabase no deja filtrar los avisos de borrado por mesa: sin esto, "Limpiar enemigos"
+      // no se veía hasta recargar la página. Se escuchan todos y se recarga.
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "map_tokens" }, reload)
+      .on("postgres_changes", { event: "DELETE", schema: "public", table: "table_maps" }, reload)
       .subscribe();
+    // Por si un aviso no llega: se pone al día cada 15 segundos mientras la pantalla está a la vista.
+    const poll = window.setInterval(() => {
+      if (document.visibilityState === "visible") reload();
+    }, 15000);
     // Al regresar a la app (después de una llamada o un mensaje) se pone al día.
     const onVisible = () => {
       if (document.visibilityState === "visible") reload();
     };
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      window.clearInterval(poll);
       void realtime.removeChannel(channel);
       document.removeEventListener("visibilitychange", onVisible);
     };
@@ -244,6 +253,13 @@ export function useTableMapsLive(tableId: string | null) {
     // Igual para el mapa: al ajustar la cuadrícula el DM la ve cambiar sin esperar a la nube.
     setMapsLocal: setMaps,
   };
+}
+
+// De quién es el turno actual de la iniciativa (null = de un enemigo o no se encontró).
+export async function turnOwner(entryId: string): Promise<string | null> {
+  const { data, error } = await client().from("table_initiative").select("user_id").eq("id", entryId).maybeSingle();
+  if (error) fail("ver de quién es el turno", error.message);
+  return (data as { user_id: string | null } | null)?.user_id ?? null;
 }
 
 export function useMapImage(path: string | null): { url: string | null; error: string } {

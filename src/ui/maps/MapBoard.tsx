@@ -7,7 +7,9 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import {
+  cellDistance,
   clampToMap,
+  FEET_PER_CELL,
   fitScale,
   gridToImage,
   imageToGrid,
@@ -34,6 +36,10 @@ interface MapBoardProps {
   // Modo "poner ficha": el siguiente toque en el mapa elige el cuadro.
   placing?: { size: number } | null;
   onPlace?: (cell: Point) => void;
+  // Cuántos cuadros puede avanzar una ficha (null = sin límite). Se dibuja su alcance al arrastrarla
+  // y, si la sueltas más lejos, regresa a su lugar.
+  moveLimit?: (token: MapToken) => number | null;
+  onMoveTooFar?: (token: MapToken, limit: number) => void;
 }
 
 interface View {
@@ -60,6 +66,8 @@ export function MapBoard({
   onSelect,
   placing,
   onPlace,
+  moveLimit,
+  onMoveTooFar,
 }: MapBoardProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ scale: 0.3, x: 0, y: 0 });
@@ -185,9 +193,11 @@ export function MapBoard({
     gesture.current = null;
     if (current?.kind === "token") {
       if (current.moved && dragPos) {
-        const size = current.token.size;
-        const snapped = clampToMap(snapToGrid({ x: dragPos.x + size / 2, y: dragPos.y + size / 2 }, size), size, map);
-        if (snapped.x !== current.token.x || snapped.y !== current.token.y) onMove(current.token, snapped.x, snapped.y);
+        const snapped = snappedDrop(current.token, dragPos);
+        const limit = moveLimit?.(current.token) ?? null;
+        if (limit !== null && cellDistance(current.token, snapped) > limit) onMoveTooFar?.(current.token, limit);
+        else if (snapped.x !== current.token.x || snapped.y !== current.token.y)
+          onMove(current.token, snapped.x, snapped.y);
       } else onSelect?.(current.token);
       setDragPos(null);
       return;
@@ -200,6 +210,19 @@ export function MapBoard({
       } else onSelect?.(null);
     }
   }
+
+  // Dónde quedaría la ficha al soltarla: acomodada al cuadro y dentro del mapa.
+  function snappedDrop(token: MapToken, position: Point): Point {
+    const size = token.size;
+    return clampToMap(snapToGrid({ x: position.x + size / 2, y: position.y + size / 2 }, size), size, map);
+  }
+
+  // Mientras arrastras tu ficha: hasta dónde llegas y cuántos cuadros llevas.
+  const dragged = dragPos ? tokens.find((token) => token.id === dragPos.id) : undefined;
+  const dragLimit = dragged ? (moveLimit?.(dragged) ?? null) : null;
+  const dragTarget = dragged && dragPos ? snappedDrop(dragged, dragPos) : null;
+  const dragCells = dragged && dragTarget ? cellDistance(dragged, dragTarget) : 0;
+  const tooFar = dragLimit !== null && dragCells > dragLimit;
 
   function zoomBy(factor: number) {
     const rect = boxRef.current?.getBoundingClientRect();
@@ -259,6 +282,32 @@ export function MapBoard({
               <rect width={map.width} height={map.height} fill={`url(#grid-${map.id})`} />
             </svg>
           )}
+          {dragged && dragLimit !== null && (
+            <div
+              className="map-move-range"
+              style={{
+                left: gridToImage({ x: dragged.x - dragLimit, y: dragged.y - dragLimit }, map).x,
+                top: gridToImage({ x: dragged.x - dragLimit, y: dragged.y - dragLimit }, map).y,
+                width: (dragLimit * 2 + dragged.size) * map.grid_size,
+                height: (dragLimit * 2 + dragged.size) * map.grid_size,
+                borderWidth: Math.max(2, 2 / view.scale),
+              }}
+              aria-hidden="true"
+            />
+          )}
+          {dragged && dragTarget && (
+            <div
+              className={tooFar ? "map-drop-cell is-too-far" : "map-drop-cell"}
+              style={{
+                left: gridToImage(dragTarget, map).x,
+                top: gridToImage(dragTarget, map).y,
+                width: dragged.size * map.grid_size,
+                height: dragged.size * map.grid_size,
+                borderWidth: Math.max(2, 2 / view.scale),
+              }}
+              aria-hidden="true"
+            />
+          )}
           {tokens.map((token) => {
             const position = dragPos?.id === token.id ? dragPos : token;
             const corner = gridToImage(position, map);
@@ -297,6 +346,13 @@ export function MapBoard({
           })}
         </div>
       </div>
+      {dragged && (
+        <div className={tooFar ? "map-move-badge is-too-far" : "map-move-badge"} aria-live="polite">
+          {dragCells} {dragCells === 1 ? "cuadro" : "cuadros"} ({dragCells * FEET_PER_CELL} pies)
+          {dragLimit !== null && ` de ${dragLimit}`}
+          {tooFar && " · demasiado lejos"}
+        </div>
+      )}
       <div className="map-zoom" role="group" aria-label="Acercar o alejar el mapa">
         <button type="button" className="button small" onClick={() => zoomBy(1.25)} aria-label="Acercar">
           +

@@ -1,4 +1,5 @@
 import { useLiveQuery } from "dexie-react-hooks";
+import { computeStats } from "../../../rules/characterStats";
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { syncNow, useCloudState } from "../../../cloud/cloudSync";
@@ -249,7 +250,14 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
 
       {view === "mapa" ? (
         <ErrorBoundary what="el mapa">
-          <TableMapPanel table={table} isDm userId={userId} myTokenLabel={table.dm_name} reloadTable={reload} />
+          <TableMapPanel
+            table={table}
+            isDm
+            userId={userId}
+            myTokenLabel={table.dm_name}
+            mySpeed={null}
+            reloadTable={reload}
+          />
         </ErrorBoundary>
       ) : view === "combate" ? (
         <>
@@ -429,6 +437,9 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
   const [message, setMessage] = useState("");
 
   const safe = makeSafeAction(setMessage);
+  const linkedCharacter = (myCharacters ?? []).find((character) => character.id === me?.character_id);
+  // Su velocidad (con bonos de rasgos y objetos) limita cuánto avanza su ficha en el mapa durante el combate.
+  const myLinkedSpeed = linkedCharacter ? computeStats(linkedCharacter).speed : null;
   const options = (myCharacters ?? []).filter((character) => editionAllowed(table.edition, character.edition));
 
   async function handleLink(characterId: string) {
@@ -473,6 +484,7 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
             me?.display_name ??
             "Jugador"
           }
+          mySpeed={myLinkedSpeed}
           reloadTable={reload}
         />
       </ErrorBoundary>
