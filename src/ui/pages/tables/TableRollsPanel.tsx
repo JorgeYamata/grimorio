@@ -71,30 +71,40 @@ export default function TableRollsPanel({
       {!showList ? null : rolls.length === 0 ? (
         <p className="muted">Todavía nadie tira en esta mesa.</p>
       ) : (
-        <ul className="table-rolls">
-          {rolls.map((entry, index) => {
-            const crit = criticalKind(entry.result, entry.critOn);
-            return (
-              <li key={entry.id} className={[crit ?? "", index === 0 ? "roll-latest" : ""].join(" ").trim()}>
-                <div>
-                  <strong>{entry.who}</strong>
-                  {entry.label && <span> · {entry.label}</span>}
-                  {entry.mode !== "normal" && <span className="item-tag">{rollModeLabels[entry.mode]}</span>}
-                  {entry.secret && <span className="item-tag">Oculta</span>}
-                  <details className="roll-breakdown">
-                    <summary className="hint">
-                      {describeBreakdown(entry.result)} · {new Date(entry.at).toLocaleTimeString("es-MX")}
-                      {crit === "critical" && " · ¡Crítico!"}
-                      {crit === "fumble" && " · Pifia"}
-                    </summary>
-                    <RollDice result={entry.result} />
-                  </details>
-                </div>
-                <span className="table-roll-total">{entry.result.total}</span>
-              </li>
-            );
-          })}
-        </ul>
+        // Cerrado por defecto: es una pastilla que se abre cuando hace falta, para no estorbar en la página.
+        <details className="rolls-pill">
+          <summary>
+            Historial de tiradas ({rolls.length})
+            <span className="rolls-pill-last">
+              Última: {rolls[0].who}
+              {rolls[0].label && ` · ${rolls[0].label}`} → <strong>{rolls[0].result.total}</strong>
+            </span>
+          </summary>
+          <ul className="table-rolls">
+            {rolls.map((entry, index) => {
+              const crit = criticalKind(entry.result, entry.critOn);
+              return (
+                <li key={entry.id} className={[crit ?? "", index === 0 ? "roll-latest" : ""].join(" ").trim()}>
+                  <div>
+                    <strong>{entry.who}</strong>
+                    {entry.label && <span> · {entry.label}</span>}
+                    {entry.mode !== "normal" && <span className="item-tag">{rollModeLabels[entry.mode]}</span>}
+                    {entry.secret && <span className="item-tag">Oculta</span>}
+                    <details className="roll-breakdown">
+                      <summary className="hint">
+                        {describeBreakdown(entry.result)} · {new Date(entry.at).toLocaleTimeString("es-MX")}
+                        {crit === "critical" && " · ¡Crítico!"}
+                        {crit === "fumble" && " · Pifia"}
+                      </summary>
+                      <RollDice result={entry.result} />
+                    </details>
+                  </div>
+                  <span className="table-roll-total">{entry.result.total}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </details>
       )}
     </div>
   );

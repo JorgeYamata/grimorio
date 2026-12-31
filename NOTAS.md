@@ -197,6 +197,14 @@ Pendientes:
 - **Inicio de sesión profesional** (después de 5a): Supabase ya guarda las contraseñas cifradas (nadie puede verlas). Falta: verificar el correo al crear la cuenta, "Olvidé mi contraseña" con enlace por correo, reglas de contraseña segura y límite de intentos (protección contra robots), opción de entrar con Google, "Borrar mi cuenta y mis datos" desde la app (lo exige Google Play), aviso de privacidad (Google Play y la ley mexicana de datos personales; conviene que lo revise alguien que sepa de la ley) y revisar las reglas de seguridad (RLS) para que nadie lea datos de otra mesa.
 - **Código ordenado y escalable** (fase propia antes del lanzamiento): que el proyecto quede organizado, documentado y fácil de mantener y crecer si tiene muchos usuarios, y vendible si algún día se quiere vender: carpetas por funciones, guía para otro programador, más pruebas en lo crítico.
 - **Notificaciones push** (en el lanzamiento, junto con Capacitor para Play Store/App Store): "Es tu turno", "Te pidieron una salvación", "Recibiste XP".
+- **Pulido del combate 2** (pedido el 31 dic 2026, al jugar con Ullr el monje). Que la batalla fluya sin saltar entre pestañas:
+  - Golpe aturdidor y todo lo del jugador que pide salvación a una criatura del DM (también conjuros con salvación): al usarlo contra tu objetivo, la criatura hace su salvación sola (dados del servidor, con su bonificador del bestiario), todos ven el resultado y, si falla, queda con el estado (aturdido) en la iniciativa. Necesita una función en Supabase para que el jugador ponga ese estado (hoy solo el DM cambia estados). Golpe aturdidor solo se ofrece justo después de impactar con un golpe de monje, y gasta el punto de concentración.
+  - Ataques de conjuro: que también digan si impactan y apliquen el daño como los de arma.
+  - Daño extra que se suma al golpe (Ataque furtivo, Castigo divino, Frenesí): sumarlo al daño pendiente antes de aplicarlo.
+  - Interruptor del DM "Los jugadores ven si impactan" (columna nueva en game_tables).
+  - Ordenar la pestaña Combate de la hoja: arriba objetivo + ataques + recursos del turno; la parte de "Dañar a una criatura" a mano, plegada.
+  - Botón "Levantarse" (quita Derribado y gasta la mitad del movimiento en el mapa) → con la fase 5b.
+  - Historial de tiradas de la mesa como pastilla plegable: HECHO el 31 dic 2026.
 
 ## Pendientes pequeños
 
