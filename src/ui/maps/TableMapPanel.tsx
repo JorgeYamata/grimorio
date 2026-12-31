@@ -43,7 +43,7 @@ interface TableMapPanelProps {
 }
 
 export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }: TableMapPanelProps) {
-  const { maps, tokens, error, reload, setTokensLocal } = useTableMapsLive(table.id);
+  const { maps, tokens, error, reload, setTokensLocal, setMapsLocal } = useTableMapsLive(table.id);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -244,7 +244,17 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }
               )}
             </div>
             <aside className="map-side" aria-label="Controles del mapa">
-              <GridSettings key={map.id} map={map} run={run} />
+              <GridSettings
+                key={map.id}
+                map={map}
+                run={run}
+                onPreview={(settings) =>
+                  setMapsLocal((current) =>
+                    current ? current.map((item) => (item.id === map.id ? { ...item, ...settings } : item)) : current,
+                  )
+                }
+                onSaved={reload}
+              />
               <AddEnemyForm map={map} tokens={mapTokens} tableId={table.id} run={run} />
 
               <div className="map-actions">
@@ -430,7 +440,17 @@ function AddEnemyForm({
   );
 }
 
-function GridSettings({ map, run }: { map: BattleMap; run: Run }) {
+function GridSettings({
+  map,
+  run,
+  onPreview,
+  onSaved,
+}: {
+  map: BattleMap;
+  run: Run;
+  onPreview: (settings: MapSettings) => void;
+  onSaved: () => void;
+}) {
   const [draft, setDraft] = useState<MapSettings>({});
   const timer = useRef<number | undefined>(undefined);
   const value = { ...map, ...draft };
@@ -439,9 +459,10 @@ function GridSettings({ map, run }: { map: BattleMap; run: Run }) {
   // Se guarda medio segundo después de dejar de mover el control.
   function change(settings: MapSettings) {
     setDraft((current) => ({ ...current, ...settings }));
+    onPreview(settings); // el mapa cambia al instante en tu pantalla
     window.clearTimeout(timer.current);
     const next = { ...draft, ...settings };
-    timer.current = window.setTimeout(() => run(() => updateMap(map.id, next)), 500);
+    timer.current = window.setTimeout(() => run(() => updateMap(map.id, next).then(onSaved)), 500);
   }
 
   useEffect(() => () => window.clearTimeout(timer.current), []);

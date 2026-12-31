@@ -241,6 +241,8 @@ export function useTableMapsLive(tableId: string | null) {
     reload: () => setReloadKey((key) => key + 1),
     // Para que una ficha se vea en su lugar nuevo al instante, antes de que conteste la nube.
     setTokensLocal: setTokens,
+    // Igual para el mapa: al ajustar la cuadrícula el DM la ve cambiar sin esperar a la nube.
+    setMapsLocal: setMaps,
   };
 }
 
