@@ -5413,3 +5413,38 @@ textarea:disabled {
 .map-upload > .button {
   align-self: flex-start;
 }
+
+/* Mapa y controles lado a lado en pantallas anchas: el DM ve el mapa mientras ajusta la cuadrícula. */
+.map-workspace,
+.map-stage,
+.map-side {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  min-width: 0;
+}
+
+@media (min-width: 900px) {
+  .map-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: start;
+  }
+
+  .map-side {
+    position: sticky;
+    top: 5rem;
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding-right: 0.3rem;
+  }
+
+  .map-side .map-add-row {
+    grid-template-columns: 1fr;
+  }
+
+  .map-side .map-more:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+}

@@ -219,70 +219,77 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, reloadTable }
             )}
           </div>
 
-          <MapBoard
-            map={map}
-            imageUrl={image.url}
-            tokens={mapTokens}
-            canMove={canMove}
-            onMove={handleMove}
-            selectedId={selectedId}
-            onSelect={(token) => setSelectedId(token?.id ?? null)}
-          />
-          {image.error && <p className="level-up-banner">{image.error}</p>}
-          {message && <p className="level-up-banner">{message}</p>}
+          {/* En computadora: el mapa a la izquierda y los controles a la derecha, para ver los cambios al ajustar. */}
+          <div className="map-workspace">
+            <div className="map-stage">
+              <MapBoard
+                map={map}
+                imageUrl={image.url}
+                tokens={mapTokens}
+                canMove={canMove}
+                onMove={handleMove}
+                selectedId={selectedId}
+                onSelect={(token) => setSelectedId(token?.id ?? null)}
+              />
+              {image.error && <p className="level-up-banner">{image.error}</p>}
+              {message && <p className="level-up-banner">{message}</p>}
 
-          {selected ? (
-            <SelectedToken token={selected} onDone={() => setSelectedId(null)} run={run} />
-          ) : (
-            <p className="hint">
-              Toca una ficha para esconderla, cambiar su tamaño o quitarla. Cada jugador pone su propia ficha desde su
-              teléfono.
-            </p>
-          )}
+              {selected ? (
+                <SelectedToken token={selected} onDone={() => setSelectedId(null)} run={run} />
+              ) : (
+                <p className="hint">
+                  Toca una ficha para esconderla, cambiar su tamaño o quitarla. Cada jugador pone su propia ficha desde
+                  su teléfono.
+                </p>
+              )}
+            </div>
+            <aside className="map-side" aria-label="Controles del mapa">
+              <GridSettings key={map.id} map={map} run={run} />
+              <AddEnemyForm map={map} tokens={mapTokens} tableId={table.id} run={run} />
 
-          <AddEnemyForm map={map} tokens={mapTokens} tableId={table.id} run={run} />
+              <div className="map-actions">
+                <button
+                  type="button"
+                  className="button small"
+                  onClick={() => {
+                    if (
+                      window.confirm("¿Quitar los enemigos y PNJ de este mapa? Las fichas de los jugadores se quedan.")
+                    )
+                      run(() => clearTokens(map.id, "enemies"), "Enemigos quitados.");
+                  }}
+                >
+                  Limpiar enemigos
+                </button>
+                <button
+                  type="button"
+                  className="button small"
+                  onClick={() => {
+                    if (window.confirm("¿Quitar todas las fichas de este mapa, también las de los jugadores?"))
+                      run(() => clearTokens(map.id, "all"), "Fichas quitadas.");
+                  }}
+                >
+                  Quitar todas las fichas
+                </button>
+              </div>
 
-          <div className="map-actions">
-            <button
-              type="button"
-              className="button small"
-              onClick={() => {
-                if (window.confirm("¿Quitar los enemigos y PNJ de este mapa? Las fichas de los jugadores se quedan."))
-                  run(() => clearTokens(map.id, "enemies"), "Enemigos quitados.");
-              }}
-            >
-              Limpiar enemigos
-            </button>
-            <button
-              type="button"
-              className="button small"
-              onClick={() => {
-                if (window.confirm("¿Quitar todas las fichas de este mapa, también las de los jugadores?"))
-                  run(() => clearTokens(map.id, "all"), "Fichas quitadas.");
-              }}
-            >
-              Quitar todas las fichas
-            </button>
+              <details className="map-more">
+                <summary>Renombrar o borrar este mapa</summary>
+                <RenameMap key={map.id} map={map} run={run} />
+                <button
+                  type="button"
+                  className="button button-danger"
+                  onClick={() => {
+                    if (!window.confirm(`¿Borrar el mapa "${map.name}" con todas sus fichas? No se puede deshacer.`))
+                      return;
+                    setChosenId(null);
+                    run(() => deleteMap(map).then(reloadTable), "Mapa borrado.");
+                  }}
+                >
+                  Borrar mapa
+                </button>
+              </details>
+            </aside>
           </div>
-
-          <GridSettings key={map.id} map={map} run={run} />
-
-          <details className="map-more">
-            <summary>Renombrar o borrar este mapa</summary>
-            <RenameMap key={map.id} map={map} run={run} />
-            <button
-              type="button"
-              className="button button-danger"
-              onClick={() => {
-                if (!window.confirm(`¿Borrar el mapa "${map.name}" con todas sus fichas? No se puede deshacer.`))
-                  return;
-                setChosenId(null);
-                run(() => deleteMap(map).then(reloadTable), "Mapa borrado.");
-              }}
-            >
-              Borrar mapa
-            </button>
-          </details>
         </>
       ) : (
         <p className="muted">
@@ -440,7 +447,7 @@ function GridSettings({ map, run }: { map: BattleMap; run: Run }) {
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
-    <details className="map-more">
+    <details className="map-more map-grid-settings" open>
       <summary>Ajustar la cuadrícula</summary>
       <p className="hint">Haz que los cuadros coincidan con los del dibujo. Mientras ajustas, todos lo ven cambiar.</p>
       <label className="field">
