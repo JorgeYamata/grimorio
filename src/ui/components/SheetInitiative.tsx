@@ -9,6 +9,8 @@ import type { GameTable } from "../../models/gameTable";
 import { enemyEntries, formatBonus, sortInitiative } from "../../models/initiative";
 import { computeStats } from "../../rules/characterStats";
 import HitEnemyForm from "../damage/HitEnemyForm";
+import { setTargetOptions } from "../combat/attackTarget";
+import AttackTargetPicker from "../combat/AttackTargetPicker";
 import { useOnlineStatus } from "../pwa/connection";
 
 // En la hoja: si el personaje está en una mesa con combate, tira iniciativa y ve el turno sin salir de aquí.
@@ -52,10 +54,37 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
   const { entries, reload: reloadEntries } = useInitiative(table.id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
-  if (table.initiative_round <= 0) return null; // sin combate en la mesa
-
+  const inCombat = table.initiative_round > 0;
   const sorted = sortInitiative(entries);
+  const enemies = inCombat ? enemyEntries(sorted) : [];
+  const enemiesKey = enemies.map((entry) => `${entry.id}|${entry.name}|${entry.monster_id ?? ""}`).join(";");
+
+  // Las criaturas a las que puedes atacar, con su CA del bestiario (para decirte si impactas; no se muestra).
+  useEffect(() => {
+    let alive = true;
+    const list = enemies;
+    const bestiary = list.some((entry) => entry.monster_id)
+      ? import("../../content/srd/monsters").then((module) => module.SRD_MONSTERS)
+      : Promise.resolve([]);
+    void bestiary.then((monsters) => {
+      if (!alive) return;
+      setTargetOptions(
+        character.id,
+        list.map((entry) => ({
+          id: entry.id,
+          name: entry.name,
+          ac: monsters.find((monster) => monster.id === entry.monster_id)?.ac ?? null,
+        })),
+      );
+    });
+    return () => {
+      alive = false;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- enemiesKey resume la lista
+  }, [character.id, enemiesKey]);
+
+  if (!inCombat) return null; // sin combate en la mesa
+
   const mine = sorted.find((entry) => entry.user_id === userId);
   const current = sorted.find((entry) => entry.id === table.initiative_turn);
   const myTurn = Boolean(mine && current && current.id === mine.id);
@@ -99,7 +128,8 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
         </div>
       )}
       {error && <p className="field-error">{error}</p>}
-      <HitEnemyForm enemies={enemyEntries(sorted)} attackerName={character.name} />
+      <AttackTargetPicker characterId={character.id} />
+      <HitEnemyForm enemies={enemies} attackerName={character.name} />
       <p className="hint">
         <Link to={`/mesa/${table.id}`}>Ver el orden completo en la mesa</Link>
       </p>

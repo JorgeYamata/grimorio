@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   abilityModifier,
   actionRolls,
@@ -10,6 +10,7 @@ import {
 import { parseActionSave, type ActionSave } from "../../models/saves";
 import type { ShownRoll } from "../../models/tableRoll";
 import { roll } from "../dice/diceStore";
+import { criticalFormula } from "../../rules/core/attacks";
 import { convertDistances, useDistanceUnits } from "../units";
 
 const ABILITIES = ["FUE", "DES", "CON", "INT", "SAB", "CAR"];
@@ -59,14 +60,31 @@ export default function MonsterCard({
   const units = useDistanceUnits();
   const text = (value: string) => convertDistances(value, units);
   const who = displayName ?? monster.name;
+  // La acción cuyo último ataque fue crítico (20 natural): su siguiente daño tira el doble de dados.
+  const [critical, setCritical] = useState<string | null>(null);
   const rollFor: RollFn = (formula, what, kind = "other", detail = "") => {
-    const label = kind === "other" || !targetName ? what : `${what} → ${targetName}`;
+    const action = what.replace(/ \(daño\)$/, "");
+    const isCritical = kind === "damage" && critical === action;
+    const finalFormula = isCritical ? criticalFormula(formula) : formula;
+    const shownWhat = isCritical ? `${action} (daño crítico)` : what;
+    const label = kind === "other" || !targetName ? shownWhat : `${shownWhat} → ${targetName}`;
+    if (isCritical) setCritical(null);
     void roll(
       rollTarget
-        ? { formula, label, characterName: who, table: rollTarget.table, secret: rollTarget.secret, online: true }
-        : { formula, label: `${who} · ${label}` },
+        ? {
+            formula: finalFormula,
+            label,
+            characterName: who,
+            table: rollTarget.table,
+            secret: rollTarget.secret,
+            online: true,
+          }
+        : { formula: finalFormula, label: `${who} · ${label}` },
     ).then((result) => {
-      if (result) onRolled?.(kind, what, result, detail);
+      if (!result) return;
+      if (kind === "attack") setCritical(result.result.natural === 20 ? action : null);
+      const shownDetail = isCritical ? detail.replace(formula, finalFormula) : detail;
+      onRolled?.(kind, shownWhat, result, shownDetail);
     });
   };
 
@@ -161,15 +179,27 @@ export default function MonsterCard({
       {children}
       {header}
 
-      <EntryList entries={monster.traits} rollFor={rollFor} onAskSave={onAskSave} />
-      <Section title="Acciones" entries={monster.actions} rollFor={rollFor} onAskSave={onAskSave} />
-      <Section title="Acciones adicionales" entries={monster.bonusActions} rollFor={rollFor} onAskSave={onAskSave} />
-      <Section title="Reacciones" entries={monster.reactions} rollFor={rollFor} onAskSave={onAskSave} />
+      <EntryList entries={monster.traits} rollFor={rollFor} onAskSave={onAskSave} critical={critical} />
+      <Section title="Acciones" entries={monster.actions} rollFor={rollFor} onAskSave={onAskSave} critical={critical} />
+      <Section
+        title="Acciones adicionales"
+        entries={monster.bonusActions}
+        rollFor={rollFor}
+        onAskSave={onAskSave}
+        critical={critical}
+      />
+      <Section
+        title="Reacciones"
+        entries={monster.reactions}
+        rollFor={rollFor}
+        onAskSave={onAskSave}
+        critical={critical}
+      />
       {monster.legendary && (
         <section>
           <h4 className="monster-section">Acciones legendarias</h4>
           {monster.legendaryIntro && <p>{text(monster.legendaryIntro)}</p>}
-          <EntryList entries={monster.legendary} rollFor={rollFor} onAskSave={onAskSave} />
+          <EntryList entries={monster.legendary} rollFor={rollFor} onAskSave={onAskSave} critical={critical} />
         </section>
       )}
     </article>
@@ -181,17 +211,19 @@ function Section({
   entries,
   rollFor,
   onAskSave,
+  critical,
 }: {
   title: string;
   entries?: MonsterEntry[];
   rollFor: RollFn;
   onAskSave?: AskSaveFn;
+  critical: string | null;
 }) {
   if (!entries?.length) return null;
   return (
     <section>
       <h4 className="monster-section">{title}</h4>
-      <EntryList entries={entries} rollFor={rollFor} onAskSave={onAskSave} />
+      <EntryList entries={entries} rollFor={rollFor} onAskSave={onAskSave} critical={critical} />
     </section>
   );
 }
@@ -200,10 +232,12 @@ function EntryList({
   entries,
   rollFor,
   onAskSave,
+  critical,
 }: {
   entries?: MonsterEntry[];
   rollFor: RollFn;
   onAskSave?: AskSaveFn;
+  critical: string | null; // acción con crítico pendiente
 }) {
   const units = useDistanceUnits();
   if (!entries?.length) return null;
@@ -248,7 +282,7 @@ function EntryList({
                   <button
                     key={index}
                     type="button"
-                    className={`button small ${item.kind === "attack" ? "button-primary" : ""}`}
+                    className={`button small ${item.kind === "attack" || critical === entry.name ? "button-primary" : ""}`}
                     onClick={() =>
                       rollFor(
                         item.formula,
@@ -258,7 +292,11 @@ function EntryList({
                       )
                     }
                   >
-                    {item.kind === "attack" ? `Atacar ${item.label}` : item.label}
+                    {item.kind === "attack"
+                      ? `Atacar ${item.label}`
+                      : critical === entry.name
+                        ? `💥 Crítico ${item.label.replace(item.formula, criticalFormula(item.formula))}`
+                        : item.label}
                   </button>
                 ))}
               </div>

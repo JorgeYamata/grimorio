@@ -8,6 +8,7 @@ import { formatModifier } from "../labels";
 import { D4Icon } from "./D4Icon";
 import { useOnlineStatus } from "../pwa/connection";
 import { roll, useDice } from "./diceStore";
+import { noteAttackRoll, targetSuffix } from "../combat/attackTarget";
 
 interface RollButtonProps {
   label: string; // "Percepción", "Salvación de Fuerza"…
@@ -45,16 +46,20 @@ export default function RollButton({
       className={`roll-button ${className}${advice && advice.mode !== "normal" ? ` roll-${advice.mode}` : ""}`}
       title={`Tirar ${label}: ${d20Formula(total)}${why ? ` · ${why}` : ""}`}
       aria-label={`Tirar ${label} (${formatModifier(total)})${why ? `, ${why}` : ""}`}
-      onClick={() =>
+      onClick={() => {
+        const attack = test?.kind === "attack";
         void roll({
           formula: d20Formula(total),
-          label: labelWithAdvice(label, advice),
+          // En un ataque, a quién va dirigido ("→ Goblin 2"): así lo ve el DM.
+          label: labelWithAdvice(label, advice) + (attack ? targetSuffix(character.id) : ""),
           character,
           online,
           mode,
           critOn,
-        })
-      }
+        }).then((result) => {
+          if (attack && result) noteAttackRoll(character.id, result);
+        });
+      }}
     >
       {children ?? (
         <>

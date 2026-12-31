@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { attackHits, rangeLabel, targetForRoll, targetPlan } from "./targeting";
+import { attackHits, attackOutcome, rangeLabel, targetForRoll, targetPlan } from "./targeting";
 
 describe("objetivo al azar", () => {
   it("con 4 jugadores usa 1d8 de dos en dos, como el DM de Jorge", () => {
@@ -33,5 +33,25 @@ describe("objetivo al azar", () => {
     expect(attackHits(14, 10, 15)).toBe(false);
     expect(attackHits(25, 1, 15)).toBe(false);
     expect(attackHits(8, 20, 15)).toBe(true);
+  });
+});
+
+describe("attackOutcome", () => {
+  it("el 20 natural es crítico aunque no alcance la CA", () => {
+    expect(attackOutcome(12, 20, 25)).toBe("critical");
+  });
+  it("con Crítico mejorado, el 19 también es crítico", () => {
+    expect(attackOutcome(22, 19, 15, 19)).toBe("critical");
+    expect(attackOutcome(22, 19, 15)).toBe("hit");
+  });
+  it("el 1 natural siempre falla", () => {
+    expect(attackOutcome(30, 1, 10)).toBe("fumble");
+  });
+  it("compara contra la CA (igualarla impacta)", () => {
+    expect(attackOutcome(15, 10, 15)).toBe("hit");
+    expect(attackOutcome(14, 10, 15)).toBe("miss");
+  });
+  it("sin CA conocida no decide", () => {
+    expect(attackOutcome(14, 10, null)).toBe("unknown");
   });
 });

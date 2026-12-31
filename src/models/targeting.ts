@@ -55,3 +55,19 @@ export function attackHits(total: number, natural: number | null, armorClass: nu
   if (natural === 1) return false;
   return total >= armorClass;
 }
+
+// Resultado de un ataque contra una criatura. La CA puede no saberse (una criatura que no es del bestiario).
+// critOn: desde qué número es crítico (20; 19 o 18 con Crítico mejorado).
+export type AttackOutcome = "critical" | "hit" | "miss" | "fumble" | "unknown";
+
+export function attackOutcome(
+  total: number,
+  natural: number | null,
+  armorClass: number | null,
+  critOn = 20,
+): AttackOutcome {
+  if (natural !== null && natural >= critOn) return "critical";
+  if (natural === 1) return "fumble";
+  if (armorClass === null) return "unknown";
+  return total >= armorClass ? "hit" : "miss";
+}

@@ -5514,3 +5514,43 @@ textarea:disabled {
   margin: 0;
   flex: 1 1 14rem;
 }
+
+/* Tus ataques contra una criatura: si impactan y el botón para aplicar el daño (en la bandeja de dados). */
+.attack-target select {
+  max-width: 22rem;
+}
+
+.attack-outcome {
+  margin: 0.6rem 0 0;
+  padding: 0.55rem 0.75rem;
+  border-radius: var(--radius-small);
+  border: 1px solid var(--border);
+  background: rgb(4 16 15 / 0.6);
+  font-weight: 700;
+}
+
+.attack-outcome.is-hit {
+  border-color: rgb(111 227 210 / 0.7);
+  color: #bff5ec;
+}
+
+.attack-outcome.is-critical {
+  border-color: #f0c36a;
+  color: #ffe2a3;
+}
+
+.attack-outcome.is-miss {
+  border-color: rgb(232 105 90 / 0.7);
+  color: #ffb3a8;
+}
+
+.attack-outcome .hint {
+  font-weight: 400;
+  margin: 0 0 0.4rem;
+}
+
+.attack-outcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

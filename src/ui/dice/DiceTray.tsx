@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
 import { useCloudState } from "../../cloud/cloudSync";
 import { rollModeLabels, type ShownRoll } from "../../models/tableRoll";
 import { criticalKind, describeBreakdown, type RollMode } from "../../rules/dice";
 import { useOnlineStatus } from "../pwa/connection";
 import { closeTray, dismissIncoming, openTray, roll, setMode, useDice } from "./diceStore";
 import { D4Icon } from "./D4Icon";
+import AttackOutcomeNote from "../combat/AttackOutcomeNote";
 
 const QUICK_DICE = [4, 6, 8, 10, 12, 20];
 const MODES: RollMode[] = ["normal", "advantage", "disadvantage"];
@@ -58,7 +59,17 @@ export default function DiceTray() {
             </button>
           </div>
 
-          {dice.current && <RollDisplay key={dice.current.id} roll={dice.current} />}
+          {dice.current && (
+            <RollDisplay
+              key={dice.current.id}
+              roll={dice.current}
+              after={
+                dice.current.mine && character ? (
+                  <AttackOutcomeNote rollId={dice.current.id} attackerName={character.name} />
+                ) : null
+              }
+            />
+          )}
           {dice.busy && !dice.current && <p className="muted">Tirando…</p>}
           {dice.error && <p className="field-error">{dice.error}</p>}
 
@@ -155,7 +166,15 @@ export default function DiceTray() {
 }
 
 // Muestra una tirada: primero los números giran un momento y luego aparece el resultado.
-function RollDisplay({ roll: shown, compact = false }: { roll: ShownRoll; compact?: boolean }) {
+function RollDisplay({
+  roll: shown,
+  compact = false,
+  after = null,
+}: {
+  roll: ShownRoll;
+  compact?: boolean;
+  after?: ReactNode; // aparece cuando el dado ya cayó (si tu ataque impactó)
+}) {
   const [rolling, setRolling] = useState(true);
   const [spin, setSpin] = useState(() => randomFace(shown));
 
@@ -191,6 +210,7 @@ function RollDisplay({ roll: shown, compact = false }: { roll: ShownRoll; compac
           {crit === "fumble" && <strong> · Pifia</strong>}
         </div>
       )}
+      {!rolling && after}
     </div>
   );
 }
