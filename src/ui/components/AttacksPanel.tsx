@@ -26,7 +26,7 @@ import {
   weaponMasteryOf,
 } from "../../rules/core/weaponMastery";
 import { roll } from "../dice/diceStore";
-import { noteDamageRoll } from "../combat/attackTarget";
+import { noteDamageRoll, noteExtraDamage } from "../combat/attackTarget";
 import AttackTargetPicker from "../combat/AttackTargetPicker";
 import RollButton from "../dice/RollButton";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
@@ -75,8 +75,9 @@ export default function AttacksPanel({ character, stats }: AttacksPanelProps) {
   // Las tiradas de daño del arma: si tu último ataque impactó a tu objetivo, la bandeja ofrece aplicarlo.
   const rollThis = (formula: string, label: string) =>
     void roll({ formula, label, character, online }).then((result) => {
-      if (result && /^(Daño|Crítico|Mano torpe)/.test(label))
-        noteDamageRoll(character.id, result, label.startsWith("Crítico"));
+      if (!result) return;
+      if (/^(Daño|Crítico|Mano torpe)/.test(label)) noteDamageRoll(character.id, result, label.startsWith("Crítico"));
+      else if (/: \+|daño extra/.test(label)) noteExtraDamage(character.id, result, label.split(":")[0]);
     });
   const saveCritical = (rule: CriticalRule) =>
     void updateCharacter(character.id, { houseRules: { ...character.houseRules, critical: rule } });

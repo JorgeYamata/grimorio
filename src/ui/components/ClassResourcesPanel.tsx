@@ -12,6 +12,11 @@ import {
   type ResourceStatus,
 } from "../../rules/core/classFeatures";
 import { roll } from "../dice/diceStore";
+import type { ShownRoll } from "../../models/tableRoll";
+import type { Ability } from "../../models/character";
+import { rollEnemySaves } from "../../cloud/enemySavesApi";
+import { getAttackTargetState, selectedTarget, useAttackTarget } from "../combat/attackTarget";
+import { describeSaveResults } from "../combat/enemyStats";
 import { hasSacredWeapon, turnUndeadExtra } from "../../rules/core/classTraits";
 import { abilityLabels } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
@@ -45,6 +50,9 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
   const online = useOnlineStatus() && cloud.userId !== null;
   const [lastUse, setLastUse] = useState<LastUse | null>(null);
   const [amounts, setAmounts] = useState<Record<string, string>>({});
+  const [saveNote, setSaveNote] = useState<{ key: string; text: string } | null>(null);
+  const target = useAttackTarget();
+  const chosen = target.characterId === character.id ? selectedTarget(character.id) : null;
 
   useEffect(() => {
     if (!lastUse) return;
@@ -111,8 +119,65 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
     if (undead?.note) parts.push(undead.note);
     const text = `${action.label}${parts.length > 0 ? `: ${parts.join(" · ")}` : ""}`;
     spend(status, 1, text, { sacredWeapon: action.special === "sacredWeapon" });
-    if (plan.formula) void roll({ formula: plan.formula, label: text, character, online });
-    if (undead?.dice) void roll({ formula: undead.dice, label: `${action.label}: daño radiante`, character, online });
+    const formulaRoll = plan.formula ? roll({ formula: plan.formula, label: text, character, online }) : null;
+    const undeadRoll = undead?.dice
+      ? roll({ formula: undead.dice, label: `${action.label}: daño radiante`, character, online })
+      : null;
+    if (plan.save) void resolveTargetSave(status, action, plan.save, formulaRoll, undeadRoll);
+  }
+
+  // Si elegiste a quién atacas en el combate, la criatura tira su salvación sola en el servidor:
+  // le baja el daño (si lo hay) y, si falla, le pone el estado (aturdido, asustado…).
+  async function resolveTargetSave(
+    status: ResourceStatus,
+    action: ResourceAction,
+    save: { ability: Ability; dc: number },
+    formulaRoll: Promise<ShownRoll | null> | null,
+    undeadRoll: Promise<ShownRoll | null> | null,
+  ) {
+    const target = selectedTarget(character.id);
+    if (!online) return;
+    if (!target) {
+      if (getAttackTargetState().characterId === character.id && getAttackTargetState().options.length > 0) {
+        setSaveNote({
+          key: status.key,
+          text: 'Elige "¿A quién atacas?" en tus Ataques para que la criatura tire su salvación sola.',
+        });
+      }
+      return;
+    }
+    const short = abilityLabels[save.ability].short;
+    if (!target.saves) {
+      setSaveNote({
+        key: status.key,
+        text: `${target.name} no viene del bestiario: pídele a tu DM que tire su salvación de ${short} CD ${save.dc}.`,
+      });
+      return;
+    }
+    setSaveNote({ key: status.key, text: `${target.name} tira su salvación de ${short} CD ${save.dc}…` });
+    try {
+      // El daño: lo que salió en los dados (si el rasgo hace daño a la criatura).
+      const rolled = await Promise.all([formulaRoll, undeadRoll]);
+      const healingOnly = action.kind === "healing" || action.kind === "die";
+      const amount = healingOnly ? 0 : rolled.reduce((sum, item) => sum + (item?.result.total ?? 0), 0);
+      const conditions = action.conditions ?? [];
+      const results = await rollEnemySaves({
+        targets: [{ entryId: target.id, bonus: target.saves[save.ability] }],
+        ability: save.ability,
+        dc: save.dc,
+        label: action.label,
+        conditions,
+        amount: amount > 0 ? amount : null,
+        halfOnSave: Boolean(action.halfOnSave),
+        attacker: character.name,
+      });
+      setSaveNote({ key: status.key, text: describeSaveResults(results, conditions) });
+    } catch (saveError) {
+      setSaveNote({
+        key: status.key,
+        text: saveError instanceof Error ? saveError.message : "No se pudo tirar la salvación.",
+      });
+    }
   }
 
   return (
@@ -174,6 +239,7 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
                     {plan.formula && ` (${plan.formula})`}
                     {plan.die && ` (${plan.die})`}
                     {plan.save && ` · CD ${plan.save.dc}`}
+                    {plan.save && chosen && ` → ${chosen.name}`}
                     {action.special === "turnUndead" &&
                       turnUndeadExtra(character, stats.modifiers.wis).dice &&
                       ` + ${turnUndeadExtra(character, stats.modifiers.wis).dice}`}
@@ -202,6 +268,7 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
                 )}
               </div>
 
+              {saveNote?.key === status.key && <p className="attack-outcome resource-save">{saveNote.text}</p>}
               {showUndo && (
                 <p className="hint resource-last">
                   {lastUse.text}.{" "}

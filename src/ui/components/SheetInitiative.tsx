@@ -10,6 +10,7 @@ import { enemyEntries, formatBonus, sortInitiative } from "../../models/initiati
 import { computeStats } from "../../rules/characterStats";
 import HitEnemyForm from "../damage/HitEnemyForm";
 import { setTargetOptions } from "../combat/attackTarget";
+import { useEnemyStats } from "../combat/enemyStats";
 import AttackTargetPicker from "../combat/AttackTargetPicker";
 import { useOnlineStatus } from "../pwa/connection";
 
@@ -59,29 +60,22 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
   const enemies = inCombat ? enemyEntries(sorted) : [];
   const enemiesKey = enemies.map((entry) => `${entry.id}|${entry.name}|${entry.monster_id ?? ""}`).join(";");
 
-  // Las criaturas a las que puedes atacar, con su CA del bestiario (para decirte si impactas; no se muestra).
+  // Las criaturas a las que puedes atacar, con su CA y salvaciones del bestiario (para decidir; no se muestran).
+  const stats = useEnemyStats(enemies);
   useEffect(() => {
-    let alive = true;
-    const list = enemies;
-    const bestiary = list.some((entry) => entry.monster_id)
-      ? import("../../content/srd/monsters").then((module) => module.SRD_MONSTERS)
-      : Promise.resolve([]);
-    void bestiary.then((monsters) => {
-      if (!alive) return;
-      setTargetOptions(
-        character.id,
-        list.map((entry) => ({
-          id: entry.id,
-          name: entry.name,
-          ac: monsters.find((monster) => monster.id === entry.monster_id)?.ac ?? null,
-        })),
-      );
-    });
-    return () => {
-      alive = false;
-    };
+    if (!stats) return;
+    setTargetOptions(
+      character.id,
+      enemies.map((entry) => ({
+        id: entry.id,
+        name: entry.name,
+        ac: stats.get(entry.id)?.ac ?? null,
+        saves: stats.get(entry.id)?.saves ?? null,
+      })),
+      table.show_hits,
+    );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- enemiesKey resume la lista
-  }, [character.id, enemiesKey]);
+  }, [character.id, enemiesKey, stats, table.show_hits]);
 
   if (!inCombat) return null; // sin combate en la mesa
 

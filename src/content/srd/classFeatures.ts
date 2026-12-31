@@ -1,3 +1,4 @@
+import type { ConditionId } from "../../rules/core/conditions";
 import type { Ability, Edition } from "../../models/character";
 
 // Rasgos de clase por nivel (SRD 5.1 para 2014 y SRD 5.2.1 para 2024).
@@ -31,6 +32,8 @@ export interface ResourceAction {
   // turnUndead = suma Abrasar/Destruir muertos vivientes · sacredWeapon = activa Arma sagrada (devoción)
   special?: "turnUndead" | "sacredWeapon";
   save?: { ability: Ability; dc: "spellAbility" | Ability }; // el objetivo se salva contra 8 + competencia + esto
+  conditions?: ConditionId[]; // estados que le quedan al objetivo si falla la salvación
+  halfOnSave?: boolean; // si hace daño: la mitad si supera la salvación
   note?: string;
 }
 
@@ -391,9 +394,15 @@ const PROGRESSIONS: ClassProgression[] = [
             ],
             bonus: "spellAbility",
             save: { ability: "con", dc: "spellAbility" },
+            halfOnSave: true,
             note: "Cura a una criatura, o le hace daño radiante o necrótico (mitad si supera la salvación).",
           },
-          { label: "Expulsar muertos vivientes", save: { ability: "wis", dc: "spellAbility" }, special: "turnUndead" },
+          {
+            label: "Expulsar muertos vivientes",
+            save: { ability: "wis", dc: "spellAbility" },
+            special: "turnUndead",
+            conditions: ["frightened", "incapacitated"],
+          },
           { label: "Opción de mi subclase" },
         ],
       },
@@ -570,7 +579,7 @@ const PROGRESSIONS: ClassProgression[] = [
           { label: "Ráfaga de golpes" },
           { label: "Defensa paciente" },
           { label: "Paso del viento" },
-          { label: "Golpe aturdidor", minLevel: 5, save: { ability: "con", dc: "wis" } },
+          { label: "Golpe aturdidor", minLevel: 5, save: { ability: "con", dc: "wis" }, conditions: ["stunned"] },
         ],
       },
     ],
@@ -627,7 +636,7 @@ const PROGRESSIONS: ClassProgression[] = [
           { label: "Ráfaga de golpes" },
           { label: "Defensa paciente" },
           { label: "Paso del viento" },
-          { label: "Golpe aturdidor", minLevel: 5, save: { ability: "con", dc: "wis" } },
+          { label: "Golpe aturdidor", minLevel: 5, save: { ability: "con", dc: "wis" }, conditions: ["stunned"] },
         ],
       },
     ],
@@ -747,7 +756,12 @@ const PROGRESSIONS: ClassProgression[] = [
         uses: table([3, 2], [11, 3]),
         actions: [
           { label: "Sentido divino" },
-          { label: "Abjurar enemigos", minLevel: 9, save: { ability: "wis", dc: "spellAbility" } },
+          {
+            label: "Abjurar enemigos",
+            minLevel: 9,
+            save: { ability: "wis", dc: "spellAbility" },
+            conditions: ["frightened"],
+          },
           {
             label: "Arma sagrada",
             minLevel: 3,

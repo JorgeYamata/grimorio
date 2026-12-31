@@ -11,6 +11,7 @@ import {
   setEntryConditions,
   setInitiativeTurn,
   setInitiativeValue,
+  setShowHits,
   useEnemyHits,
   useInitiative,
 } from "../../../cloud/initiativeApi";
@@ -233,6 +234,27 @@ export default function InitiativePanel({
                     // vale solo mientras la app esté abierta
                   }
                 }}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {isDm && sorted.some((entry) => !entry.user_id) && (
+        <div className="enemy-roll-mode">
+          <span className="muted">Los jugadores ven si impactan:</span>
+          <div className="mode-switch" role="group" aria-label="Los jugadores ven si sus ataques impactan">
+            {[
+              { value: true, label: "Sí" },
+              { value: false, label: "No, yo les digo" },
+            ].map((option) => (
+              <button
+                key={option.label}
+                type="button"
+                aria-pressed={table.show_hits === option.value}
+                onClick={() => void run(() => setShowHits(table.id, option.value), reloadTable)}
               >
                 {option.label}
               </button>

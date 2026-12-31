@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 import { playerDamageEnemy } from "../../cloud/initiativeApi";
+import type { Ability } from "../../models/character";
 import { attackOutcome, type AttackOutcome } from "../../models/targeting";
 import type { ShownRoll } from "../../models/tableRoll";
 
@@ -10,6 +11,7 @@ export interface TargetOption {
   id: string; // la entrada de la iniciativa
   name: string; // "Goblin 2"
   ac: number | null; // null: no es del bestiario (el DM decide)
+  saves: Record<Ability, number> | null; // bonificadores de salvación del bestiario
 }
 
 interface LastAttack {
@@ -36,6 +38,7 @@ export interface AttackTargetState {
   last: LastAttack | null;
   pending: PendingDamage | null;
   applied: { rollId: string; text: string } | null;
+  showHits: boolean; // el DM deja que los jugadores vean si impactan
 }
 
 let state: AttackTargetState = {
@@ -45,6 +48,7 @@ let state: AttackTargetState = {
   last: null,
   pending: null,
   applied: null,
+  showHits: true,
 };
 const listeners = new Set<() => void>();
 
@@ -67,7 +71,8 @@ export function useAttackTarget(): AttackTargetState {
 export const getAttackTargetState = (): AttackTargetState => state;
 
 // Las criaturas del combate (las pone el panel de combate de la hoja).
-export function setTargetOptions(characterId: string, options: TargetOption[]) {
+export function setTargetOptions(characterId: string, options: TargetOption[], showHits = true) {
+  if (state.showHits !== showHits) setState({ showHits });
   const sameCharacter = state.characterId === characterId;
   const keep = sameCharacter && options.some((option) => option.id === state.targetId);
   const unchanged =
@@ -78,7 +83,8 @@ export function setTargetOptions(characterId: string, options: TargetOption[]) {
       (option, index) =>
         option.id === state.options[index].id &&
         option.name === state.options[index].name &&
-        option.ac === state.options[index].ac,
+        option.ac === state.options[index].ac &&
+        option.saves === state.options[index].saves,
     );
   if (unchanged) return;
   setState({
@@ -88,6 +94,11 @@ export function setTargetOptions(characterId: string, options: TargetOption[]) {
     last: sameCharacter ? state.last : null,
     pending: sameCharacter ? state.pending : null,
   });
+}
+
+// La criatura elegida (para las salvaciones de tus rasgos).
+export function selectedTarget(characterId: string): TargetOption | null {
+  return currentTarget(characterId);
 }
 
 export function selectTarget(targetId: string | null) {
@@ -109,7 +120,13 @@ export function targetSuffix(characterId: string): string {
 export function noteAttackRoll(characterId: string, shown: ShownRoll) {
   const target = currentTarget(characterId);
   if (!target) return;
-  const outcome = attackOutcome(shown.result.total, shown.result.natural, target.ac, shown.critOn ?? 20);
+  // Si el DM prefiere decirlo él, la app no decide (el 20 y el 1 naturales sí se ven en el dado).
+  const outcome = attackOutcome(
+    shown.result.total,
+    shown.result.natural,
+    state.showHits ? target.ac : null,
+    shown.critOn ?? 20,
+  );
   setState({
     last: { rollId: shown.id, outcome, targetId: target.id, targetName: target.name },
     pending: null,
@@ -133,6 +150,20 @@ export function noteDamageRoll(characterId: string, shown: ShownRoll, criticalRo
       criticalRoll,
     },
     applied: null,
+  });
+}
+
+// Daño extra que se suma al golpe (Ataque furtivo, Castigo divino, Frenesí…): se agrega al daño por aplicar.
+export function noteExtraDamage(characterId: string, shown: ShownRoll, source: string) {
+  const pending = state.pending;
+  if (state.characterId !== characterId || !pending) return;
+  setState({
+    pending: {
+      ...pending,
+      rollId: shown.id,
+      amount: pending.amount + shown.result.total,
+      label: `${pending.label} + ${source}`.slice(0, 80),
+    },
   });
 }
 

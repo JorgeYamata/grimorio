@@ -60,7 +60,10 @@ export default function AttackOutcomeNote({ rollId, attackerName }: { rollId: st
     default:
       return (
         <p className="attack-outcome">
-          {name} no viene del bestiario: pregúntale a tu DM si impactas. Si sí, tira el daño y aplícalo aquí.
+          {target.showHits
+            ? `${name} no viene del bestiario: pregúntale a tu DM si impactas.`
+            : `Tu DM te dice si le das a ${name}.`}{" "}
+          Si sí, tira el daño y aplícalo aquí.
         </p>
       );
   }

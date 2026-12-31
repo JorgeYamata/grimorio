@@ -4,6 +4,7 @@ import {
   getAttackTargetState,
   noteAttackRoll,
   noteDamageRoll,
+  noteExtraDamage,
   selectTarget,
   setTargetOptions,
   targetSuffix,
@@ -28,8 +29,8 @@ function shown(id: string, total: number, natural: number | null, label = ""): S
 describe("objetivo de los ataques", () => {
   it("decide si impacta y ofrece aplicar el daño solo si impactó", () => {
     setTargetOptions("ch", [
-      { id: "g1", name: "Goblin", ac: 15 },
-      { id: "x", name: "Sombra rara", ac: null },
+      { id: "g1", name: "Goblin", ac: 15, saves: null },
+      { id: "x", name: "Sombra rara", ac: null, saves: null },
     ]);
     expect(targetSuffix("ch")).toBe("");
     selectTarget("g1");
@@ -56,5 +57,26 @@ describe("objetivo de los ataques", () => {
 
   it("otro personaje no usa el objetivo", () => {
     expect(targetSuffix("otro")).toBe("");
+  });
+});
+
+describe("daño extra y aviso del DM", () => {
+  it("suma el daño extra al golpe por aplicar", () => {
+    setTargetOptions("pal", [{ id: "o1", name: "Orco", ac: 13, saves: null }]);
+    selectTarget("o1");
+    noteAttackRoll("pal", shown("b1", 18, 12));
+    noteDamageRoll("pal", shown("b2", 9, null, "Daño de Espada larga (cortante)"), false);
+    noteExtraDamage("pal", shown("b3", 11, null, "Castigo divino"), "Castigo divino");
+    expect(getAttackTargetState().pending).toMatchObject({ amount: 20, rollId: "b3" });
+    expect(getAttackTargetState().pending?.label).toContain("Castigo divino");
+  });
+
+  it("si el DM lo oculta, la app no decide si impacta", () => {
+    setTargetOptions("pal", [{ id: "o1", name: "Orco", ac: 13, saves: null }], false);
+    selectTarget("o1");
+    noteAttackRoll("pal", shown("c1", 18, 12));
+    expect(getAttackTargetState().last?.outcome).toBe("unknown");
+    noteAttackRoll("pal", shown("c2", 25, 20));
+    expect(getAttackTargetState().last?.outcome).toBe("critical");
   });
 });

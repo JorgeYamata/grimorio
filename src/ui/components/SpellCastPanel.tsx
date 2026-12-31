@@ -12,6 +12,9 @@ import { adviceFor, chosenMode, labelWithAdvice } from "../dice/advice";
 import { roll, useDice } from "../dice/diceStore";
 import { abilityLabels, damageTypeLabels, formatModifier } from "../labels";
 import { useOnlineStatus } from "../pwa/connection";
+import { noteAttackRoll, noteDamageRoll, targetSuffix } from "../combat/attackTarget";
+import AttackTargetPicker from "../combat/AttackTargetPicker";
+import { conditionFromText } from "../../models/saves";
 import { D4Icon } from "../dice/D4Icon";
 
 interface SpellCastPanelProps {
@@ -74,6 +77,9 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
     }).then((result) => {
       // El daño o la curación que salió se propone para aplicarlo a los objetivos.
       if (keep && result) setRolled({ id: Date.now(), total: result.result.total });
+      // Daño de un hechizo de ataque: si impactó a tu objetivo, la bandeja ofrece aplicarlo.
+      if (keep && result && plan.attackBonus !== null && plan.amount?.kind !== "healing")
+        noteDamageRoll(character.id, result, what.startsWith("crítico"));
     });
 
   return (
@@ -87,6 +93,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
         )}
       </p>
 
+      {plan.attackBonus !== null && <AttackTargetPicker characterId={character.id} />}
       <div className="attack-actions">
         {plan.attackBonus !== null && (
           <button
@@ -96,10 +103,12 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
               const advice = adviceFor(character, { kind: "attack" });
               void roll({
                 formula: d20Formula(plan.attackBonus! + advice.penalty),
-                label: labelWithAdvice(`${spell.name} (${levelText}): ataque`, advice),
+                label: labelWithAdvice(`${spell.name} (${levelText}): ataque`, advice) + targetSuffix(character.id),
                 character,
                 online,
                 mode: chosenMode(trayMode, advice),
+              }).then((result) => {
+                if (result) noteAttackRoll(character.id, result); // ¿impacta a tu objetivo?
               });
             }}
           >
@@ -152,6 +161,7 @@ export default function SpellCastPanel({ spell, effect, castLevel, character, st
           combat={combat}
           character={character}
           spellName={spell.name}
+          conditionHint={plan.save ? conditionFromText(spell.description ?? "") : null}
           plan={plan}
           rolled={rolled?.total ?? null}
           damageType={plan.amount?.damageType ? damageTypeLabels[plan.amount.damageType] : null}

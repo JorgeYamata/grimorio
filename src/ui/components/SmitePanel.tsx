@@ -6,6 +6,7 @@ import type { CharacterStats } from "../../rules/characterStats";
 import { canSmite, smiteDice } from "../../rules/core/classCombat";
 import { classResources, resourceKey } from "../../rules/core/classFeatures";
 import { roll } from "../dice/diceStore";
+import { noteExtraDamage } from "../combat/attackTarget";
 
 // Castigo divino del paladín: al impactar cuerpo a cuerpo gasta un espacio de conjuro y tira el daño radiante.
 // 2024: es un conjuro (acción adicional) y una vez al día se puede lanzar gratis.
@@ -39,7 +40,11 @@ export default function SmitePanel({
   const smite = (slotLevel: number, spend: () => Partial<Character>) => {
     const dice = smiteDice(character.edition, slotLevel, options);
     void updateCharacter(character.id, spend());
-    void roll({ formula: dice, label: `Castigo divino (nivel ${slotLevel}): daño radiante`, character, online });
+    void roll({ formula: dice, label: `Castigo divino (nivel ${slotLevel}): daño radiante`, character, online }).then(
+      (result) => {
+        if (result) noteExtraDamage(character.id, result, "Castigo divino"); // se suma al golpe por aplicar
+      },
+    );
   };
 
   return (

@@ -15,6 +15,7 @@ export const gameTableSchema = z.object({
   call_link: z.string().nullable().default(null), // existe tras correr supabase/distancia.sql
   initiative_turn: z.string().nullable().default(null), // existe tras correr supabase/iniciativa.sql
   initiative_round: z.number().int().default(0),
+  show_hits: z.boolean().default(true), // los jugadores ven si sus ataques impactan (supabase/combate-2.sql)
   active_map: z.string().nullable().default(null), // existe tras correr supabase/mapas.sql
   created_at: z.string(),
 });

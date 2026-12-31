@@ -215,6 +215,15 @@ export async function removeInitiativeEntry(entryId: string) {
 }
 
 // Solo el DM: de quién es el turno y en qué ronda va.
+// Si los jugadores ven si sus ataques impactan (requiere supabase/combate-2.sql).
+export async function setShowHits(tableId: string, show: boolean) {
+  const { error } = await client().from("game_tables").update({ show_hits: show }).eq("id", tableId);
+  if (error) {
+    if (/show_hits/.test(error.message)) fail("cambiar el aviso", "falta correr supabase/combate-2.sql en Supabase.");
+    fail("cambiar el aviso", error.message);
+  }
+}
+
 export async function setInitiativeTurn(tableId: string, turn: string | null, round: number) {
   const { error } = await client()
     .from("game_tables")
