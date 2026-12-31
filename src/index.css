@@ -5448,3 +5448,15 @@ textarea:disabled {
     border-top: 0;
   }
 }
+
+/* Aviso cuando una parte de la pantalla falla (en vez de quedar en blanco). */
+.error-boundary {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  background: rgb(4 16 15 / 0.85);
+}

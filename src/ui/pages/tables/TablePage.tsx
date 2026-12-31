@@ -37,6 +37,7 @@ import PartyPanel from "./PartyPanel";
 import CloudGate from "./CloudGate";
 import TableRollsPanel from "./TableRollsPanel";
 import { TableMapPanel } from "../../maps/TableMapPanel";
+import { ErrorBoundary } from "../../ErrorBoundary";
 import { useWakeLock } from "../../useWakeLock";
 
 const EncountersPanel = lazy(() => import("./EncountersPanel"));
@@ -247,7 +248,9 @@ function DmView({ details, characters, reload, dmMode, userId }: DmViewProps) {
       </div>
 
       {view === "mapa" ? (
-        <TableMapPanel table={table} isDm userId={userId} myTokenLabel={table.dm_name} reloadTable={reload} />
+        <ErrorBoundary what="el mapa">
+          <TableMapPanel table={table} isDm userId={userId} myTokenLabel={table.dm_name} reloadTable={reload} />
+        </ErrorBoundary>
       ) : view === "combate" ? (
         <>
           <PartyPanel tableId={table.id} members={members} characters={characters} online={online} />
@@ -460,17 +463,19 @@ function PlayerView({ details, userId, reload }: PlayerViewProps) {
         reloadTable={reload}
       />
 
-      <TableMapPanel
-        table={table}
-        isDm={false}
-        userId={userId}
-        myTokenLabel={
-          (myCharacters ?? []).find((character) => character.id === me?.character_id)?.name ??
-          me?.display_name ??
-          "Jugador"
-        }
-        reloadTable={reload}
-      />
+      <ErrorBoundary what="el mapa">
+        <TableMapPanel
+          table={table}
+          isDm={false}
+          userId={userId}
+          myTokenLabel={
+            (myCharacters ?? []).find((character) => character.id === me?.character_id)?.name ??
+            me?.display_name ??
+            "Jugador"
+          }
+          reloadTable={reload}
+        />
+      </ErrorBoundary>
 
       <div className="panel form">
         <h2>Tu personaje en esta mesa</h2>

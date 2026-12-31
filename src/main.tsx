@@ -9,11 +9,14 @@ import "@fontsource/red-hat-text/700.css";
 import "@fontsource/red-hat-text/400-italic.css";
 import "./index.css";
 import App from "./App";
+import { ErrorBoundary } from "./ui/ErrorBoundary";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <HashRouter>
-      <App />
+      <ErrorBoundary what="Grimorio" reloadPage>
+        <App />
+      </ErrorBoundary>
     </HashRouter>
   </StrictMode>,
 );

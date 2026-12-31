@@ -106,24 +106,22 @@ export function MapBoard({
     return () => box.removeEventListener("wheel", onWheel);
   }, []);
 
-  function pinchDistance(): number {
+  // Los dos dedos del pellizco. Se leen al momento: si un dedo ya se levantó, no hay pellizco.
+  function pinchPoints(): [Point, Point] | null {
     const [a, b] = [...pointers.current.values()];
-    return Math.hypot(a.x - b.x, a.y - b.y);
-  }
-
-  function pinchCenter(): Point {
-    const [a, b] = [...pointers.current.values()];
-    return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    return a && b ? [a, b] : null;
   }
 
   function handleBoxDown(event: ReactPointerEvent<HTMLDivElement>) {
     if (event.button !== 0 && event.pointerType === "mouse") return;
     boxRef.current?.setPointerCapture(event.pointerId);
     pointers.current.set(event.pointerId, local(event));
-    if (pointers.current.size === 2) {
+    const pair = pointers.current.size === 2 ? pinchPoints() : null;
+    if (pair) {
       // Dos dedos: pellizcar para acercar (cancela cualquier arrastre).
       setDragPos(null);
-      gesture.current = { kind: "pinch", startDistance: pinchDistance(), startScale: view.scale };
+      const [a, b] = pair;
+      gesture.current = { kind: "pinch", startDistance: Math.hypot(a.x - b.x, a.y - b.y), startScale: view.scale };
       return;
     }
     if (gesture.current?.kind === "token") return; // empezó sobre una ficha
@@ -142,9 +140,17 @@ export function MapBoard({
     pointers.current.set(event.pointerId, point);
     const current = gesture.current;
     if (!current) return;
-    if (current.kind === "pinch" && pointers.current.size >= 2) {
-      const ratio = pinchDistance() / Math.max(1, current.startDistance);
-      setView((v) => zoomAround(v, current.startScale * ratio, pinchCenter()));
+    if (current.kind === "pinch") {
+      // Se calcula aquí y no dentro de setView: React puede correr esa función después,
+      // cuando un dedo ya se levantó, y eso tumbaba la página.
+      const pair = pinchPoints();
+      if (!pair) return;
+      const [a, b] = pair;
+      const ratio = Math.hypot(a.x - b.x, a.y - b.y) / Math.max(1, current.startDistance);
+      const nextScale = current.startScale * ratio;
+      const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (!Number.isFinite(nextScale)) return;
+      setView((v) => zoomAround(v, nextScale, center));
       return;
     }
     if (current.kind === "pan") {
@@ -170,8 +176,8 @@ export function MapBoard({
     const current = gesture.current;
     if (current?.kind === "pinch") {
       // Al soltar un dedo se sigue moviendo la vista con el otro.
-      if (pointers.current.size === 1) {
-        const [rest] = [...pointers.current.values()];
+      const [rest] = [...pointers.current.values()];
+      if (rest) {
         gesture.current = { kind: "pan", startX: rest.x, startY: rest.y, viewX: view.x, viewY: view.y, moved: true };
       } else gesture.current = null;
       return;
@@ -214,6 +220,7 @@ export function MapBoard({
         onPointerMove={handleMove}
         onPointerUp={handleUp}
         onPointerCancel={handleUp}
+        onLostPointerCapture={(event) => pointers.current.delete(event.pointerId)}
         role="application"
         aria-label={`Mapa ${map.name}. Arrastra para moverte y usa la rueda o pellizca para acercar.`}
       >
