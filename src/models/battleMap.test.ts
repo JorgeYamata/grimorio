@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   cellAt,
+  cellsAfterStanding,
   cellDistance,
   movementCells,
   turnMoveKey,
@@ -122,5 +123,13 @@ describe("movimiento en combate", () => {
 
   it("arma una clave distinta para cada turno y ronda", () => {
     expect(turnMoveKey("m", 2, "t")).not.toBe(turnMoveKey("m", 3, "t"));
+  });
+});
+
+describe("levantarse", () => {
+  it("cuesta la mitad de la velocidad", () => {
+    expect(cellsAfterStanding(movementCells(30, false), 30)).toBe(3);
+    expect(cellsAfterStanding(movementCells(30, true), 30)).toBe(9);
+    expect(cellsAfterStanding(movementCells(25, false), 25)).toBe(3);
   });
 });

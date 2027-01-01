@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyHpChange,
+  expiringConditions,
   defeatedSummary,
   splitXp,
   nextTurn,
@@ -18,6 +19,7 @@ const entry = (id: string, initiative: number, bonus = 0, created_at = "2026-01-
   bonus,
   monster_id: null,
   conditions: [],
+  condition_ends: [],
   created_at,
 });
 
@@ -69,5 +71,32 @@ describe("XP del combate", () => {
 
   it("resume a los derrotados", () => {
     expect(defeatedSummary(["Goblin 1", "Goblin 2", "Lobo"])).toBe("Goblin ×2, Lobo");
+  });
+});
+
+describe("estados que se quitan solos", () => {
+  const goblin: InitiativeEntry = {
+    ...entry("g", 12),
+    conditions: ["stunned", "prone"],
+    condition_ends: [{ condition: "stunned", source: "monje", at: "end", round: 2 }],
+  };
+
+  it("el aturdido de 2014 dura hasta el final del siguiente turno del monje", () => {
+    // Termina el turno del monje en la ronda 1 (cuando lo aturdió): sigue aturdido.
+    expect(expiringConditions([goblin], { turn: "monje", round: 1 }, { turn: "g", round: 1 })).toEqual([]);
+    // Termina su turno en la ronda 2: se quita; lo demás se queda.
+    expect(expiringConditions([goblin], { turn: "monje", round: 2 }, { turn: "g", round: 2 })).toEqual([
+      { id: "g", conditions: ["prone"], ends: [] },
+    ]);
+  });
+
+  it("el de 2024 se quita al empezar el siguiente turno", () => {
+    const stunned: InitiativeEntry = {
+      ...goblin,
+      condition_ends: [{ condition: "stunned", source: "monje", at: "start", round: 2 }],
+    };
+    expect(expiringConditions([stunned], { turn: "x", round: 1 }, { turn: "monje", round: 2 })[0].conditions).toEqual([
+      "prone",
+    ]);
   });
 });

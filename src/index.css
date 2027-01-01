@@ -5593,3 +5593,49 @@ textarea:disabled {
 .rolls-pill[open] > .table-rolls {
   margin-top: 0.7rem;
 }
+
+/* Salvaciones contra la muerte: botón para tirar, resultado y aviso en el turno. */
+.tag-danger {
+  border-color: #e8695a;
+  color: #ffb3a8;
+  background: rgb(232 105 90 / 0.15);
+}
+
+.death-roll {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+}
+
+.death-result {
+  margin: 0;
+  font-weight: 700;
+}
+
+.death-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.75rem;
+  border: 1px solid #e8695a;
+  border-radius: var(--radius-small);
+  background: rgb(232 105 90 / 0.1);
+}
+
+.death-turn p {
+  margin: 0;
+}
+
+.manual-damage > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin: 0.4rem 0;
+}
+
+.stand-up {
+  border-color: var(--border);
+  background: rgb(4 16 15 / 0.5);
+}

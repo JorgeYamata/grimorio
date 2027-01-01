@@ -5,7 +5,7 @@ import type { Character } from "../../../models/character";
 import { CONDITIONS, toggleCondition } from "../../../rules/core/conditions";
 import { exhaustionEffects } from "../../../rules/core/exhaustion";
 import { computeStats } from "../../../rules/characterStats";
-import { applyDamage, applyHealing, setHpMax } from "../../../rules/core/hitPoints";
+import { applyDamage, applyHealing, deathState, setHpMax } from "../../../rules/core/hitPoints";
 import { averageHitDieRoll, DIE_KEYS, spendHitDie, type DieKey } from "../../../rules/core/hitDice";
 import { longRestChanges, shortRestChanges } from "../../../rules/core/rest";
 import AttacksPanel from "../../components/AttacksPanel";
@@ -15,6 +15,7 @@ import WildShapePanel from "../../components/WildShapePanel";
 import CombatSpellsPanel from "../../components/CombatSpellsPanel";
 import EditableField from "../../components/EditableField";
 import SheetInitiative from "../../components/SheetInitiative";
+import DeathSaveButton from "../../combat/DeathSaveButton";
 import { afterCondition, afterDamage } from "../../damage/concentration";
 import { conditionLabels, formatModifier } from "../../labels";
 import { convertDistances, feetToMeters, formatSpeed, metersToFeet, useDistanceUnits } from "../../units";
@@ -93,9 +94,48 @@ export default function CombatTab() {
   const hpPercent = Math.round((combat.hpCurrent / combat.hpMax) * 100);
   const effects = exhaustionEffects(character.edition, combat.exhaustion);
 
+  const deathSaves = (
+    <section className={`panel ${combat.hpCurrent === 0 ? "panel-alert" : ""}`}>
+      <h2>Salvaciones contra muerte</h2>
+      {(["successes", "failures"] as const).map((kind) => (
+        <div key={kind} className="death-row">
+          <span>{kind === "successes" ? "Éxitos" : "Fallos"}</span>
+          <div className="death-boxes">
+            {[0, 1, 2].map((index) => (
+              <button
+                key={index}
+                type="button"
+                className={`death-box ${kind} ${index < combat.deathSaves[kind] ? "filled" : ""}`}
+                aria-label={`${kind === "successes" ? "Éxito" : "Fallo"} ${index + 1}`}
+                onClick={() => setDeathSave(kind, index)}
+              />
+            ))}
+          </div>
+        </div>
+      ))}
+      {deathState(combat) === "stable" && (
+        <p className="hint">Estable: ya no tiras, pero sigues inconsciente a 0 PG.</p>
+      )}
+      {deathState(combat) === "dead" && <p className="field-error">El personaje ha muerto.</p>}
+      <DeathSaveButton character={character} />
+      <p className="hint">
+        A 0 PG tira al empezar tu turno: 10 o más es éxito; el 1 natural son dos fallos; el 20 natural te devuelve 1 PG.
+        Si te pegan a 0 PG cuenta como fallo (un crítico, dos). Las casillas también se marcan a mano.
+      </p>
+    </section>
+  );
+
   return (
     <div className="combat">
       <SheetInitiative character={character} />
+      {/* A 0 PG lo primero es tirar la salvación contra la muerte. */}
+      {combat.hpCurrent === 0 && deathSaves}
+      {/* Lo del turno arriba: ataques, recursos, hechizos. */}
+      <AttacksPanel character={character} stats={stats} />
+      <CombatSpellsPanel character={character} stats={stats} />
+      <ClassResourcesPanel character={character} stats={stats} />
+      <WildShapePanel character={character} stats={stats} />
+
       <section className="panel hp-panel">
         <h2>Puntos de golpe</h2>
 
@@ -178,10 +218,30 @@ export default function CombatTab() {
         </div>
       </section>
 
-      <AttacksPanel character={character} stats={stats} />
-      <CombatSpellsPanel character={character} stats={stats} />
-      <ClassResourcesPanel character={character} stats={stats} />
-      <WildShapePanel character={character} stats={stats} />
+      <section className="panel">
+        <h2>Condiciones</h2>
+        <div className="chip-list">
+          {CONDITIONS.map((id) => {
+            const active = combat.conditions.includes(id);
+            return (
+              <button
+                key={id}
+                type="button"
+                className={`chip ${active ? "active" : ""}`}
+                aria-pressed={active}
+                onClick={() => {
+                  void saveCombat({ ...combat, conditions: toggleCondition(combat.conditions, id) });
+                  if (!active) void afterCondition(character, id); // aturdido, paralizado… rompen la concentración
+                }}
+              >
+                {conditionLabels[id]}
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      {combat.hpCurrent > 0 && deathSaves}
 
       <section className="panel">
         <h2>Dados de golpe</h2>
@@ -220,51 +280,6 @@ export default function CombatTab() {
         <p className="hint">
           Curas el resultado {formatModifier(stats.modifiers.con)} de Constitución. Se usan en el descanso corto.
         </p>
-      </section>
-
-      <section className={`panel ${combat.hpCurrent === 0 ? "panel-alert" : ""}`}>
-        <h2>Salvaciones contra muerte</h2>
-        {(["successes", "failures"] as const).map((kind) => (
-          <div key={kind} className="death-row">
-            <span>{kind === "successes" ? "Éxitos" : "Fallos"}</span>
-            <div className="death-boxes">
-              {[0, 1, 2].map((index) => (
-                <button
-                  key={index}
-                  type="button"
-                  className={`death-box ${kind} ${index < combat.deathSaves[kind] ? "filled" : ""}`}
-                  aria-label={`${kind === "successes" ? "Éxito" : "Fallo"} ${index + 1}`}
-                  onClick={() => setDeathSave(kind, index)}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-        {combat.deathSaves.successes === 3 && <p className="hint">Estabilizado.</p>}
-        {combat.deathSaves.failures === 3 && <p className="field-error">El personaje ha muerto.</p>}
-      </section>
-
-      <section className="panel">
-        <h2>Condiciones</h2>
-        <div className="chip-list">
-          {CONDITIONS.map((id) => {
-            const active = combat.conditions.includes(id);
-            return (
-              <button
-                key={id}
-                type="button"
-                className={`chip ${active ? "active" : ""}`}
-                aria-pressed={active}
-                onClick={() => {
-                  void saveCombat({ ...combat, conditions: toggleCondition(combat.conditions, id) });
-                  if (!active) void afterCondition(character, id); // aturdido, paralizado… rompen la concentración
-                }}
-              >
-                {conditionLabels[id]}
-              </button>
-            );
-          })}
-        </div>
       </section>
 
       <section className="panel">

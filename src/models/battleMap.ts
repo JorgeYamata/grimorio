@@ -215,3 +215,13 @@ export function movementCells(speedFeet: number, dashing: boolean): number {
 export function turnMoveKey(tableId: string, round: number, turnId: string): string {
   return `grimorio:movio:${tableId}:${round}:${turnId}`;
 }
+
+// Clave para recordar que el jugador se levantó (estaba derribado) en este turno: gasta la mitad de su velocidad.
+export function turnStoodKey(tableId: string, round: number, turnId: string): string {
+  return `grimorio:levanto:${tableId}:${round}:${turnId}`;
+}
+
+// Cuadros que le quedan después de levantarse (cuesta la mitad de su velocidad, no de la Carrera).
+export function cellsAfterStanding(cells: number, speedFeet: number): number {
+  return Math.max(0, cells - Math.floor(speedFeet / 2 / FEET_PER_CELL));
+}

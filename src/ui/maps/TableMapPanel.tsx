@@ -29,6 +29,8 @@ import {
   FEET_PER_CELL,
   movementCells,
   turnMoveKey,
+  cellsAfterStanding,
+  turnStoodKey,
 } from "../../models/battleMap";
 import type { GameTable } from "../../models/gameTable";
 import { limitsFor } from "../../models/plan";
@@ -89,7 +91,10 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
   const [dash, setDash] = useState<{ key: string | null; on: boolean }>({ key: null, on: false });
   const dashing = dash.key === moveKey && dash.on;
   const speedFeet = mySpeed ?? 30;
-  const turnCells = movementCells(speedFeet, dashing);
+  // Si se levantó en este turno (estaba derribado), ya gastó la mitad de su velocidad.
+  const stood = turnId !== null && readFlag(turnStoodKey(table.id, table.initiative_round, turnId));
+  const walkCells = movementCells(speedFeet, dashing);
+  const turnCells = stood ? cellsAfterStanding(walkCells, speedFeet) : walkCells;
 
   function moveLimit(token: MapToken): number | null {
     return !isDm && inCombat && token.user_id === userId ? turnCells : null;
@@ -196,8 +201,8 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
                 <p className="map-turn-text">
                   <strong>Es tu turno.</strong> {dashing ? "Corriendo" : "Caminando"} puedes avanzar {turnCells}{" "}
                   {turnCells === 1 ? "cuadro" : "cuadros"} ({turnCells * FEET_PER_CELL} pies
-                  {mySpeed === null ? ", velocidad de 30 porque no tienes personaje ligado" : ""}). Al soltar tu ficha
-                  termina tu movimiento.
+                  {mySpeed === null ? ", velocidad de 30 porque no tienes personaje ligado" : ""}
+                  {stood ? "; ya gastaste la mitad al levantarte" : ""}). Al soltar tu ficha termina tu movimiento.
                 </p>
                 <button
                   type="button"

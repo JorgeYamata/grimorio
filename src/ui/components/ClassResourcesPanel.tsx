@@ -170,8 +170,18 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
         amount: amount > 0 ? amount : null,
         halfOnSave: Boolean(action.halfOnSave),
         attacker: character.name,
+        until:
+          action.duration && conditions.length > 0 && getAttackTargetState().myEntryId
+            ? { source: getAttackTargetState().myEntryId!, ...action.duration }
+            : null,
       });
-      setSaveNote({ key: status.key, text: describeSaveResults(results, conditions) });
+      const passed = results.some((result) => result.passed);
+      const duration =
+        conditions.length > 0 && results.some((result) => !result.passed) ? durationNote(action.duration) : "";
+      setSaveNote({
+        key: status.key,
+        text: `${describeSaveResults(results, conditions)}${passed && action.onSaveNote ? ` ${action.onSaveNote}` : ""}${duration}`,
+      });
     } catch (saveError) {
       setSaveNote({
         key: status.key,
@@ -287,4 +297,13 @@ export default function ClassResourcesPanel({ character, stats }: ClassResources
       </p>
     </section>
   );
+}
+
+// Cuánto dura el estado que pone el rasgo (se quita solo al pasar los turnos).
+function durationNote(duration: ResourceAction["duration"]): string {
+  if (!duration) return " Tu DM lo quita en la iniciativa cuando termine.";
+  const when = duration.at === "start" ? "al empezar" : "al terminar";
+  return duration.rounds === 1
+    ? ` Se quita solo ${when} tu siguiente turno.`
+    : ` Se quita solo ${when} tu turno dentro de ${duration.rounds} rondas.`;
 }

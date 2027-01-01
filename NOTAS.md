@@ -203,12 +203,16 @@ Pendientes:
     - Ataques de conjuro: dicen si impactan y el daño se aplica desde la bandeja, igual que las armas.
     - Daño extra que se suma al golpe por aplicar (botones ＋ de rasgos, "daño extra" y Castigo divino).
     - Interruptor del DM en la iniciativa: "Los jugadores ven si impactan: Sí / No, yo les digo" (game_tables.show_hits).
+  - Paso 2, hecho (1 ene 2027) — REQUIERE correr supabase/combate-3.sql:
+    - Salvaciones contra la muerte automáticas (src/ui/combat/DeathSaveButton.tsx, rollDeathSave/deathState en rules/core/hitPoints.ts): botón "Tirar salvación contra la muerte" en la hoja y, en combate, aviso en tu turno a 0 PG (una vez por turno, se recuerda en el aparato). 10+ éxito, 1 natural dos fallos, 20 natural 1 PG; 3 éxitos estable, 3 fallos muere. Daño a 0 PG: un fallo, dos si es crítico (el aviso del DM trae "crítico"), y quita lo estable. Daño masivo (lo que sobra iguala los PG máximos) mata al instante. El DM ve "Muriendo ✓○○ ✗○○", "Estable" o "Muerto" en El grupo.
+    - Estados que se quitan solos (table_initiative.condition_ends; expiringConditions en models/initiative.ts): al pasar el turno el DM los quita. Golpe aturdidor: hasta el final de tu siguiente turno (2014) o el inicio (2024); Abjurar enemigos y Expulsar muertos vivientes 2024: 10 rondas. Si el DM lo quita a mano, también se olvida.
+    - Golpe aturdidor 2024: si la criatura la supera, se avisa que su velocidad baja a la mitad y el siguiente ataque contra ella tiene ventaja (aviso; la ventaja no se aplica sola).
+    - Levantarse: en combate, en tu turno y derribado, botón que quita Derribado y gasta la mitad de tu velocidad en el mapa (turnStoodKey).
+    - Pestaña Combate de la hoja reordenada: iniciativa → (a 0 PG, salvaciones contra la muerte) → ataques, hechizos, recursos → PG → estados → dados de golpe → agotamiento. "Aplicar daño a mano" plegado.
   - Pendiente:
-    - Golpe aturdidor 2024: si supera la salvación, su velocidad baja a la mitad y el siguiente ataque contra ella tiene ventaja (hoy solo se dice el resultado). Y que los estados que pone un rasgo se quiten solos al terminar (p. ej. "hasta el final de tu siguiente turno").
     - Expulsar muertos vivientes 2014 (huir, no es un estado) y que solo afecte a muertos vivientes.
     - Salvaciones con ventaja de las criaturas (Resistencia mágica) y bonificador del bestiario calculado en el servidor (hoy lo manda la app; entre amigos basta).
-    - Ordenar la pestaña Combate de la hoja: arriba objetivo + ataques + recursos del turno; la parte de "Dañar a una criatura" a mano, plegada.
-    - Botón "Levantarse" (quita Derribado y gasta la mitad del movimiento en el mapa) → con la fase 5b.
+    - Ventaja automática contra una criatura que superó el Golpe aturdidor 2024, y arrastrarse (moverse derribado cuesta el doble) en el mapa.
   - Historial de tiradas de la mesa como pastilla plegable: HECHO el 31 dic 2026.
 ## Pendientes pequeños
 

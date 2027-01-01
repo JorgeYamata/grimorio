@@ -39,6 +39,7 @@ export interface AttackTargetState {
   pending: PendingDamage | null;
   applied: { rollId: string; text: string } | null;
   showHits: boolean; // el DM deja que los jugadores vean si impactan
+  myEntryId: string | null; // tu lugar en la iniciativa (para saber cuándo terminan tus efectos)
 }
 
 let state: AttackTargetState = {
@@ -49,6 +50,7 @@ let state: AttackTargetState = {
   pending: null,
   applied: null,
   showHits: true,
+  myEntryId: null,
 };
 const listeners = new Set<() => void>();
 
@@ -71,8 +73,13 @@ export function useAttackTarget(): AttackTargetState {
 export const getAttackTargetState = (): AttackTargetState => state;
 
 // Las criaturas del combate (las pone el panel de combate de la hoja).
-export function setTargetOptions(characterId: string, options: TargetOption[], showHits = true) {
-  if (state.showHits !== showHits) setState({ showHits });
+export function setTargetOptions(
+  characterId: string,
+  options: TargetOption[],
+  showHits = true,
+  myEntryId: string | null = null,
+) {
+  if (state.showHits !== showHits || state.myEntryId !== myEntryId) setState({ showHits, myEntryId });
   const sameCharacter = state.characterId === characterId;
   const keep = sameCharacter && options.some((option) => option.id === state.targetId);
   const unchanged =

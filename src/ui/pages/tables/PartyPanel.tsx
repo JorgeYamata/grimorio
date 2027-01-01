@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { deathState } from "../../../rules/core/hitPoints";
 import { sendDamage } from "../../../cloud/damageApi";
 import type { Character } from "../../../models/character";
 import { hpPercent, hpState, summarizeCharacter, type TableMember } from "../../../models/gameTable";
@@ -100,7 +101,7 @@ function PartyRow({
         <div className="party-hp-text">
           <strong>{summary.hpCurrent}</strong>/{summary.hpMax} PG
           {summary.hpTemp > 0 && <span className="muted"> +{summary.hpTemp} temp.</span>}
-          {state === "down" && <span className="item-tag tag-warning">Inconsciente</span>}
+          {state === "down" && <DeathTag combat={character.combat} />}
         </div>
         <div className="party-bar" aria-hidden="true">
           <span style={{ width: `${hpPercent(summary.hpCurrent, summary.hpMax)}%` }} />
@@ -200,5 +201,20 @@ function SendDamage({ tableId, member, name }: { tableId: string; member: TableM
       )}
       {message && <p className="hint">{message}</p>}
     </div>
+  );
+}
+
+// A 0 PG: cómo van sus salvaciones contra la muerte (las tira el jugador y llegan solas).
+function DeathTag({ combat }: { combat: Character["combat"] }) {
+  const state = deathState(combat);
+  if (state === "dead") return <span className="item-tag tag-danger">Muerto</span>;
+  if (state === "stable") return <span className="item-tag">Estable</span>;
+  const { successes, failures } = combat.deathSaves;
+  return (
+    <span className="item-tag tag-warning" title="Salvaciones contra la muerte">
+      Muriendo · {"✓".repeat(successes)}
+      {"○".repeat(3 - successes)} {"✗".repeat(failures)}
+      {"○".repeat(3 - failures)}
+    </span>
   );
 }

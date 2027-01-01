@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import {
   enemyHitSchema,
   initiativeEntrySchema,
+  type ConditionEnd,
   type EnemyHit,
   type EnemyHp,
   type InitiativeEntry,
@@ -201,8 +202,12 @@ export async function setInitiativeValue(entryId: string, initiative: number) {
 }
 
 // Solo el DM: estados de una criatura (los ve toda la mesa).
-export async function setEntryConditions(entryId: string, conditions: string[]) {
-  const { error } = await client().from("table_initiative").update({ conditions }).eq("id", entryId);
+// ends: cuándo se quita solo cada estado (supabase/combate-3.sql); se manda solo si la fila ya tiene alguno.
+export async function setEntryConditions(entryId: string, conditions: string[], ends?: ConditionEnd[]) {
+  const { error } = await client()
+    .from("table_initiative")
+    .update(ends ? { conditions, condition_ends: ends } : { conditions })
+    .eq("id", entryId);
   if (error) {
     const sqlMissing = /conditions/.test(error.message) ? " (falta correr supabase/estados-y-xp.sql)" : "";
     throw new Error(`No se pudo cambiar el estado: ${error.message}${sqlMissing}`);

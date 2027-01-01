@@ -64,7 +64,9 @@ async function applyOne(damage: PendingDamage) {
   // Resistencias que la hoja conoce (p. ej. la Furia del bárbaro); el aviso dice cuánto se recibió.
   const resisted = healing ? null : damageAfterResistance(character, damage.amount, damage.damage_type);
   const amount = resisted?.amount ?? damage.amount;
-  const combat = healing ? applyHealing(character.combat, amount) : applyDamage(character.combat, amount);
+  // Un golpe crítico estando a 0 PG cuenta como dos salvaciones contra la muerte falladas.
+  const critical = /crítico/i.test(`${damage.label ?? ""} ${damage.source ?? ""}`);
+  const combat = healing ? applyHealing(character.combat, amount) : applyDamage(character.combat, amount, { critical });
   await updateCharacter(character.id, { combat });
   pushNotice({
     id: damage.id,

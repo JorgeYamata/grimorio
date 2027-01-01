@@ -9,6 +9,11 @@ import type { GameTable } from "../../models/gameTable";
 import { enemyEntries, formatBonus, sortInitiative } from "../../models/initiative";
 import { computeStats } from "../../rules/characterStats";
 import HitEnemyForm from "../damage/HitEnemyForm";
+import DeathSaveButton from "../combat/DeathSaveButton";
+import { turnStoodKey } from "../../models/battleMap";
+import { toggleCondition } from "../../rules/core/conditions";
+import { updateCharacter } from "../../db/characterRepository";
+import { deathState } from "../../rules/core/hitPoints";
 import { setTargetOptions } from "../combat/attackTarget";
 import { useEnemyStats } from "../combat/enemyStats";
 import AttackTargetPicker from "../combat/AttackTargetPicker";
@@ -60,6 +65,7 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
   const enemies = inCombat ? enemyEntries(sorted) : [];
   const enemiesKey = enemies.map((entry) => `${entry.id}|${entry.name}|${entry.monster_id ?? ""}`).join(";");
 
+  const myEntryId = entries.find((entry) => entry.user_id === userId)?.id ?? null;
   // Las criaturas a las que puedes atacar, con su CA y salvaciones del bestiario (para decidir; no se muestran).
   const stats = useEnemyStats(enemies);
   useEffect(() => {
@@ -73,9 +79,10 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
         saves: stats.get(entry.id)?.saves ?? null,
       })),
       table.show_hits,
+      myEntryId,
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps -- enemiesKey resume la lista
-  }, [character.id, enemiesKey, stats, table.show_hits]);
+  }, [character.id, enemiesKey, stats, table.show_hits, myEntryId]);
 
   if (!inCombat) return null; // sin combate en la mesa
 
@@ -83,6 +90,9 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
   const current = sorted.find((entry) => entry.id === table.initiative_turn);
   const myTurn = Boolean(mine && current && current.id === mine.id);
   const bonus = computeStats(character).initiative;
+  const deathRolledKey = table.initiative_turn
+    ? `grimorio:muerte:${table.id}:${table.initiative_round}:${table.initiative_turn}`
+    : null;
 
   async function handleRoll() {
     setBusy(true);
@@ -104,6 +114,46 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
         <span className="initiative-round">Ronda {table.initiative_round}</span>
       </div>
       {myTurn && <p className="turn-banner">¡Es tu turno!</p>}
+      {myTurn && character.combat.hpCurrent > 0 && character.combat.conditions.includes("prone") && (
+        // Derribado: levantarse quita el estado y gasta la mitad de tu velocidad (el mapa lo descuenta).
+        <div className="death-turn stand-up">
+          <p>
+            <strong>Estás derribado.</strong> Levantarte cuesta la mitad de tu velocidad.
+          </p>
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              if (table.initiative_turn) {
+                writeFlag(turnStoodKey(table.id, table.initiative_round, table.initiative_turn));
+              }
+              void updateCharacter(character.id, {
+                combat: { ...character.combat, conditions: toggleCondition(character.combat.conditions, "prone") },
+              });
+            }}
+          >
+            Levantarse
+          </button>
+        </div>
+      )}
+      {myTurn && deathState(character.combat) === "dying" && (
+        // A 0 PG, al empezar su turno tira la salvación contra la muerte (una vez por turno).
+        <div className="death-turn">
+          {deathRolledKey && readFlag(deathRolledKey) ? (
+            <p className="hint">Ya tiraste tu salvación contra la muerte en este turno.</p>
+          ) : (
+            <p>
+              <strong>Estás a 0 PG.</strong> Tira tu salvación contra la muerte.
+            </p>
+          )}
+          <DeathSaveButton
+            character={character}
+            onRolled={() => {
+              if (deathRolledKey) writeFlag(deathRolledKey);
+            }}
+          />
+        </div>
+      )}
       {mine ? (
         <p>
           Tu iniciativa: <strong className="initiative-value">{mine.initiative}</strong>
@@ -123,10 +173,31 @@ function LinkedCombat({ table, userId, character, reload }: LinkedCombatProps) {
       )}
       {error && <p className="field-error">{error}</p>}
       <AttackTargetPicker characterId={character.id} />
-      <HitEnemyForm enemies={enemies} attackerName={character.name} />
+      {/* El daño de armas y conjuros se aplica desde los dados; esto queda para lo que se escribe a mano. */}
+      <details className="manual-damage">
+        <summary>Aplicar daño a mano</summary>
+        <HitEnemyForm enemies={enemies} attackerName={character.name} />
+      </details>
       <p className="hint">
         <Link to={`/mesa/${table.id}`}>Ver el orden completo en la mesa</Link>
       </p>
     </section>
   );
+}
+
+// Recordar en el aparato que ya tiró la salvación contra la muerte en este turno.
+function readFlag(key: string): boolean {
+  try {
+    return window.localStorage.getItem(key) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFlag(key: string) {
+  try {
+    window.localStorage.setItem(key, "1");
+  } catch {
+    // sin almacenamiento: solo dura mientras la página siga abierta
+  }
 }

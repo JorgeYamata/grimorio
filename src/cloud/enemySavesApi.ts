@@ -19,6 +19,8 @@ export interface EnemySaveRequest {
   amount: number | null; // daño si falla (null = sin daño)
   halfOnSave: boolean;
   attacker: string;
+  // Cuándo se quitan solos los estados (supabase/combate-3.sql): entrada de quien los pone.
+  until?: { source: string; at: "start" | "end"; rounds: number } | null;
 }
 
 const resultSchema = z.object({
@@ -41,10 +43,15 @@ export async function rollEnemySaves(request: EnemySaveRequest): Promise<EnemySa
     p_amount: request.amount && request.amount > 0 ? Math.min(999, request.amount) : null,
     p_half_on_save: request.halfOnSave,
     p_attacker: request.attacker.slice(0, 60),
+    ...(request.until ? { p_until: request.until } : {}),
   });
   if (error) {
     if (/player_enemy_saves|schema cache|function/i.test(error.message)) {
-      throw new Error("Falta correr supabase/combate-2.sql en Supabase para las salvaciones automáticas.");
+      throw new Error(
+        request.until
+          ? "Falta correr supabase/combate-3.sql en Supabase (los estados que se quitan solos)."
+          : "Falta correr supabase/combate-2.sql en Supabase para las salvaciones automáticas.",
+      );
     }
     throw new Error(
       /[áéíóúñ]/i.test(error.message) ? error.message : `No se pudo tirar la salvación: ${error.message}`,

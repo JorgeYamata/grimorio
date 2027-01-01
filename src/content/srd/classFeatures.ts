@@ -34,6 +34,9 @@ export interface ResourceAction {
   save?: { ability: Ability; dc: "spellAbility" | Ability }; // el objetivo se salva contra 8 + competencia + esto
   conditions?: ConditionId[]; // estados que le quedan al objetivo si falla la salvación
   halfOnSave?: boolean; // si hace daño: la mitad si supera la salvación
+  onSaveNote?: string; // qué pasa si la criatura supera la salvación (se muestra con el resultado)
+  // Cuándo se quitan solos los estados: al empezar o terminar tu turno, tantas rondas después.
+  duration?: { at: "start" | "end"; rounds: number };
   note?: string;
 }
 
@@ -402,6 +405,7 @@ const PROGRESSIONS: ClassProgression[] = [
             save: { ability: "wis", dc: "spellAbility" },
             special: "turnUndead",
             conditions: ["frightened", "incapacitated"],
+            duration: { at: "start", rounds: 10 },
           },
           { label: "Opción de mi subclase" },
         ],
@@ -579,7 +583,13 @@ const PROGRESSIONS: ClassProgression[] = [
           { label: "Ráfaga de golpes" },
           { label: "Defensa paciente" },
           { label: "Paso del viento" },
-          { label: "Golpe aturdidor", minLevel: 5, save: { ability: "con", dc: "wis" }, conditions: ["stunned"] },
+          {
+            label: "Golpe aturdidor",
+            minLevel: 5,
+            save: { ability: "con", dc: "wis" },
+            conditions: ["stunned"],
+            duration: { at: "end", rounds: 1 },
+          },
         ],
       },
     ],
@@ -636,7 +646,15 @@ const PROGRESSIONS: ClassProgression[] = [
           { label: "Ráfaga de golpes" },
           { label: "Defensa paciente" },
           { label: "Paso del viento" },
-          { label: "Golpe aturdidor", minLevel: 5, save: { ability: "con", dc: "wis" }, conditions: ["stunned"] },
+          {
+            label: "Golpe aturdidor",
+            minLevel: 5,
+            save: { ability: "con", dc: "wis" },
+            conditions: ["stunned"],
+            duration: { at: "start", rounds: 1 },
+            onSaveNote:
+              "Aunque la supere, hasta el inicio de tu siguiente turno su velocidad baja a la mitad y el siguiente ataque contra ella tiene ventaja.",
+          },
         ],
       },
     ],
@@ -761,6 +779,7 @@ const PROGRESSIONS: ClassProgression[] = [
             minLevel: 9,
             save: { ability: "wis", dc: "spellAbility" },
             conditions: ["frightened"],
+            duration: { at: "start", rounds: 10 },
           },
           {
             label: "Arma sagrada",

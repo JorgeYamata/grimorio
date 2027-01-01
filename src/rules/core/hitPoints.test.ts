@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { defaultCombat, type Character } from "../../models/character";
-import { applyDamage, applyHealing, longRest, setHpMax } from "./hitPoints";
+import { applyDamage, applyHealing, deathState, longRest, rollDeathSave, setHpMax } from "./hitPoints";
 
 function combat(overrides: Partial<Character["combat"]> = {}): Character["combat"] {
   return { ...defaultCombat(), hpMax: 20, hpCurrent: 20, ...overrides };
@@ -51,5 +51,37 @@ describe("longRest", () => {
       exhaustion: 1,
       deathSaves: { successes: 0, failures: 0 },
     });
+  });
+});
+describe("salvaciones contra la muerte", () => {
+  it("un crítico a 0 PG son dos fallos y quita lo estable", () => {
+    const result = applyDamage(combat({ hpCurrent: 0, deathSaves: { successes: 3, failures: 0 } }), 4, {
+      critical: true,
+    });
+    expect(result.deathSaves).toEqual({ successes: 0, failures: 2 });
+  });
+
+  it("daño masivo mata al instante", () => {
+    expect(applyDamage(combat({ hpCurrent: 5 }), 25).deathSaves.failures).toBe(3); // sobran 20 = PG máximos
+    expect(applyDamage(combat({ hpCurrent: 5 }), 24).deathSaves.failures).toBe(0);
+    expect(applyDamage(combat({ hpCurrent: 0 }), 20).deathSaves.failures).toBe(3);
+  });
+
+  it("tira: 10 o más éxito, 1 natural dos fallos, 20 natural despierta con 1 PG", () => {
+    const down = combat({ hpCurrent: 0 });
+    expect(rollDeathSave(down, 10, 10)).toMatchObject({ outcome: "success", combat: { deathSaves: { successes: 1 } } });
+    expect(rollDeathSave(down, 9, 9).combat.deathSaves.failures).toBe(1);
+    expect(rollDeathSave(down, 1, 1).combat.deathSaves.failures).toBe(2);
+    const revived = rollDeathSave(combat({ hpCurrent: 0, deathSaves: { successes: 1, failures: 2 } }), 20, 20);
+    expect(revived.outcome).toBe("revive");
+    expect(revived.combat.hpCurrent).toBe(1);
+    expect(revived.combat.deathSaves).toEqual({ successes: 0, failures: 0 });
+  });
+
+  it("dice el estado", () => {
+    expect(deathState(combat())).toBe("alive");
+    expect(deathState(combat({ hpCurrent: 0 }))).toBe("dying");
+    expect(deathState(combat({ hpCurrent: 0, deathSaves: { successes: 3, failures: 1 } }))).toBe("stable");
+    expect(deathState(combat({ hpCurrent: 0, deathSaves: { successes: 1, failures: 3 } }))).toBe("dead");
   });
 });

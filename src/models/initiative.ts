@@ -2,6 +2,16 @@ import { z } from "zod";
 
 // Orden de iniciativa de una mesa (tabla table_initiative, ver supabase/iniciativa.sql).
 
+function conditionEndSchema() {
+  return z.object({
+    condition: z.string(),
+    source: z.string(), // entrada de la iniciativa de quien lo puso
+    at: z.enum(["start", "end"]), // al empezar o al terminar su turno
+    round: z.number().int(), // a partir de esta ronda
+  });
+}
+export type ConditionEnd = z.infer<ReturnType<typeof conditionEndSchema>>;
+
 export const initiativeEntrySchema = z.object({
   id: z.string(),
   table_id: z.string(),
@@ -11,6 +21,8 @@ export const initiativeEntrySchema = z.object({
   bonus: z.number().int(),
   monster_id: z.string().nullable().default(null), // existe tras correr supabase/iniciativa-3.sql
   conditions: z.array(z.string()).default([]), // existe tras correr supabase/estados-y-xp.sql
+  // Cuándo se quita solo cada estado que puso un jugador (supabase/combate-3.sql).
+  condition_ends: z.array(conditionEndSchema()).default([]),
   created_at: z.string(),
 });
 export type InitiativeEntry = z.infer<typeof initiativeEntrySchema>;
@@ -99,4 +111,26 @@ export function defeatedSummary(names: string[]): string {
     counts.set(base, (counts.get(base) ?? 0) + 1);
   }
   return [...counts].map(([name, count]) => (count > 1 ? `${name} ×${count}` : name)).join(", ");
+}
+
+// Estados que terminan al pasar el turno: al terminar el turno de quien se va y al empezar el de quien llega.
+// Devuelve solo las filas que cambian.
+export function expiringConditions(
+  entries: InitiativeEntry[],
+  ending: { turn: string | null; round: number },
+  starting: { turn: string | null; round: number },
+): { id: string; conditions: string[]; ends: ConditionEnd[] }[] {
+  const expires = (end: ConditionEnd) =>
+    (end.at === "end" && end.source === ending.turn && ending.round >= end.round) ||
+    (end.at === "start" && end.source === starting.turn && starting.round >= end.round);
+  const changes: { id: string; conditions: string[]; ends: ConditionEnd[] }[] = [];
+  for (const entry of entries) {
+    const gone = entry.condition_ends.filter(expires);
+    if (gone.length === 0) continue;
+    const ends = entry.condition_ends.filter((end) => !expires(end));
+    // Se quita el estado si ya no queda otra razón que lo mantenga.
+    const removed = new Set(gone.map((end) => end.condition).filter((c) => !ends.some((end) => end.condition === c)));
+    changes.push({ id: entry.id, conditions: entry.conditions.filter((c) => !removed.has(c)), ends });
+  }
+  return changes;
 }

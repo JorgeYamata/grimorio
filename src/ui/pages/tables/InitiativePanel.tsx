@@ -24,6 +24,7 @@ import {
   applyHpChange,
   enemyEntries,
   formatBonus,
+  expiringConditions,
   nextTurn,
   previousTurn,
   sortInitiative,
@@ -155,8 +156,15 @@ export default function InitiativePanel({
     }
   }
 
+  // Al pasar el turno se quitan solos los estados que terminan (p. ej. el aturdido del Golpe aturdidor).
   const changeTurn = (state: { turn: string | null; round: number }) =>
-    run(() => setInitiativeTurn(table.id, state.turn, state.round), reloadTable);
+    run(async () => {
+      const ending = { turn: table.initiative_turn, round: table.initiative_round };
+      for (const change of expiringConditions(entries, ending, state)) {
+        await setEntryConditions(change.id, change.conditions, change.ends);
+      }
+      await setInitiativeTurn(table.id, state.turn, state.round);
+    }, reloadTable);
 
   function finishCombat() {
     void run(
@@ -184,7 +192,12 @@ export default function InitiativePanel({
   function toggleEntryCondition(entry: InitiativeEntry, condition: string) {
     const current = conditionsOf(entry);
     if (!entry.user_id) {
-      void run(() => setEntryConditions(entry.id, toggleCondition(current, condition)));
+      const next = toggleCondition(current, condition);
+      // Si el DM lo quita a mano, ya no hace falta quitarlo solo después.
+      const ends = entry.condition_ends.length
+        ? entry.condition_ends.filter((end) => next.includes(end.condition))
+        : undefined;
+      void run(() => setEntryConditions(entry.id, next, ends));
       return;
     }
     const member = members.find((item) => item.user_id === entry.user_id);
