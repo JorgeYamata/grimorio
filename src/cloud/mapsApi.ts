@@ -10,11 +10,10 @@ import {
 import { limitsFor } from "../models/plan";
 import { compressMapImage } from "../ui/maps/compressImage";
 import { supabase } from "./supabaseClient";
+import { MAP_BUCKET } from "./mapFiles";
 import { changesTopic } from "./realtimeTopic";
 
 // Mapas de batalla de la mesa y sus fichas (requiere supabase/mapas.sql).
-
-const BUCKET = "mapas";
 
 function client() {
   if (!supabase) throw new Error("La nube no está configurada.");
@@ -50,7 +49,7 @@ export async function uploadMap(tableId: string, file: File, name: string, mapCo
   const image = await compressMapImage(file, limits.mapImageMaxSide);
   const extension = image.blob.type === "image/jpeg" ? "jpg" : "webp";
   const path = `${tableId}/${crypto.randomUUID()}.${extension}`;
-  const storage = client().storage.from(BUCKET);
+  const storage = client().storage.from(MAP_BUCKET);
   const upload = await storage.upload(path, image.blob, { contentType: image.blob.type, upsert: false });
   if (upload.error) fail("subir la imagen", upload.error.message);
 
@@ -79,12 +78,17 @@ export type MapSettings = Partial<
     | "fog_enabled"
     | "fog_revealed"
     | "difficult"
+    | "drawings"
+    | "walls"
   >
 >;
 
 export async function updateMap(mapId: string, settings: MapSettings): Promise<void> {
   const { error } = await client().from("table_maps").update(settings).eq("id", mapId);
   if (error) {
+    if (/drawings|walls/.test(error.message)) {
+      throw new Error("No se pudo guardar el mapa: falta correr supabase/mapas-3.sql en Supabase.");
+    }
     if (/fog_|difficult/.test(error.message)) {
       throw new Error("No se pudo guardar el mapa: falta correr supabase/mapas-2.sql en Supabase.");
     }
@@ -96,7 +100,7 @@ export async function updateMap(mapId: string, settings: MapSettings): Promise<v
 export async function deleteMap(map: BattleMap): Promise<void> {
   const { error } = await client().from("table_maps").delete().eq("id", map.id);
   if (error) fail("borrar el mapa", error.message);
-  await client().storage.from(BUCKET).remove([map.image_path]);
+  await client().storage.from(MAP_BUCKET).remove([map.image_path]);
   forgetImageUrl(map.image_path);
 }
 
@@ -116,7 +120,7 @@ function forgetImageUrl(path: string) {
 export async function mapImageUrl(path: string): Promise<string> {
   const cached = urlCache.get(path);
   if (cached && cached.expires > Date.now() + 60_000) return cached.url;
-  const { data, error } = await client().storage.from(BUCKET).createSignedUrl(path, 3600);
+  const { data, error } = await client().storage.from(MAP_BUCKET).createSignedUrl(path, 3600);
   if (error || !data) fail("cargar la imagen del mapa", error?.message ?? "sin enlace");
   urlCache.set(path, { url: data.signedUrl, expires: Date.now() + 3600_000 });
   return data.signedUrl;
@@ -208,7 +212,9 @@ export async function clearTokens(mapId: string, which: "enemies" | "all"): Prom
 // ---------- En vivo ----------
 
 // Mapas y fichas de la mesa, al día: se recargan cuando alguien cambia algo y al volver a la app.
-export function useTableMapsLive(tableId: string | null) {
+// activeMap: el que muestra el DM. Los jugadores solo reciben ese (supabase/seguridad.sql),
+// así que al cambiar hay que volver a pedirlo.
+export function useTableMapsLive(tableId: string | null, activeMap: string | null) {
   const [maps, setMaps] = useState<BattleMap[] | null>(null);
   const [tokens, setTokens] = useState<MapToken[]>([]);
   const [error, setError] = useState("");
@@ -230,7 +236,7 @@ export function useTableMapsLive(tableId: string | null) {
     return () => {
       cancelled = true;
     };
-  }, [tableId, reloadKey]);
+  }, [tableId, reloadKey, activeMap]);
 
   useEffect(() => {
     if (!supabase || !tableId) return;

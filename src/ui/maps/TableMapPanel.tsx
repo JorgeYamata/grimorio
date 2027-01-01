@@ -42,10 +42,30 @@ import {
   readUsedCells,
   sizeCells,
   type Point,
+  crossesWall,
+  distanceToWall,
+  DRAWING_COLORS,
+  DRAWINGS_MAX,
+  simplifyStroke,
+  tokenCenter,
+  WALLS_MAX,
+  type Drawing,
+  type Wall,
 } from "../../models/battleMap";
 import type { GameTable } from "../../models/gameTable";
 import { limitsFor } from "../../models/plan";
 import { MapBoard, type MapTool, type PaintTool, type TokenExtras } from "./MapBoard";
+import {
+  cellPixels,
+  difficultOf,
+  GENERATED_KINDS,
+  GENERATED_SIZES,
+  generateMap,
+  randomSeed,
+  wallsOf,
+  type GeneratedKind,
+} from "../../models/mapGenerator";
+import { canvasToFile, renderGeneratedMap } from "./renderGeneratedMap";
 
 // Pestaña "Mapa" de la mesa. El DM sube mapas, ajusta la cuadrícula, elige cuál ven los
 // jugadores y pone enemigos. Cada jugador pone y mueve su propia ficha.
@@ -61,7 +81,7 @@ interface TableMapPanelProps {
 }
 
 export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, reloadTable }: TableMapPanelProps) {
-  const { maps, tokens, error, reload, setTokensLocal, setMapsLocal } = useTableMapsLive(table.id);
+  const { maps, tokens, error, reload, setTokensLocal, setMapsLocal } = useTableMapsLive(table.id, table.active_map);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const [message, setMessage] = useState("");
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -144,7 +164,49 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
     saveMapCells(changes);
   }
 
-  function saveMapCells(changes: { fog_enabled?: boolean; fog_revealed?: string[]; difficult?: string[] }) {
+  // Lápiz del DM: cada trazo se guarda aparte (se puede deshacer el último).
+  const [drawColor, setDrawColor] = useState(DRAWING_COLORS[0]);
+  function handleDraw(points: Point[]) {
+    if (!map) return;
+    if (map.drawings.length >= DRAWINGS_MAX) {
+      setMessage("Ya hay demasiados dibujos en este mapa: borra algunos.");
+      return;
+    }
+    const drawing: Drawing = { id: crypto.randomUUID(), color: drawColor, width: 0.08, points: simplifyStroke(points) };
+    saveMapCells({ drawings: [...map.drawings, drawing] });
+  }
+
+  function handleWall(wall: Wall) {
+    if (!map) return;
+    if (map.walls.length >= WALLS_MAX) {
+      setMessage("Ya hay demasiadas paredes en este mapa.");
+      return;
+    }
+    saveMapCells({ walls: [...map.walls, wall] });
+  }
+
+  // Tocar cerca de una pared (menos de medio cuadro) la quita.
+  function handleUnwall(point: Point) {
+    if (!map || map.walls.length === 0) return;
+    let nearest = -1;
+    let best = 0.5;
+    map.walls.forEach((wall, index) => {
+      const distance = distanceToWall(point, wall);
+      if (distance < best) {
+        best = distance;
+        nearest = index;
+      }
+    });
+    if (nearest >= 0) saveMapCells({ walls: map.walls.filter((_, index) => index !== nearest) });
+  }
+
+  function saveMapCells(changes: {
+    fog_enabled?: boolean;
+    fog_revealed?: string[];
+    difficult?: string[];
+    drawings?: Drawing[];
+    walls?: Wall[];
+  }) {
     if (!map) return;
     if ((changes.fog_revealed?.length ?? 0) > CELL_LIST_MAX || (changes.difficult?.length ?? 0) > CELL_LIST_MAX) {
       setMessage("El mapa es demasiado grande para pintar tantos cuadros. Haz los cuadros más grandes.");
@@ -176,6 +238,11 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
   }
 
   function handleMove(token: MapToken, x: number, y: number) {
+    // Los jugadores no atraviesan las paredes que marcó el DM (el DM sí puede mover todo).
+    if (!isDm && map && crossesWall(tokenCenter(token, token.size), tokenCenter({ x, y }, token.size), map.walls)) {
+      setMessage("Hay una pared en el camino: rodéala. Tu ficha regresó a su lugar.");
+      return;
+    }
     if (!isDm && inCombat && moveKey) {
       // Se descuenta lo que costó (el terreno difícil cuesta el doble); lo que sobra se usa después.
       writeValue(moveKey, String(usedCells + moveCostFor(token, { x, y })));
@@ -245,6 +312,7 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
             )
           }
           tool={tool}
+          drawings={map.drawings}
           fog={fogOn ? { revealed, opaque: true } : null}
           difficult={difficult}
           turnTokenId={turnToken?.id ?? null}
@@ -387,12 +455,68 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
                 onSelect={(token) => setSelectedId(token?.id ?? null)}
                 tool={tool}
                 onPaint={handlePaint}
+                drawings={map.drawings}
+                walls={map.walls}
+                drawColor={drawColor}
+                onDraw={handleDraw}
+                onWall={handleWall}
+                onUnwall={handleUnwall}
                 fog={fogOn ? { revealed, opaque: false } : null}
                 difficult={difficult}
                 turnTokenId={turnToken?.id ?? null}
                 tokenExtras={tokenExtras}
               />
               <MapTools tool={tool} onChange={setTool} isDm fogOn={fogOn} />
+              {tool === "draw" && (
+                <div className="map-colors" role="group" aria-label="Color del lápiz">
+                  {DRAWING_COLORS.map((color) => (
+                    <button
+                      key={color}
+                      type="button"
+                      className="map-color"
+                      style={{ background: color }}
+                      aria-pressed={drawColor === color}
+                      aria-label={`Color ${color}`}
+                      onClick={() => setDrawColor(color)}
+                    />
+                  ))}
+                  <button
+                    type="button"
+                    className="button small"
+                    disabled={map.drawings.length === 0}
+                    onClick={() => saveMapCells({ drawings: map.drawings.slice(0, -1) })}
+                  >
+                    Deshacer trazo
+                  </button>
+                  <button
+                    type="button"
+                    className="button small"
+                    disabled={map.drawings.length === 0}
+                    onClick={() => {
+                      if (window.confirm("¿Borrar todos los dibujos de este mapa?")) saveMapCells({ drawings: [] });
+                    }}
+                  >
+                    Borrar dibujos
+                  </button>
+                </div>
+              )}
+              {(tool === "wall" || tool === "unwall") && map.walls.length > 0 && (
+                <div className="map-actions">
+                  <span className="hint">
+                    {map.walls.length} {map.walls.length === 1 ? "pared" : "paredes"}. Solo tú las ves; los jugadores no
+                    pueden cruzarlas con su ficha.
+                  </span>
+                  <button
+                    type="button"
+                    className="button small"
+                    onClick={() => {
+                      if (window.confirm("¿Quitar todas las paredes de este mapa?")) saveMapCells({ walls: [] });
+                    }}
+                  >
+                    Quitar todas las paredes
+                  </button>
+                </div>
+              )}
               {image.error && <p className="level-up-banner">{image.error}</p>}
               {message && <p className="level-up-banner">{message}</p>}
 
@@ -481,6 +605,14 @@ export function TableMapPanel({ table, isDm, userId, myTokenLabel, mySpeed, relo
         tableId={table.id}
         mapCount={maps.length}
         onUploaded={(created) => {
+          setChosenId(created.id);
+          reload();
+        }}
+      />
+      <GenerateMapForm
+        tableId={table.id}
+        mapCount={maps.length}
+        onCreated={(created) => {
           setChosenId(created.id);
           reload();
         }}
@@ -661,6 +793,13 @@ function MapTools({
     options.push(
       { value: "difficult", label: "Terreno difícil", hint: "Arrastra: moverse ahí cuesta el doble." },
       { value: "clear", label: "Quitar terreno", hint: "Arrastra para quitar el terreno difícil." },
+      { value: "draw", label: "Dibujar", hint: "Dibuja a mano sobre el mapa: todos lo ven." },
+      {
+        value: "wall",
+        label: "Pared",
+        hint: "Arrastra de una esquina a otra: los jugadores no pueden cruzar las paredes.",
+      },
+      { value: "unwall", label: "Quitar pared", hint: "Toca una pared para quitarla." },
     );
   }
   const active = options.find((option) => option.value === tool) ?? options[0];
@@ -1030,4 +1169,117 @@ function useMapEnemyHp(tableId: string, isDm: boolean, entries: InitiativeEntry[
     };
   }, [tableId, isDm, key, tick]);
   return hp;
+}
+
+// Generador: mazmorra, cueva o bosque a partir de una semilla. Se dibuja aquí mismo, se sube como
+// cualquier mapa y ya trae la cuadrícula ajustada, las paredes y el terreno difícil.
+function GenerateMapForm({
+  tableId,
+  mapCount,
+  onCreated,
+}: {
+  tableId: string;
+  mapCount: number;
+  onCreated: (map: BattleMap) => void;
+}) {
+  const [kind, setKind] = useState<GeneratedKind>("dungeon");
+  const [sizeIndex, setSizeIndex] = useState(1);
+  const [seed, setSeed] = useState(() => randomSeed());
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const previewRef = useRef<HTMLDivElement>(null);
+  const limits = limitsFor();
+  const size = GENERATED_SIZES[sizeIndex];
+  const cleanSeed = seed.trim() || "grimorio";
+  const kindLabel = GENERATED_KINDS.find((option) => option.value === kind)?.label ?? "Mapa";
+
+  // Vista previa: se vuelve a dibujar al cambiar el tipo, el tamaño o la semilla.
+  useEffect(() => {
+    const box = previewRef.current;
+    if (!box) return;
+    const generated = generateMap(kind, size.cols, size.rows, cleanSeed);
+    const canvas = renderGeneratedMap(generated, 16);
+    canvas.className = "map-generated-preview";
+    box.replaceChildren(canvas);
+  }, [kind, size.cols, size.rows, cleanSeed]);
+
+  async function handleCreate() {
+    setBusy(true);
+    setMessage("Dibujando y subiendo el mapa…");
+    try {
+      const generated = generateMap(kind, size.cols, size.rows, cleanSeed);
+      const cell = cellPixels(size.cols, size.rows, limits.mapImageMaxSide);
+      const name = `${kindLabel} ${cleanSeed}`.slice(0, 60);
+      const file = await canvasToFile(renderGeneratedMap(generated, cell), name);
+      const created = await uploadMap(tableId, file, name, mapCount);
+      // La imagen no se achica (ya cabe en el límite): la cuadrícula coincide exacto.
+      const settings = {
+        grid_size: cell,
+        grid_offset_x: 0,
+        grid_offset_y: 0,
+        walls: wallsOf(generated),
+        difficult: difficultOf(generated),
+      };
+      try {
+        await updateMap(created.id, settings);
+        setMessage("Listo: el mapa ya trae cuadrícula, paredes y terreno difícil.");
+      } catch {
+        // Sin mapas-3.sql no se guardan las paredes; al menos la cuadrícula.
+        await updateMap(created.id, { grid_size: cell, grid_offset_x: 0, grid_offset_y: 0 });
+        setMessage("Mapa creado. Para que traiga paredes y terreno difícil, corre supabase/mapas-3.sql.");
+      }
+      onCreated({ ...created, ...settings });
+      setSeed(randomSeed());
+    } catch (createError) {
+      setMessage(createError instanceof Error ? createError.message : "No se pudo crear el mapa.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (mapCount >= limits.mapsPerTable) return null;
+  return (
+    <div className="map-upload map-generate">
+      <h3>Generar un mapa</h3>
+      <div className="map-add-row">
+        <label className="field">
+          <span>Tipo</span>
+          <select value={kind} onChange={(event) => setKind(event.target.value as GeneratedKind)}>
+            {GENERATED_KINDS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Tamaño</span>
+          <select value={sizeIndex} onChange={(event) => setSizeIndex(Number(event.target.value))}>
+            {GENERATED_SIZES.map((option, index) => (
+              <option key={option.label} value={index}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="field">
+          <span>Semilla</span>
+          <input value={seed} maxLength={40} onChange={(event) => setSeed(event.target.value)} />
+        </label>
+      </div>
+      <div ref={previewRef} className="map-generated-box" aria-label="Vista previa del mapa generado" />
+      <div className="map-actions">
+        <button type="button" className="button small" onClick={() => setSeed(randomSeed())} disabled={busy}>
+          Otro
+        </button>
+        <button type="button" className="button button-primary" onClick={() => void handleCreate()} disabled={busy}>
+          Usar este mapa
+        </button>
+      </div>
+      <p className="hint">
+        La misma semilla da siempre el mismo mapa: compártela para repetirlo. Se crea sin internet y sin IA.
+      </p>
+      {message && <p className="level-up-banner">{message}</p>}
+    </div>
+  );
 }

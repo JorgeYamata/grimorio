@@ -8,6 +8,7 @@ import {
   type TableMember,
 } from "../models/gameTable";
 import { migrateCharacter } from "../models/migrations";
+import { removeTableMapFiles } from "./mapFiles";
 import { supabase } from "./supabaseClient";
 
 // Todo lo de mesas necesita internet y una sesión iniciada.
@@ -184,6 +185,8 @@ export async function setTableCallLink(tableId: string, link: string | null): Pr
 }
 
 export async function deleteGameTable(tableId: string): Promise<void> {
+  // Primero las imágenes de sus mapas; si eso falla no se detiene (la mesa se borra igual).
+  await removeTableMapFiles(tableId).catch(() => undefined);
   const { error } = await client().from("game_tables").delete().eq("id", tableId);
   if (error) fail("borrar la mesa", error.message);
 }

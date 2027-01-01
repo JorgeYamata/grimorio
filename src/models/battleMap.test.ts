@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  crossesWall,
+  distanceToWall,
+  nearestCorner,
+  simplifyStroke,
   allCells,
   cellsInRect,
   footprint,
@@ -176,5 +180,29 @@ describe("niebla y terreno", () => {
     expect(readUsedCells("4")).toBe(4);
     expect(sizeCells("Grande")).toBe(2);
     expect(sizeCells("Mediano")).toBe(1);
+  });
+});
+
+describe("dibujos y paredes", () => {
+  it("un trazo quita puntos repetidos y redondea", () => {
+    expect(
+      simplifyStroke([
+        { x: 1, y: 1 },
+        { x: 1.01, y: 1 },
+        { x: 1.5, y: 1.333 },
+      ]),
+    ).toEqual([1, 1, 1.5, 1.33]);
+  });
+
+  it("las paredes bloquean el camino recto", () => {
+    const wall = { x1: 3, y1: 0, x2: 3, y2: 5 };
+    expect(crossesWall({ x: 1.5, y: 2.5 }, { x: 5.5, y: 2.5 }, [wall])).toBe(true);
+    expect(crossesWall({ x: 1.5, y: 2.5 }, { x: 2.5, y: 4.5 }, [wall])).toBe(false);
+    expect(crossesWall({ x: 1.5, y: 6.5 }, { x: 5.5, y: 6.5 }, [wall])).toBe(false); // pasa por abajo
+  });
+
+  it("esquina más cercana y distancia a una pared", () => {
+    expect(nearestCorner({ x: 2.4, y: 3.6 })).toEqual({ x: 2, y: 4 });
+    expect(distanceToWall({ x: 3.2, y: 2 }, { x1: 3, y1: 0, x2: 3, y2: 5 })).toBeCloseTo(0.2);
   });
 });

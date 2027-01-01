@@ -5759,3 +5759,173 @@ textarea:disabled {
   font-size: 0.5em;
   text-align: center;
 }
+
+/* Lápiz y paredes del DM. */
+.map-drawings polyline {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.9;
+}
+
+.map-wall {
+  stroke: #e8695a;
+  stroke-linecap: round;
+  opacity: 0.85;
+}
+
+.map-wall.is-preview {
+  stroke-dasharray: 0.4em 0.3em;
+  opacity: 1;
+}
+
+.map-tools .mode-switch {
+  flex-wrap: wrap;
+}
+
+.map-colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.map-color {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 50%;
+  border: 2px solid transparent;
+  cursor: pointer;
+}
+
+.map-color[aria-pressed="true"] {
+  border-color: #eaf4f1;
+  box-shadow: 0 0 0 2px rgb(0 0 0 / 0.6);
+}
+
+/* Generador de mapas: vista previa. */
+.map-generated-box {
+  max-width: 34rem;
+  margin: 0.6rem 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-small);
+  overflow: hidden;
+  background: #0c1416;
+}
+
+.map-generated-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: auto;
+}
+
+/* ===== Cuenta: contraseñas, código del correo, seguridad y aviso de privacidad ===== */
+.field-label {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.password-row {
+  display: flex;
+  align-items: stretch;
+  gap: 0.5rem;
+}
+
+.password-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.password-rules {
+  margin: 0.2rem 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.password-rules .is-ok {
+  color: var(--gold);
+}
+
+.code-input {
+  max-width: 14rem;
+  font-size: 1.4rem;
+  letter-spacing: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+
+.google-button {
+  align-self: stretch;
+  justify-content: center;
+}
+
+.form-divider {
+  margin: 0;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.form > .link-button {
+  align-self: flex-end;
+}
+
+.account-security {
+  margin-top: 1rem;
+}
+
+.account-security details {
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--border);
+}
+
+.account-security summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.account-security details[open] > summary {
+  margin-bottom: 0.7rem;
+}
+
+.danger-zone > summary {
+  color: #ffb3a8;
+}
+
+.legal-page {
+  max-width: 46rem;
+}
+
+.legal-page .panel + .panel {
+  margin-top: 1rem;
+}
+
+.legal-page h2 {
+  margin: 1.4rem 0 0.4rem;
+  font-size: 1.15rem;
+}
+
+.legal-page .panel > h2:first-child {
+  margin-top: 0;
+}
+
+.legal-page li + li {
+  margin-top: 0.35rem;
+}
+
+/* Los enlaces largos (licencias) se parten en vez de ensanchar la pantalla del teléfono. */
+.settings .panel {
+  overflow-wrap: anywhere;
+}
+
+.hint a,
+.legal-page a {
+  color: var(--gold);
+  text-decoration: underline;
+}
+
+.settings .form + .hint {
+  margin-top: 1.1rem;
+}

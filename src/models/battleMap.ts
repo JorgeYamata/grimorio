@@ -4,6 +4,23 @@ import { z } from "zod";
 // Las posiciones de las fichas se guardan en cuadros de la cuadrícula (no en píxeles), así una
 // batalla a medias se ve igual en cualquier pantalla y en la siguiente sesión.
 
+// Un trazo del lápiz del DM: color, grosor (en cuadros) y puntos [x1, y1, x2, y2, …] en cuadros.
+function drawingSchema() {
+  return z.object({
+    id: z.string(),
+    color: z.string(),
+    width: z.number(),
+    points: z.array(z.number()),
+  });
+}
+export type Drawing = z.infer<ReturnType<typeof drawingSchema>>;
+
+// Una pared: de una esquina de la cuadrícula a otra.
+function wallSchema() {
+  return z.object({ x1: z.number(), y1: z.number(), x2: z.number(), y2: z.number() });
+}
+export type Wall = z.infer<ReturnType<typeof wallSchema>>;
+
 export const battleMapSchema = z.object({
   id: z.string(),
   table_id: z.string(),
@@ -19,6 +36,9 @@ export const battleMapSchema = z.object({
   fog_enabled: z.boolean().default(false),
   fog_revealed: z.array(z.string()).default([]),
   difficult: z.array(z.string()).default([]),
+  // Dibujos del DM y paredes (supabase/mapas-3.sql), en cuadros.
+  drawings: z.array(drawingSchema()).default([]),
+  walls: z.array(wallSchema()).default([]),
   created_at: z.string(),
 });
 export type BattleMap = z.infer<typeof battleMapSchema>;
@@ -309,4 +329,57 @@ export function moveCost(from: Point, to: Point, size: number, difficult: Set<st
     cost += (rough ? 2 : 1) * step;
   }
   return Math.round(cost * 2) / 2;
+}
+
+// ---------- Dibujos y paredes ----------
+
+export const DRAWING_COLORS = ["#f0c36a", "#e8695a", "#6fe3d2", "#eaf4f1"];
+export const DRAWINGS_MAX = 500;
+export const WALLS_MAX = 3000;
+const DRAWING_POINTS_MAX = 400;
+
+// Un trazo a mano: quita los puntos casi repetidos y redondea (para que pese poco en la nube).
+export function simplifyStroke(points: Point[], minStep = 0.12): number[] {
+  const kept: Point[] = [];
+  for (const point of points) {
+    const last = kept[kept.length - 1];
+    if (!last || Math.hypot(point.x - last.x, point.y - last.y) >= minStep) kept.push(point);
+  }
+  const step = Math.ceil(kept.length / DRAWING_POINTS_MAX);
+  const thinned = step > 1 ? kept.filter((_, index) => index % step === 0 || index === kept.length - 1) : kept;
+  return thinned.flatMap((point) => [Math.round(point.x * 100) / 100, Math.round(point.y * 100) / 100]);
+}
+
+// La esquina de la cuadrícula más cercana (las paredes van de esquina a esquina).
+export function nearestCorner(point: Point): Point {
+  return { x: noNegativeZero(Math.round(point.x)), y: noNegativeZero(Math.round(point.y)) };
+}
+
+// Distancia de un punto a una pared (para borrarla tocándola).
+export function distanceToWall(point: Point, wall: Wall): number {
+  const dx = wall.x2 - wall.x1;
+  const dy = wall.y2 - wall.y1;
+  const length = dx * dx + dy * dy;
+  const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((point.x - wall.x1) * dx + (point.y - wall.y1) * dy) / length));
+  return Math.hypot(point.x - (wall.x1 + t * dx), point.y - (wall.y1 + t * dy));
+}
+
+// ¿El camino recto entre dos puntos cruza alguna pared? (Tocar la punta de una pared no cuenta.)
+export function crossesWall(from: Point, to: Point, walls: Wall[]): boolean {
+  return walls.some((wall) => segmentsCross(from, to, { x: wall.x1, y: wall.y1 }, { x: wall.x2, y: wall.y2 }));
+}
+
+function segmentsCross(a: Point, b: Point, c: Point, d: Point): boolean {
+  const cross = (o: Point, p: Point, q: Point) => (p.x - o.x) * (q.y - o.y) - (p.y - o.y) * (q.x - o.x);
+  const d1 = cross(c, d, a);
+  const d2 = cross(c, d, b);
+  const d3 = cross(a, b, c);
+  const d4 = cross(a, b, d);
+  const EPS = 1e-9;
+  return ((d1 > EPS && d2 < -EPS) || (d1 < -EPS && d2 > EPS)) && ((d3 > EPS && d4 < -EPS) || (d3 < -EPS && d4 > EPS));
+}
+
+// Centro de una ficha (para ver si su camino cruza una pared).
+export function tokenCenter(position: Point, size: number): Point {
+  return { x: position.x + size / 2, y: position.y + size / 2 };
 }

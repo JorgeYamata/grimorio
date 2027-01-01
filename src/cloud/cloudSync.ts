@@ -1,10 +1,11 @@
+import type { User } from "@supabase/supabase-js";
 import { liveQuery } from "dexie";
 import { useSyncExternalStore } from "react";
 import { db, getMeta } from "../db/database";
 import { receiveAwards, type ReceivedAward } from "./awardsSync";
 import { supabaseRemote } from "./cloudRemote";
 import { belongsToAnotherAccount, clearLocalData, META_LAST_SYNC, syncAll, type SyncResult } from "./syncEngine";
-import { supabase } from "./supabaseClient";
+import { authReturnError, supabase } from "./supabaseClient";
 import { refreshSharedPacks } from "./tablePacksApi";
 
 // Estado de la nube que ven las pantallas. Vive fuera de React para que haya uno solo en toda la app.
@@ -14,6 +15,9 @@ export interface CloudState {
   status: CloudStatus;
   email: string | null;
   userId: string | null;
+  hasPassword: boolean; // false: entra solo con Google
+  authNotice: string; // algo que explicar al volver de Google o de un enlace del correo
+  recovering: boolean; // entró para recuperar su contraseña: falta que elija la nueva
   lastSync: string | null;
   message: string;
   lastResult: SyncResult | null;
@@ -24,6 +28,9 @@ let state: CloudState = {
   status: supabase ? "signedOut" : "disabled",
   email: null,
   userId: null,
+  hasPassword: true,
+  authNotice: authReturnError,
+  recovering: false,
   lastSync: null,
   message: "",
   lastResult: null,
@@ -111,37 +118,36 @@ export function dismissReceived() {
 
 // ---------- Cuenta ----------
 
-async function applySession(user: { id: string; email?: string } | null) {
+async function applySession(user: User | null) {
   if (!user) {
-    setState({ status: supabase ? "signedOut" : "disabled", email: null, userId: null, lastResult: null });
+    setState({
+      status: supabase ? "signedOut" : "disabled",
+      email: null,
+      userId: null,
+      lastResult: null,
+      recovering: false,
+    });
     return;
   }
+  const providers = user.app_metadata?.providers as string[] | undefined;
   setState({
     email: user.email ?? null,
     userId: user.id,
+    hasPassword: !providers || providers.includes("email"),
     lastSync: (await getMeta(META_LAST_SYNC)) ?? null,
     status: "idle",
   });
   requestSync(0);
 }
 
-export async function signIn(email: string, password: string): Promise<void> {
-  if (!supabase) return;
-  const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password });
-  if (error) throw new Error(translateAuthError(error.message));
+// Terminó de elegir su contraseña nueva (o lo dejó para después).
+export function finishRecovery() {
+  setState({ recovering: false });
 }
 
-export async function signUp(email: string, password: string): Promise<"signedIn" | "confirmEmail"> {
-  if (!supabase) return "signedIn";
-  const { data, error } = await supabase.auth.signUp({ email: email.trim(), password });
-  if (error) throw new Error(translateAuthError(error.message));
-  return data.session ? "signedIn" : "confirmEmail";
-}
-
-export async function signOut(clearDevice: boolean): Promise<void> {
-  if (!supabase) return;
-  await supabase.auth.signOut();
-  if (clearDevice) await clearLocalData();
+// Entró con un código para recuperar su contraseña: falta que elija la nueva.
+export function startRecovery() {
+  setState({ recovering: true });
 }
 
 // Cuando el dispositivo tenía datos de otra cuenta: se borran y se bajan los de esta.
@@ -149,19 +155,6 @@ export async function replaceLocalWithCloud(): Promise<void> {
   await clearLocalData();
   setState({ status: "idle" });
   await syncNow();
-}
-
-function translateAuthError(message: string): string {
-  const known: [RegExp, string][] = [
-    [/invalid login credentials/i, "Correo o contraseña incorrectos."],
-    [/already registered|already exists/i, "Ya existe una cuenta con ese correo. Inicia sesión."],
-    [/password should be at least/i, "La contraseña debe tener al menos 6 caracteres."],
-    [/email not confirmed/i, "Falta confirmar el correo. Revisa tu bandeja de entrada."],
-    [/invalid.*email|email.*invalid/i, "Ese correo no es válido."],
-    [/rate limit|too many/i, "Demasiados intentos. Espera un momento y vuelve a intentar."],
-    [/fetch|network/i, "No hay conexión con el servidor."],
-  ];
-  return known.find(([pattern]) => pattern.test(message))?.[1] ?? message;
 }
 
 // ---------- Arranque ----------
@@ -172,9 +165,24 @@ export function startCloudSync(): () => void {
   if (!supabase) return () => {};
   const client = supabase;
 
-  void client.auth.getSession().then(({ data }) => applySession(data.session?.user ?? null));
+  void client.auth.getSession().then(({ data }) => {
+    // Si el código sigue en la dirección, la librería no lo pudo usar: el enlace se abrió en otro aparato.
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("code")) {
+      url.searchParams.delete("code");
+      window.history.replaceState(window.history.state, "", url.toString());
+      if (!data.session) {
+        setState({
+          authNotice:
+            "Ese enlace se pidió en otro aparato o navegador. Si era para confirmar tu cuenta, ya quedó: inicia sesión. Si era para tu contraseña, usa “Olvidé mi contraseña” aquí mismo.",
+        });
+      }
+    }
+    return applySession(data.session?.user ?? null);
+  });
   const { data: authListener } = client.auth.onAuthStateChange((event, session) => {
-    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED") {
+    if (event === "PASSWORD_RECOVERY") startRecovery();
+    if (event === "SIGNED_IN" || event === "SIGNED_OUT" || event === "USER_UPDATED" || event === "PASSWORD_RECOVERY") {
       void applySession(session?.user ?? null);
     }
   });

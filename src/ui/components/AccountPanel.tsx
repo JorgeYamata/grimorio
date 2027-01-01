@@ -1,13 +1,9 @@
 import { useState } from "react";
-import {
-  replaceLocalWithCloud,
-  signIn,
-  signOut,
-  signUp,
-  syncNow,
-  useCloudState,
-  type CloudStatus,
-} from "../../cloud/cloudSync";
+import { Link } from "react-router";
+import { signOut } from "../../cloud/authApi";
+import { replaceLocalWithCloud, syncNow, useCloudState, type CloudStatus } from "../../cloud/cloudSync";
+import AccountSecurity, { NewPasswordForm } from "../account/AccountSecurity";
+import SignInForms from "../account/SignInForms";
 
 const statusText: Record<CloudStatus, string> = {
   disabled: "",
@@ -37,7 +33,16 @@ export default function AccountPanel() {
   return (
     <div className="panel">
       <h2>Cuenta y nube</h2>
-      {cloud.userId ? <SignedIn /> : <SignInForm />}
+      {!cloud.userId ? (
+        <SignInForms />
+      ) : cloud.recovering ? (
+        <NewPasswordForm email={cloud.email ?? ""} />
+      ) : (
+        <SignedIn />
+      )}
+      <p className="hint">
+        <Link to="/privacidad">Aviso de privacidad</Link>: qué guardamos y cómo borrarlo.
+      </p>
     </div>
   );
 }
@@ -51,13 +56,13 @@ function SignedIn() {
       "¿Borrar también los personajes de este dispositivo?\n\nAceptar: se borran de aquí (siguen en la nube).\nCancelar: se quedan aquí.",
     );
     setBusy(true);
-    await signOut(clearDevice);
+    await signOut({ clearDevice });
     setBusy(false);
   }
 
   async function handleReplace() {
     const confirmed = window.confirm(
-      "Se borrarán los personajes de este dispositivo y se descargarán los de tu cuenta. Si quieres conservarlos, primero usa \"Exportar todo\". ¿Continuar?",
+      'Se borrarán los personajes de este dispositivo y se descargarán los de tu cuenta. Si quieres conservarlos, primero usa "Exportar todo". ¿Continuar?',
     );
     if (!confirmed) return;
     setBusy(true);
@@ -73,9 +78,7 @@ function SignedIn() {
 
       {cloud.status === "otherAccount" ? (
         <div className="form-errors">
-          <p>
-            Este dispositivo tiene personajes de otra cuenta. Para no mezclarlos, no se sincronizó nada.
-          </p>
+          <p>Este dispositivo tiene personajes de otra cuenta. Para no mezclarlos, no se sincronizó nada.</p>
           <div className="backup-actions">
             <button type="button" className="button button-danger" disabled={busy} onClick={() => void handleReplace()}>
               Borrar los de aquí y descargar los de mi cuenta
@@ -111,87 +114,8 @@ function SignedIn() {
         Tus personajes y hechizos personalizados se respaldan en la nube y aparecen en todos los dispositivos donde
         inicies sesión. Sin internet todo sigue funcionando; se sincroniza cuando vuelve la conexión.
       </p>
+
+      {cloud.userId && <AccountSecurity userId={cloud.userId} email={cloud.email ?? ""} />}
     </>
-  );
-}
-
-function SignInForm() {
-  const [mode, setMode] = useState<"signIn" | "signUp">("signIn");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-  const [info, setInfo] = useState("");
-  const [busy, setBusy] = useState(false);
-
-  async function handleSubmit() {
-    setError("");
-    setInfo("");
-    if (!email.includes("@")) return setError("Escribe tu correo.");
-    if (password.length < 6) return setError("La contraseña debe tener al menos 6 caracteres.");
-
-    setBusy(true);
-    try {
-      if (mode === "signIn") {
-        await signIn(email, password);
-      } else {
-        const outcome = await signUp(email, password);
-        if (outcome === "confirmEmail") {
-          setInfo("Te enviamos un correo para confirmar tu cuenta. Confírmala y luego inicia sesión aquí.");
-          setMode("signIn");
-        }
-      }
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "No se pudo continuar.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <form
-      className="form"
-      noValidate
-      onSubmit={(event) => {
-        event.preventDefault();
-        void handleSubmit();
-      }}
-    >
-      <p className="hint">
-        Opcional. Con una cuenta, tus personajes se respaldan en la nube y los ves en tu teléfono y tu computadora.
-        Más adelante, la cuenta servirá para unirte a mesas con tu DM.
-      </p>
-      <label className="field">
-        <span>Correo</span>
-        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
-      </label>
-      <label className="field">
-        <span>Contraseña</span>
-        <input
-          type="password"
-          autoComplete={mode === "signIn" ? "current-password" : "new-password"}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-      </label>
-
-      {error && <p className="field-error">{error}</p>}
-      {info && <p className="level-up-banner">{info}</p>}
-
-      <div className="form-actions">
-        <button
-          type="button"
-          className="button"
-          onClick={() => {
-            setMode(mode === "signIn" ? "signUp" : "signIn");
-            setError("");
-          }}
-        >
-          {mode === "signIn" ? "No tengo cuenta" : "Ya tengo cuenta"}
-        </button>
-        <button type="submit" className="button button-primary" disabled={busy}>
-          {busy ? "Un momento…" : mode === "signIn" ? "Iniciar sesión" : "Crear cuenta"}
-        </button>
-      </div>
-    </form>
   );
 }
