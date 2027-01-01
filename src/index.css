@@ -5639,3 +5639,123 @@ textarea:disabled {
   border-color: var(--border);
   background: rgb(4 16 15 / 0.5);
 }
+
+/* ===== Fase 5b: niebla de guerra, terreno difícil, medir y fichas ligadas a la iniciativa ===== */
+.map-cells {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* El DM ve la niebla transparente; el jugador no ve nada debajo. */
+.map-fog-cover {
+  fill: rgb(6 12 14 / 0.55);
+}
+
+.map-fog.is-opaque .map-fog-cover {
+  fill: rgb(5 9 11 / 0.97);
+}
+
+.map-measure line {
+  stroke: #6fe3d2;
+  stroke-linecap: round;
+  stroke-dasharray: 0.5em 0.35em;
+}
+
+.map-measure circle {
+  fill: #6fe3d2;
+}
+
+.map-paint-preview {
+  position: absolute;
+  border: 2px dashed #eaf4f1;
+  border-radius: 4px;
+  pointer-events: none;
+}
+
+.map-paint-preview.is-reveal {
+  background: rgb(111 227 210 / 0.25);
+}
+
+.map-paint-preview.is-hide {
+  background: rgb(5 9 11 / 0.6);
+}
+
+.map-paint-preview.is-difficult {
+  background: rgb(240 195 106 / 0.3);
+  border-color: #f0c36a;
+}
+
+.map-paint-preview.is-clear {
+  background: rgb(232 105 90 / 0.2);
+  border-color: #e8695a;
+}
+
+.map-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.8rem;
+}
+
+.map-tools .hint {
+  margin: 0;
+}
+
+/* Quien tiene el turno: un anillo que late suave. */
+.map-token.is-turn::after {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border: 0.1em solid #f0c36a;
+  border-radius: 50%;
+  box-shadow: 0 0 0.35em #f0c36a;
+  animation: map-turn-pulse 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes map-turn-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .map-token.is-turn::after {
+    animation: none;
+  }
+}
+
+.map-token.is-defeated {
+  filter: grayscale(1) brightness(0.6);
+}
+
+.map-token-hp {
+  position: absolute;
+  left: 14%;
+  right: 14%;
+  bottom: 2%;
+  height: 0.16em;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.65);
+  overflow: hidden;
+}
+
+.map-token-hp > span {
+  display: block;
+  height: 100%;
+  background: #e8695a;
+}
+
+.map-token-conditions {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 1.2em;
+  padding: 0.1em 0.2em;
+  border-radius: 999px;
+  background: #b18ce0;
+  color: #10161a;
+  font-size: 0.5em;
+  text-align: center;
+}

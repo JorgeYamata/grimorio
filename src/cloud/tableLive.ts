@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { supabase } from "./supabaseClient";
+import { changesTopic } from "./realtimeTopic";
 
 // Sala de la mesa en vivo (Supabase Realtime).
 
@@ -41,7 +42,7 @@ export function useTableChanges(tableId: string, watchCharacters: boolean, onCha
       timer = setTimeout(() => callback.current(), 300);
     };
     let channel = client
-      .channel(`sala-cambios:${tableId}`)
+      .channel(changesTopic(`sala-cambios:${tableId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "table_members", filter: `table_id=eq.${tableId}` },

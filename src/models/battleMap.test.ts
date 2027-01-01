@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
 import {
+  allCells,
+  cellsInRect,
+  footprint,
+  isInFog,
+  moveCost,
+  paintCells,
+  readUsedCells,
+  sizeCells,
   cellAt,
   cellsAfterStanding,
   cellDistance,
@@ -131,5 +139,42 @@ describe("levantarse", () => {
     expect(cellsAfterStanding(movementCells(30, false), 30)).toBe(3);
     expect(cellsAfterStanding(movementCells(30, true), 30)).toBe(9);
     expect(cellsAfterStanding(movementCells(25, false), 25)).toBe(3);
+  });
+});
+
+describe("niebla y terreno", () => {
+  it("cuadros de un rectángulo y de una ficha", () => {
+    expect(cellsInRect({ x: 2, y: 3 }, { x: 1, y: 4 })).toEqual(["1,3", "2,3", "1,4", "2,4"]);
+    expect(footprint({ x: 5, y: 5 }, 2)).toEqual(["5,5", "6,5", "5,6", "6,6"]);
+    expect(footprint({ x: 5.5, y: 5 }, 0.5)).toEqual(["5,5"]);
+  });
+
+  it("todos los cuadros del mapa", () => {
+    const cells = allCells({ width: 300, height: 200, grid_size: 100, grid_offset_x: 0, grid_offset_y: 0 });
+    expect(cells).toHaveLength(6);
+  });
+
+  it("pintar y borrar sin repetidos", () => {
+    expect(paintCells(["1,1"], ["1,1", "2,2"], true).sort()).toEqual(["1,1", "2,2"]);
+    expect(paintCells(["1,1", "2,2"], ["1,1"], false)).toEqual(["2,2"]);
+  });
+
+  it("una ficha en la niebla no se ve hasta revelar uno de sus cuadros", () => {
+    expect(isInFog({ x: 3, y: 3 }, 1, new Set(["1,1"]))).toBe(true);
+    expect(isInFog({ x: 3, y: 3 }, 2, new Set(["4,4"]))).toBe(false);
+  });
+
+  it("el terreno difícil cuesta el doble", () => {
+    const rough = new Set(["2,0", "3,0"]);
+    expect(moveCost({ x: 0, y: 0 }, { x: 4, y: 0 }, 1, new Set())).toBe(4);
+    expect(moveCost({ x: 0, y: 0 }, { x: 4, y: 0 }, 1, rough)).toBe(6);
+    expect(moveCost({ x: 0, y: 0 }, { x: 3, y: 3 }, 1, new Set())).toBe(3); // diagonal = 1 por cuadro
+  });
+
+  it("lee lo que lleva avanzado", () => {
+    expect(readUsedCells(null)).toBe(0);
+    expect(readUsedCells("4")).toBe(4);
+    expect(sizeCells("Grande")).toBe(2);
+    expect(sizeCells("Mediano")).toBe(1);
   });
 });

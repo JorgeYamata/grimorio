@@ -10,6 +10,7 @@ import {
 import { limitsFor } from "../models/plan";
 import { compressMapImage } from "../ui/maps/compressImage";
 import { supabase } from "./supabaseClient";
+import { changesTopic } from "./realtimeTopic";
 
 // Mapas de batalla de la mesa y sus fichas (requiere supabase/mapas.sql).
 
@@ -68,12 +69,27 @@ export async function uploadMap(tableId: string, file: File, name: string, mapCo
 }
 
 export type MapSettings = Partial<
-  Pick<BattleMap, "name" | "grid_size" | "grid_offset_x" | "grid_offset_y" | "show_grid">
+  Pick<
+    BattleMap,
+    | "name"
+    | "grid_size"
+    | "grid_offset_x"
+    | "grid_offset_y"
+    | "show_grid"
+    | "fog_enabled"
+    | "fog_revealed"
+    | "difficult"
+  >
 >;
 
 export async function updateMap(mapId: string, settings: MapSettings): Promise<void> {
   const { error } = await client().from("table_maps").update(settings).eq("id", mapId);
-  if (error) fail("guardar el mapa", error.message);
+  if (error) {
+    if (/fog_|difficult/.test(error.message)) {
+      throw new Error("No se pudo guardar el mapa: falta correr supabase/mapas-2.sql en Supabase.");
+    }
+    fail("guardar el mapa", error.message);
+  }
 }
 
 // Borra el mapa, sus fichas (en cascada) y su imagen.
@@ -125,6 +141,7 @@ export interface NewToken {
   color?: string;
   userId?: string | null; // la ficha propia del jugador
   hidden?: boolean;
+  entryId?: string | null; // su lugar en la iniciativa (supabase/mapas-2.sql)
 }
 
 export async function addToken(token: NewToken): Promise<void> {
@@ -142,9 +159,13 @@ export async function addToken(token: NewToken): Promise<void> {
       y: token.y,
       size: token.size ?? 1,
       hidden: token.hidden ?? false,
+      ...(token.entryId ? { entry_id: token.entryId } : {}),
     });
   if (error) {
     if (/duplicate key|unique/i.test(error.message)) throw new Error("Ya tienes tu ficha en este mapa.");
+    if (/entry_id/.test(error.message)) {
+      throw new Error("No se pudo poner la ficha: falta correr supabase/mapas-2.sql en Supabase.");
+    }
     fail("poner la ficha", error.message);
   }
 }
@@ -155,7 +176,7 @@ export async function moveToken(tokenId: string, x: number, y: number): Promise<
   if (error) fail("mover la ficha", error.message);
 }
 
-export type TokenChanges = Partial<Pick<MapToken, "label" | "color" | "size" | "hidden">>;
+export type TokenChanges = Partial<Pick<MapToken, "label" | "color" | "size" | "hidden" | "entry_id">>;
 
 // Solo el DM: nombre, color, tamaño o esconder.
 export async function updateToken(tokenId: string, changes: TokenChanges): Promise<void> {
@@ -163,7 +184,12 @@ export async function updateToken(tokenId: string, changes: TokenChanges): Promi
     .from("map_tokens")
     .update({ ...changes, updated_at: new Date().toISOString() })
     .eq("id", tokenId);
-  if (error) fail("cambiar la ficha", error.message);
+  if (error) {
+    if (/entry_id/.test(error.message)) {
+      throw new Error("No se pudo cambiar la ficha: falta correr supabase/mapas-2.sql en Supabase.");
+    }
+    fail("cambiar la ficha", error.message);
+  }
 }
 
 export async function deleteToken(tokenId: string): Promise<void> {
@@ -211,7 +237,7 @@ export function useTableMapsLive(tableId: string | null) {
     const realtime = supabase;
     const reload = () => setReloadKey((key) => key + 1);
     const channel = realtime
-      .channel(`mapas:${tableId}`)
+      .channel(changesTopic(`mapas:${tableId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "map_tokens", filter: `table_id=eq.${tableId}` },
@@ -253,13 +279,6 @@ export function useTableMapsLive(tableId: string | null) {
     // Igual para el mapa: al ajustar la cuadrícula el DM la ve cambiar sin esperar a la nube.
     setMapsLocal: setMaps,
   };
-}
-
-// De quién es el turno actual de la iniciativa (null = de un enemigo o no se encontró).
-export async function turnOwner(entryId: string): Promise<string | null> {
-  const { data, error } = await client().from("table_initiative").select("user_id").eq("id", entryId).maybeSingle();
-  if (error) fail("ver de quién es el turno", error.message);
-  return (data as { user_id: string | null } | null)?.user_id ?? null;
 }
 
 export function useMapImage(path: string | null): { url: string | null; error: string } {

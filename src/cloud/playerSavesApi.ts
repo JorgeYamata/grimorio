@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import type { Ability } from "../models/character";
 import { playerSaveSchema, type PlayerSave } from "../models/saves";
 import { supabase } from "./supabaseClient";
+import { changesTopic } from "./realtimeTopic";
 
 // Salvaciones que el DM pide a los jugadores (supabase/salvaciones-jugadores.sql).
 
@@ -123,7 +124,7 @@ export function usePlayerSaveResults(tableId: string, enabled: boolean): PlayerS
     if (!enabled || !supabase) return;
     const realtime = supabase;
     const channel = realtime
-      .channel(`salvaciones-jugadores:${tableId}`)
+      .channel(changesTopic(`salvaciones-jugadores:${tableId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "table_player_saves", filter: `table_id=eq.${tableId}` },

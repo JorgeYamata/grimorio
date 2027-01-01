@@ -9,6 +9,7 @@ import {
 } from "../models/initiative";
 import type { RollMode } from "../rules/dice";
 import { supabase } from "./supabaseClient";
+import { changesTopic } from "./realtimeTopic";
 
 // Orden de iniciativa de la mesa (requiere supabase/iniciativa.sql).
 
@@ -128,7 +129,7 @@ export function useEnemyHits(tableId: string, enabled: boolean, onHit: () => voi
         setHits(enemyHitSchema.array().parse(data));
       });
     const channel = realtime
-      .channel(`golpes:${tableId}`)
+      .channel(changesTopic(`golpes:${tableId}`))
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "table_enemy_hits", filter: `table_id=eq.${tableId}` },
@@ -270,7 +271,7 @@ export function useInitiative(tableId: string): { entries: InitiativeEntry[]; er
     if (!supabase || !tableId) return;
     const realtime = supabase;
     const channel = realtime
-      .channel(`iniciativa:${tableId}`)
+      .channel(changesTopic(`iniciativa:${tableId}`))
       .on(
         "postgres_changes",
         { event: "*", schema: "public", table: "table_initiative", filter: `table_id=eq.${tableId}` },

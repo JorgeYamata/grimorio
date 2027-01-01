@@ -8,6 +8,7 @@ import {
 } from "react";
 import {
   cellDistance,
+  cellsInRect,
   clampToMap,
   FEET_PER_CELL,
   fitScale,
@@ -40,6 +41,26 @@ interface MapBoardProps {
   // y, si la sueltas más lejos, regresa a su lugar.
   moveLimit?: (token: MapToken) => number | null;
   onMoveTooFar?: (token: MapToken, limit: number) => void;
+  // Lo que cuesta llegar a un cuadro (el terreno difícil cuenta doble). Si no se da, cuenta cuadros.
+  moveCostFor?: (token: MapToken, target: Point) => number;
+  // Herramienta activa: mover (normal), medir, o las del DM para pintar niebla y terreno.
+  tool?: MapTool;
+  onPaint?: (cells: string[], tool: PaintTool) => void;
+  // Niebla de guerra: cuadros revelados. opaque = el jugador no ve nada debajo; el DM la ve transparente.
+  fog?: { revealed: Set<string>; opaque: boolean } | null;
+  difficult?: Set<string>;
+  // La ficha de quien tiene el turno se resalta; el DM ve PG y estados de sus criaturas.
+  turnTokenId?: string | null;
+  tokenExtras?: (token: MapToken) => TokenExtras | null;
+}
+
+export type PaintTool = "reveal" | "hide" | "difficult" | "clear";
+export type MapTool = "move" | "measure" | PaintTool;
+
+export interface TokenExtras {
+  hpPercent?: number; // solo el DM
+  conditions?: string[]; // nombres para mostrar
+  defeated?: boolean;
 }
 
 interface View {
@@ -52,6 +73,7 @@ type Gesture =
   | { kind: "pan"; startX: number; startY: number; viewX: number; viewY: number; moved: boolean }
   | { kind: "token"; token: MapToken; startGrid: Point; moved: boolean }
   | { kind: "pinch"; startDistance: number; startScale: number }
+  | { kind: "area"; start: Point } // medir o pintar: desde el cuadro donde empezó el dedo
   | null;
 
 const TAP_TOLERANCE = 6; // píxeles: menos que esto es un toque, no un arrastre
@@ -68,12 +90,23 @@ export function MapBoard({
   onPlace,
   moveLimit,
   onMoveTooFar,
+  moveCostFor,
+  tool = "move",
+  onPaint,
+  fog = null,
+  difficult,
+  turnTokenId = null,
+  tokenExtras,
 }: MapBoardProps) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<View>({ scale: 0.3, x: 0, y: 0 });
   const pointers = useRef(new Map<number, Point>());
   const gesture = useRef<Gesture>(null);
   const [dragPos, setDragPos] = useState<{ id: string; x: number; y: number } | null>(null);
+  // Medir o pintar: los dos cuadros de la esquina (se queda la última medida a la vista).
+  const [area, setArea] = useState<{ tool: MapTool; start: Point; end: Point; done: boolean } | null>(null);
+  const shownArea = area?.tool === tool ? area : null; // al cambiar de herramienta se borra la medida
+  const costOf = (token: MapToken, target: Point) => moveCostFor?.(token, target) ?? cellDistance(token, target);
 
   // Encaja el mapa completo en la caja.
   const fit = useCallback(() => {
@@ -126,19 +159,27 @@ export function MapBoard({
     pointers.current.set(event.pointerId, local(event));
     const pair = pointers.current.size === 2 ? pinchPoints() : null;
     if (pair) {
-      // Dos dedos: pellizcar para acercar (cancela cualquier arrastre).
+      // Dos dedos: pellizcar para acercar (cancela cualquier arrastre, medida o pintura).
       setDragPos(null);
+      if (gesture.current?.kind === "area") setArea(null);
       const [a, b] = pair;
       gesture.current = { kind: "pinch", startDistance: Math.hypot(a.x - b.x, a.y - b.y), startScale: view.scale };
       return;
     }
     if (gesture.current?.kind === "token") return; // empezó sobre una ficha
     const point = local(event);
+    if (tool !== "move") {
+      // Medir o pintar con un dedo (con dos se sigue pudiendo acercar).
+      const cell = floorPoint(toGrid(point));
+      gesture.current = { kind: "area", start: cell };
+      setArea({ tool, start: cell, end: cell, done: false });
+      return;
+    }
     gesture.current = { kind: "pan", startX: point.x, startY: point.y, viewX: view.x, viewY: view.y, moved: false };
   }
 
   function handleTokenDown(event: ReactPointerEvent<HTMLButtonElement>, token: MapToken) {
-    if (placing || !canMove(token)) return; // no se puede mover: el toque sigue al fondo (mover la vista)
+    if (placing || tool !== "move" || !canMove(token)) return; // no se puede mover: el toque sigue al fondo (mover la vista)
     gesture.current = { kind: "token", token, startGrid: toGrid(local(event)), moved: false };
   }
 
@@ -159,6 +200,11 @@ export function MapBoard({
       const center = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (!Number.isFinite(nextScale)) return;
       setView((v) => zoomAround(v, nextScale, center));
+      return;
+    }
+    if (current.kind === "area") {
+      const cell = floorPoint(toGrid(point));
+      setArea((value) => (value ? { ...value, end: cell } : value));
       return;
     }
     if (current.kind === "pan") {
@@ -191,11 +237,18 @@ export function MapBoard({
       return;
     }
     gesture.current = null;
+    if (current?.kind === "area") {
+      if (area && area.tool !== "measure" && area.tool !== "move" && onPaint) {
+        onPaint(cellsInRect(area.start, area.end), area.tool);
+        setArea(null);
+      } else setArea((value) => (value ? { ...value, done: true } : value));
+      return;
+    }
     if (current?.kind === "token") {
       if (current.moved && dragPos) {
         const snapped = snappedDrop(current.token, dragPos);
         const limit = moveLimit?.(current.token) ?? null;
-        if (limit !== null && cellDistance(current.token, snapped) > limit) onMoveTooFar?.(current.token, limit);
+        if (limit !== null && costOf(current.token, snapped) > limit) onMoveTooFar?.(current.token, limit);
         else if (snapped.x !== current.token.x || snapped.y !== current.token.y)
           onMove(current.token, snapped.x, snapped.y);
       } else onSelect?.(current.token);
@@ -221,7 +274,7 @@ export function MapBoard({
   const dragged = dragPos ? tokens.find((token) => token.id === dragPos.id) : undefined;
   const dragLimit = dragged ? (moveLimit?.(dragged) ?? null) : null;
   const dragTarget = dragged && dragPos ? snappedDrop(dragged, dragPos) : null;
-  const dragCells = dragged && dragTarget ? cellDistance(dragged, dragTarget) : 0;
+  const dragCells = dragged && dragTarget ? costOf(dragged, dragTarget) : 0;
   const tooFar = dragLimit !== null && dragCells > dragLimit;
 
   function zoomBy(factor: number) {
@@ -237,7 +290,7 @@ export function MapBoard({
     <div className="map-board-wrap">
       <div
         ref={boxRef}
-        className={placing ? "map-board placing" : "map-board"}
+        className={placing || tool !== "move" ? "map-board placing" : "map-board"}
         style={{ aspectRatio: `${map.width} / ${map.height}` }}
         onPointerDown={handleBoxDown}
         onPointerMove={handleMove}
@@ -282,6 +335,47 @@ export function MapBoard({
               <rect width={map.width} height={map.height} fill={`url(#grid-${map.id})`} />
             </svg>
           )}
+          {difficult && difficult.size > 0 && (
+            <svg className="map-cells" width={map.width} height={map.height} aria-hidden="true">
+              <defs>
+                <pattern
+                  id={`rough-${map.id}`}
+                  patternUnits="userSpaceOnUse"
+                  width={map.grid_size / 4}
+                  height={map.grid_size / 4}
+                  patternTransform="rotate(45)"
+                >
+                  <rect width={map.grid_size / 4} height={map.grid_size / 4} fill="rgb(240 195 106 / 0.18)" />
+                  <line
+                    x1="0"
+                    y1="0"
+                    x2="0"
+                    y2={map.grid_size / 4}
+                    stroke="rgb(240 195 106 / 0.75)"
+                    strokeWidth={Math.max(1.5, map.grid_size / 22)}
+                  />
+                </pattern>
+              </defs>
+              <path d={cellsPath(difficult, map)} fill={`url(#rough-${map.id})`} />
+            </svg>
+          )}
+          {fog && (
+            <svg
+              className={fog.opaque ? "map-cells map-fog is-opaque" : "map-cells map-fog"}
+              width={map.width}
+              height={map.height}
+              aria-hidden="true"
+            >
+              <defs>
+                <mask id={`fog-${map.id}`}>
+                  <rect width={map.width} height={map.height} fill="white" />
+                  <path d={cellsPath(fog.revealed, map)} fill="black" />
+                </mask>
+              </defs>
+              <rect className="map-fog-cover" width={map.width} height={map.height} mask={`url(#fog-${map.id})`} />
+            </svg>
+          )}
+          {shownArea && <AreaOverlay area={shownArea} map={map} scale={view.scale} />}
           {dragged && dragLimit !== null && (
             <div
               className="map-move-range"
@@ -312,6 +406,8 @@ export function MapBoard({
             const position = dragPos?.id === token.id ? dragPos : token;
             const corner = gridToImage(position, map);
             const side = token.size * map.grid_size;
+            const extras = tokenExtras?.(token) ?? null;
+            const conditionText = extras?.conditions?.length ? ` · ${extras.conditions.join(", ")}` : "";
             const classes = [
               "map-token",
               `map-token-${token.kind}`,
@@ -319,6 +415,8 @@ export function MapBoard({
               selectedId === token.id ? "is-selected" : "",
               dragPos?.id === token.id ? "is-dragging" : "",
               canMove(token) ? "can-move" : "",
+              turnTokenId === token.id ? "is-turn" : "",
+              extras?.defeated ? "is-defeated" : "",
             ]
               .filter(Boolean)
               .join(" ");
@@ -336,20 +434,37 @@ export function MapBoard({
                   ["--token-color" as string]: token.color,
                 }}
                 onPointerDown={(event) => handleTokenDown(event, token)}
-                aria-label={`${token.label}${token.hidden ? " (escondida)" : ""}`}
-                title={token.label}
+                aria-label={`${token.label}${token.hidden ? " (escondida)" : ""}${turnTokenId === token.id ? " (su turno)" : ""}${conditionText}`}
+                title={`${token.label}${conditionText}`}
               >
                 <span className="map-token-initials">{tokenInitials(token.label)}</span>
                 {cellOnScreen >= 34 && <span className="map-token-name">{token.label}</span>}
+                {extras?.hpPercent !== undefined && (
+                  <span className="map-token-hp" aria-hidden="true">
+                    <span style={{ width: `${extras.hpPercent}%` }} />
+                  </span>
+                )}
+                {extras?.conditions && extras.conditions.length > 0 && (
+                  <span className="map-token-conditions" aria-hidden="true">
+                    {extras.conditions.length}
+                  </span>
+                )}
               </button>
             );
           })}
         </div>
       </div>
+      {shownArea?.tool === "measure" && !dragged && (
+        <div className="map-move-badge" aria-live="polite">
+          {cellDistance(shownArea.start, shownArea.end) * FEET_PER_CELL} pies (
+          {cellDistance(shownArea.start, shownArea.end)}{" "}
+          {cellDistance(shownArea.start, shownArea.end) === 1 ? "cuadro" : "cuadros"})
+        </div>
+      )}
       {dragged && (
         <div className={tooFar ? "map-move-badge is-too-far" : "map-move-badge"} aria-live="polite">
           {dragCells} {dragCells === 1 ? "cuadro" : "cuadros"} ({dragCells * FEET_PER_CELL} pies)
-          {dragLimit !== null && ` de ${dragLimit}`}
+          {dragLimit !== null && ` de ${dragLimit} que te quedan`}
           {tooFar && " · demasiado lejos"}
         </div>
       )}
@@ -365,5 +480,54 @@ export function MapBoard({
         </button>
       </div>
     </div>
+  );
+}
+
+function floorPoint(point: Point): Point {
+  return { x: Math.floor(point.x), y: Math.floor(point.y) };
+}
+
+// Un solo trazo SVG con todos los cuadros de la lista (mucho más ligero que un rectángulo por cuadro).
+function cellsPath(cells: Set<string>, map: BattleMap): string {
+  const side = map.grid_size;
+  let d = "";
+  for (const cell of cells) {
+    const [x, y] = cell.split(",").map(Number);
+    const corner = gridToImage({ x, y }, map);
+    d += `M${corner.x} ${corner.y}h${side}v${side}h${-side}z`;
+  }
+  return d;
+}
+
+// Lo que se está midiendo o pintando.
+function AreaOverlay({
+  area,
+  map,
+  scale,
+}: {
+  area: { tool: MapTool; start: Point; end: Point };
+  map: BattleMap;
+  scale: number;
+}) {
+  const stroke = Math.max(2, 2 / scale);
+  if (area.tool === "measure") {
+    const from = gridToImage({ x: area.start.x + 0.5, y: area.start.y + 0.5 }, map);
+    const to = gridToImage({ x: area.end.x + 0.5, y: area.end.y + 0.5 }, map);
+    return (
+      <svg className="map-cells map-measure" width={map.width} height={map.height} aria-hidden="true">
+        <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} strokeWidth={stroke * 1.5} />
+        <circle cx={from.x} cy={from.y} r={stroke * 3} />
+        <circle cx={to.x} cy={to.y} r={stroke * 3} />
+      </svg>
+    );
+  }
+  const corner = gridToImage({ x: Math.min(area.start.x, area.end.x), y: Math.min(area.start.y, area.end.y) }, map);
+  const width = (Math.abs(area.end.x - area.start.x) + 1) * map.grid_size;
+  const height = (Math.abs(area.end.y - area.start.y) + 1) * map.grid_size;
+  return (
+    <div
+      className={`map-paint-preview is-${area.tool}`}
+      style={{ left: corner.x, top: corner.y, width, height, borderWidth: stroke }}
+    />
   );
 }

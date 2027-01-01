@@ -15,6 +15,10 @@ export const battleMapSchema = z.object({
   grid_offset_x: z.number(),
   grid_offset_y: z.number(),
   show_grid: z.boolean(),
+  // Niebla de guerra y terreno difícil (supabase/mapas-2.sql): listas de cuadros "x,y".
+  fog_enabled: z.boolean().default(false),
+  fog_revealed: z.array(z.string()).default([]),
+  difficult: z.array(z.string()).default([]),
   created_at: z.string(),
 });
 export type BattleMap = z.infer<typeof battleMapSchema>;
@@ -34,6 +38,7 @@ export const mapTokenSchema = z.object({
   y: z.number(),
   size: z.number(),
   hidden: z.boolean(),
+  entry_id: z.string().nullable().default(null), // su lugar en la iniciativa (supabase/mapas-2.sql)
   updated_at: z.string(),
 });
 export type MapToken = z.infer<typeof mapTokenSchema>;
@@ -56,6 +61,15 @@ export const TOKEN_SIZE_MIN = 0.5;
 export const TOKEN_SIZE_MAX = 6;
 export const MAP_NAME_MAX = 60;
 export const TOKEN_LABEL_MAX = 40;
+
+// Máximo de cuadros que guarda la base de datos en la niebla o el terreno difícil.
+export const CELL_LIST_MAX = 40000;
+
+// Tamaño de criatura del bestiario → cuadros de su ficha.
+export function sizeCells(size: string): number {
+  const sizes: Record<string, number> = { Diminuto: 0.5, Grande: 2, Enorme: 3, Gargantuesco: 4 };
+  return sizes[size] ?? 1;
+}
 
 // Tamaños de criatura → cuadros que ocupa su ficha.
 export const CREATURE_SIZES: { label: string; size: number }[] = [
@@ -224,4 +238,75 @@ export function turnStoodKey(tableId: string, round: number, turnId: string): st
 // Cuadros que le quedan después de levantarse (cuesta la mitad de su velocidad, no de la Carrera).
 export function cellsAfterStanding(cells: number, speedFeet: number): number {
   return Math.max(0, cells - Math.floor(speedFeet / 2 / FEET_PER_CELL));
+}
+
+// Cuántos cuadros lleva avanzados en su turno (el movimiento se puede repartir en varias partes).
+export function readUsedCells(raw: string | null): number {
+  const value = Number(raw);
+  return Number.isFinite(value) && value > 0 ? value : 0;
+}
+
+// ---------- Cuadros: niebla de guerra y terreno difícil ----------
+// Un cuadro se guarda como "x,y" (su esquina en cuadros enteros).
+
+export function cellKey(x: number, y: number): string {
+  return `${Math.floor(x)},${Math.floor(y)}`;
+}
+
+// Todos los cuadros de un rectángulo entre dos cuadros (incluidos los dos).
+export function cellsInRect(a: Point, b: Point): string[] {
+  const x0 = Math.floor(Math.min(a.x, b.x));
+  const x1 = Math.floor(Math.max(a.x, b.x));
+  const y0 = Math.floor(Math.min(a.y, b.y));
+  const y1 = Math.floor(Math.max(a.y, b.y));
+  const keys: string[] = [];
+  for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) keys.push(`${x},${y}`);
+  return keys;
+}
+
+// Todos los cuadros del mapa (para "Revelar todo").
+export function allCells(map: GridSpec & { width: number; height: number }): string[] {
+  const from = imageToGrid({ x: 0, y: 0 }, map);
+  const to = imageToGrid({ x: map.width - 1, y: map.height - 1 }, map);
+  return cellsInRect(from, to);
+}
+
+// Los cuadros que ocupa una ficha (una Grande ocupa 2×2; una diminuta, el cuadro donde está).
+export function footprint(position: Point, size: number): string[] {
+  const side = Math.max(1, Math.ceil(size));
+  return cellsInRect(position, { x: Math.floor(position.x) + side - 1, y: Math.floor(position.y) + side - 1 });
+}
+
+// Juntar o quitar cuadros de una lista, sin repetidos.
+export function paintCells(current: string[], cells: string[], add: boolean): string[] {
+  const set = new Set(current);
+  for (const cell of cells) {
+    if (add) set.add(cell);
+    else set.delete(cell);
+  }
+  return [...set];
+}
+
+// Con la niebla puesta, una ficha se ve solo si alguno de sus cuadros ya está revelado.
+export function isInFog(position: Point, size: number, revealed: Set<string>): boolean {
+  return !footprint(position, size).some((cell) => revealed.has(cell));
+}
+
+// Lo que cuesta avanzar de un lugar a otro en línea recta (diagonal primero, como cuentan las reglas):
+// cada cuadro cuesta 1, o 2 si la ficha entra en terreno difícil.
+export function moveCost(from: Point, to: Point, size: number, difficult: Set<string>): number {
+  let x = from.x;
+  let y = from.y;
+  let cost = 0;
+  const step = size < 1 ? 0.5 : 1;
+  const stepsX = Math.round(Math.abs(to.x - from.x) / step);
+  const stepsY = Math.round(Math.abs(to.y - from.y) / step);
+  const total = Math.max(stepsX, stepsY);
+  for (let i = 0; i < total; i += 1) {
+    if (i < stepsX) x += Math.sign(to.x - from.x) * step;
+    if (i < stepsY) y += Math.sign(to.y - from.y) * step;
+    const rough = difficult.size > 0 && footprint({ x, y }, size).some((cell) => difficult.has(cell));
+    cost += (rough ? 2 : 1) * step;
+  }
+  return Math.round(cost * 2) / 2;
 }
